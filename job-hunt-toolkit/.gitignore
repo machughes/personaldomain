@@ -1,0 +1,7 @@
+# Personal data never leaves your machine
+config/profile.md
+private/
+*.docx
+*.pdf
+.env
+.DS_Store

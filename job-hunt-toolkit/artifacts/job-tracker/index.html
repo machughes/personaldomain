@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Job Search Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Job Search Tracker: a Claude Artifact (runs inside claude.ai and uses window.claude.use("db")).
+  Before publishing, replace {{TRACKER_URL}} below with the artifact's own URL after the first publish,
+  so the "Talk it through with Claude" prompts can point back at it. Data schema: see ../README.md.
+-->
+<style>
+:root{
+  --bg:#f3f5f2; --panel:#ffffff; --col:#e9ede9; --ink:#18201c; --muted:#5d6a63; --line:#dbe1dc;
+  --accent:#2f5d50; --accent-soft:#e2ece7; --accent-ink:#ffffff;
+  --c-backlog:#5a6b8c; --c-todo:#2f5d50; --c-active:#3d6f95; --c-interview:#a8620f; --c-closed:#8a8f8c;
+  --warn:#a8620f; --warn-soft:#f7ecdc; --bad:#a63d32;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#121715; --panel:#1a211e; --col:#161c19; --ink:#e6ece8; --muted:#9aa8a0; --line:#2b3530;
+  --accent:#7fbfa8; --accent-soft:#1f302a; --accent-ink:#0f1513;
+  --c-backlog:#9fb0d4; --c-todo:#7fbfa8; --c-active:#86b6dc; --c-interview:#e7a64f; --c-closed:#7d8580;
+  --warn:#e7a64f; --warn-soft:#2e2517; --bad:#e58a7f; color-scheme:dark }}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1500px;margin:0 auto;padding:18px max(14px,env(safe-area-inset-left,0px)) 48px max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:16px;font-weight:700}
+a{color:var(--accent)}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.hgroup{display:flex;flex-direction:column;gap:4px}
+.sync{font-size:13px;color:var(--muted)}
+.hactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goal{font-size:13px;color:var(--muted);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px}
+.goal.done{color:var(--accent);border-color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 11px;font-size:13px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:4px 9px;font-size:12.5px}
+
+.tabs{display:none;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13.5px;display:flex;gap:7px;align-items:center}
+.tab b{font-family:var(--f-mono);font-weight:500;font-size:12.5px;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected="true"] b{color:var(--bg);opacity:.8}
+
+.board{display:grid;grid-template-columns:repeat(5,minmax(270px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--col);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px;border:2px solid transparent;transition:border-color .15s}
+.col.drop{border-color:var(--cc)}
+.col-head{display:flex;align-items:center;gap:8px;padding:2px 4px 4px}
+.col-head .n{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.col-desc{font-size:12.5px;color:var(--muted);padding:0 4px 4px;margin-top:-6px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--cc)}
+.cards{display:flex;flex-direction:column;gap:8px}
+.empty{font-size:13px;color:var(--muted);padding:10px 4px}
+.more{align-self:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--cc);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.card[draggable="true"]{cursor:grab}
+.card.dragging{opacity:.4}
+.card-title{font-weight:700;font-size:14.5px;line-height:1.3}
+.card-co{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-family:var(--f-mono);font-size:11px;padding:2px 7px;border-radius:5px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip.pay{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:transparent;color:var(--bad);border:1px solid currentColor}
+.chip.mute{background:transparent;color:var(--muted);border:1px solid var(--line)}
+details.more-info>summary{cursor:pointer;list-style:none;font-size:12.5px;color:var(--muted)}
+details.more-info>summary::-webkit-details-marker{display:none}
+details.more-info>summary::before{content:"+ ";font-family:var(--f-mono)}
+details.more-info[open]>summary::before{content:"– "}
+.detail{display:flex;flex-direction:column;gap:10px;margin-top:8px;font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.sec{display:flex;flex-direction:column;gap:5px}
+.status{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 8px;font-size:13px;max-width:100%}
+.gaps-box{background:var(--warn-soft);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.gaps-box ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.gaps-box .hint{font-size:12.5px;color:var(--muted)}
+.note-text{white-space:pre-wrap;color:var(--ink);opacity:.9;font-size:13px}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;resize:vertical;font-size:13.5px}
+.saved{font-size:12px;color:var(--muted);min-height:1em}
+.mail{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px}
+.mail-subj{font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.mail-from{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.q{font-family:var(--f-mono);font-size:11.5px;user-select:all}
+.due{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px}
+.late{color:var(--bad);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+@media (max-width:900px){
+  .tabs{display:flex}
+  .board{display:block;overflow:visible}
+  .col{display:none;background:transparent;padding:0}
+  .col.current{display:flex}
+  .col-head{display:none}
+  .col-desc{margin:0;padding:0 2px}
+  h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hgroup">
+      <span class="eyebrow" id="dateline">Today</span>
+      <h1>Job Search Tracker</h1>
+      <span class="sync" id="sync">Loading your applications…</span>
+    </div>
+    <div class="hactions">
+      <span class="goal" id="goal">Goal: one application a day</span>
+      <a class="btn primary" id="gapSession" target="_blank" rel="noopener">Talk through gaps</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Board columns"></nav>
+  <main class="board" id="board"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  const TRACKER_URL="{{TRACKER_URL}}";
+  const COLS=[
+    {k:"backlog",label:"Backlog",desc:"New matches. Move the ones worth applying to into To do.",cc:"var(--c-backlog)"},
+    {k:"todo",label:"To do",desc:"Picked to apply. Talk through any gaps, then apply.",cc:"var(--c-todo)"},
+    {k:"active",label:"Active",desc:"Submitted, no reply yet.",cc:"var(--c-active)"},
+    {k:"interviewing",label:"Interviewing",desc:"Talking with them.",cc:"var(--c-interview)"},
+    {k:"closed",label:"Closed",desc:"Rejected, withdrawn or passed on.",cc:"var(--c-closed)"}
+  ];
+  const COL_OF={new:"backlog",todo:"todo",applied:"active",ghosted:"active",interviewing:"interviewing",offer:"interviewing",rejected:"closed",withdrawn:"closed",ignored:"closed"};
+  const MOVE_OPTS=[
+    ["new","Backlog"],["todo","To do"],["applied","Active (applied)"],["interviewing","Interviewing"],["offer","Offer"],
+    ["rejected","Closed: rejected"],["withdrawn","Closed: withdrew"],["ignored","Closed: passed"]
+  ];
+  const DROP_STATUS={backlog:"new",todo:"todo",active:"applied",interviewing:"interviewing",closed:"rejected"};
+  const CC=Object.fromEntries(COLS.map(c=>[c.k,c.cc]));
+
+  const $=s=>document.querySelector(s);
+  const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(v==null)continue;if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else if(k==="style")n.setAttribute("style",v);else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else n.setAttribute(k,v)}for(const c of kids)if(c!=null&&c!==false)n.append(c);return n};
+  const pad=n=>String(n).padStart(2,"0");
+  const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  const parse=s=>{if(!s)return null;const[y,m,d]=s.slice(0,10).split("-").map(Number);return new Date(y,m-1,d)};
+  const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+  const days=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+  const fmt=s=>{const d=parse(s);return d?d.toLocaleDateString(undefined,{month:"short",day:"numeric"}):""};
+  const TODAY=iso(new Date());
+  $("#dateline").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+
+  let jobs=[],meta=null,db=null,canWrite=true,pendingRender=false;
+  const openSet=new Set(),drafts={},expanded=new Set();
+  let current=(()=>{try{return localStorage.getItem("jt-tab")||"todo"}catch(e){return"todo"}})();
+
+  function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200)}
+
+  // ---------- Chat prompts ----------
+  const chatUrl=p=>"https://claude.ai/new?q="+encodeURIComponent(p);
+  function gapPrompt(j){
+    const qs=(j.gapQuestions||[]).filter(g=>g&&g.q);
+    let p="Let's talk through my experience gaps for the "+j.title+" role at "+j.company+"."+(j.link?" Posting: "+j.link:"")+"\n\n";
+    if(qs.length){
+      p+="Gap areas flagged in my tracker:\n"+qs.map((g,i)=>(i+1)+". "+g.q+(g.a?" (earlier note from me: "+g.a+")":"")).join("\n")+"\n\n";
+    }else{
+      p+="First compare my newest resume with the posting and name the real gaps.\n\n";
+    }
+    p+="Take them one at a time. Ask me about related work I've done, help me find real scenarios from my experience that cover each gap, and suggest honest resume wording. When we're done, offer to tailor my resume for this role and update this job in my tracker ("+TRACKER_URL+", job id \""+j.id+"\").";
+    return p;
+  }
+  function sessionPrompt(){
+    return "Let's do a gap-coverage session for my job search. Read my job tracker ("+TRACKER_URL+", collection \"jobs\"). Start with the roles in To do (status \"todo\"), then the highest-fit Backlog roles (status \"new\"), skipping any whose tailored resume is already ready. For each one, tell me the role and the main gaps between my resume and the posting, then talk them through with me one at a time: ask about related work I've done and help me find real scenarios that cover them. After each role, offer to tailor my resume for it and update the tracker.";
+  }
+  async function copy(text){try{await navigator.clipboard.writeText(text);toast("Copied")}catch(e){toast("Couldn't copy here")}}
+
+  // ---------- Derived state ----------
+  function dueItems(j){
+    const out=[];
+    if((j.status==="applied")&&j.appliedOn&&!j.followedUpOn&&!j.lastResponse){
+      const due=addDays(j.appliedOn,3);
+      if(due<=TODAY)out.push({kind:"follow",late:days(due,TODAY)});
+    }
+    (j.interviews||[]).forEach((iv,i)=>{if(iv.date&&iv.date<TODAY&&!iv.thankYouSent)out.push({kind:"thanks",i,iv,late:days(addDays(iv.date,1),TODAY)})});
+    (j.tasks||[]).forEach((t,i)=>{if(!t.done)out.push({kind:"task",i,t,late:t.due&&t.due<TODAY?days(t.due,TODAY):0})});
+    return out;
+  }
+  const gapCount=j=>(j.gapQuestions||[]).length;
+  const resumeReady=j=>j.resume&&j.resume.status==="ready";
+
+  // ---------- Writes ----------
+  async function patch(j,data){
+    if(!db||!canWrite)return false;
+    try{await db.doc("jobs/"+j.id).update({...data,updatedOn:TODAY,updatedBy:"page"});return true}
+    catch(e){if(e&&e.code==="invalid_argument"){canWrite=false;$("#sync").textContent="You can view this tracker but not edit it."}else toast("Couldn't save. Check your connection.");return false}
+  }
+  function setStatus(j,status){
+    if(status===j.status)return;
+    const d={status,statusChangedOn:TODAY};
+    if(status==="applied"&&!j.appliedOn)d.appliedOn=TODAY;
+    patch(j,d).then(ok=>{if(ok)toast(j.company+" → "+COLS.find(c=>c.k===COL_OF[status]).label)});
+  }
+
+  // ---------- Card ----------
+  function emailBlock(j){
+    if(!j.emailSubject)return null;
+    const search=j.emailSearch||j.emailSubject;
+    return el("div",{class:"mail"},
+      el("span",{class:"eyebrow",text:"Latest email"}),
+      el("span",{class:"mail-subj",text:j.emailSubject}),
+      el("span",{class:"mail-from",text:[j.emailFrom,j.emailDate?fmt(j.emailDate):""].filter(Boolean).join(" · ")}),
+      el("div",{class:"row"},el("span",{class:"mail-from"},"Gmail search: ",el("code",{class:"q",text:search})),el("button",{class:"btn small",type:"button",text:"Copy",onclick:()=>copy(search)})));
+  }
+
+  function card(j){
+    const col=COL_OF[j.status]||"backlog";
+    const dues=dueItems(j);
+    const chips=el("div",{class:"chips"});
+    if(j.pay)chips.append(el("span",{class:"chip pay",text:j.pay.length>28?j.pay.slice(0,28)+"…":j.pay}));
+    if((col==="backlog"||col==="todo")&&j.fit!=null)chips.append(el("span",{class:"chip",text:"Fit "+j.fit}));
+    if((col==="backlog"||col==="todo")&&resumeReady(j))chips.append(el("span",{class:"chip",text:"Resume ready"}));
+    if((col==="backlog"||col==="todo")&&!resumeReady(j)&&gapCount(j))chips.append(el("span",{class:"chip warn",text:gapCount(j)+" gaps to talk through"}));
+    if(j.appliedOn&&col!=="backlog"&&col!=="todo")chips.append(el("span",{class:"chip mute",text:"Applied "+fmt(j.appliedOn)}));
+    if(j.status==="ghosted")chips.append(el("span",{class:"chip mute",text:"No reply 2+ wks"}));
+    if(j.status==="offer")chips.append(el("span",{class:"chip",text:"Offer"}));
+    if(col==="closed")chips.append(el("span",{class:"chip mute",text:{rejected:"Rejected",withdrawn:"Withdrew",ignored:"Passed"}[j.status]||"Closed"}));
+    const nextIv=(j.interviews||[]).filter(iv=>iv.date>=TODAY).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    if(nextIv)chips.append(el("span",{class:"chip warn",text:"Interview "+fmt(nextIv.date)}));
+    for(const d of dues){
+      const label={follow:"Follow up",thanks:"Thank-you",task:"To do"}[d.kind];
+      chips.append(el("span",{class:"chip "+(d.late>0?"bad":"warn"),text:label+(d.late>0?" · "+d.late+"d late":" due")}));
+    }
+
+    const detail=el("div",{class:"detail"});
+    const links=el("div",{class:"row"});
+    if(j.link)links.append(el("a",{href:j.link,target:"_blank",rel:"noopener",text:"Job posting"}));
+    if(j.resume&&j.resume.url)links.append(el("a",{href:j.resume.url,target:"_blank",rel:"noopener",text:"Tailored resume"}));
+    if(j.source)links.append(el("span",{class:"mail-from",text:"via "+j.source}));
+    if(links.childNodes.length)detail.append(links);
+    if(j.contact)detail.append(el("span",{class:"mail-from",text:"Contact: "+j.contact}));
+
+    if((col==="backlog"||col==="todo")&&!resumeReady(j)){
+      const qs=(j.gapQuestions||[]).filter(g=>g&&g.q);
+      const box=el("div",{class:"gaps-box"},
+        el("span",{class:"eyebrow",text:qs.length?"Gaps to cover":"Gaps not checked yet"}),
+        qs.length?el("ol",{},...qs.map(g=>el("li",{text:g.q}))):null,
+        el("span",{class:"hint",text:"We'll cover these in a chat, not here. Talking them through gets you real examples and a tailored resume."}),
+        el("div",{class:"row"},
+          el("a",{class:"btn primary small",href:chatUrl(gapPrompt(j)),target:"_blank",rel:"noopener",text:"Talk it through with Claude"}),
+          el("button",{class:"btn small",type:"button",text:"Copy prompt",onclick:()=>copy(gapPrompt(j))})));
+      detail.append(box);
+    }
+
+    for(const d of dues){
+      let label,btn=null;
+      if(d.kind==="follow"){label="Follow up (3 days after applying)";if(canWrite)btn=el("button",{class:"btn small",text:"Done",onclick:()=>patch(j,{followedUpOn:TODAY})})}
+      if(d.kind==="thanks"){label="Thank "+(d.iv.with||"interviewer")+" ("+fmt(d.iv.date)+")"+(d.iv.draftSubject?" · draft: "+d.iv.draftSubject:"");if(canWrite)btn=el("button",{class:"btn small",text:"Sent",onclick:()=>{const ivs=(j.interviews||[]).map(x=>({...x}));ivs[d.i].thankYouSent=true;patch(j,{interviews:ivs})}})}
+      if(d.kind==="task"){label=d.t.text;if(canWrite)btn=el("button",{class:"btn small",text:"Done",onclick:()=>{const ts=(j.tasks||[]).map(x=>({...x}));ts[d.i].done=true;ts[d.i].doneOn=TODAY;patch(j,{tasks:ts})}})}
+      detail.append(el("div",{class:"due"},el("span",{},label,d.late>0?el("span",{class:"late",text:" · "+d.late+"d late"}):null,d.kind==="task"&&d.t.link?el("span",{}," · ",el("a",{href:d.t.link,target:"_blank",rel:"noopener",text:"Open"})):null),btn));
+    }
+    detail.append(emailBlock(j));
+
+    const nid="notes-"+j.id;
+    const ta=el("textarea",{id:nid,placeholder:"Your notes: who you talked to, what came up…","aria-label":"Notes"});
+    ta.value=(drafts[nid]!=null?drafts[nid]:j.notes)||"";
+    if(!canWrite)ta.disabled=true;
+    const saved=el("span",{class:"saved"});
+    let t;ta.addEventListener("input",()=>{drafts[nid]=ta.value;saved.textContent="Saving…";clearTimeout(t);t=setTimeout(async()=>{await patch(j,{notes:ta.value});delete drafts[nid];saved.textContent="Saved"},900)});
+    detail.append(el("div",{class:"sec"},el("span",{class:"eyebrow",text:"Notes"}),ta,saved));
+
+    const sel=el("select",{class:"status","aria-label":"Move "+j.title});
+    for(const[v,l]of MOVE_OPTS)sel.append(el("option",{value:v,text:l}));
+    sel.value=j.status==="ghosted"?"applied":j.status;
+    if(!MOVE_OPTS.some(o=>o[0]===sel.value)){sel.append(el("option",{value:j.status,text:j.status}));sel.value=j.status}
+    if(!canWrite)sel.disabled=true;
+    sel.addEventListener("change",()=>setStatus(j,sel.value));
+    detail.prepend(el("div",{class:"row"},el("span",{class:"eyebrow",text:"Move to"}),sel));
+
+    const det=el("details",{class:"more-info"},el("summary",{text:"Details"}),detail);
+    if(openSet.has(j.id))det.open=true;
+    det.addEventListener("toggle",()=>det.open?openSet.add(j.id):openSet.delete(j.id));
+
+    const c=el("article",{class:"card",style:"--cc:"+CC[col],"data-id":j.id},
+      el("div",{},el("div",{class:"card-title",text:j.title}),el("div",{class:"card-co",text:j.company})),
+      chips.childNodes.length?chips:null, det);
+    if(canWrite&&matchMedia("(min-width:901px) and (pointer:fine)").matches){
+      c.draggable=true;
+      c.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",j.id);e.dataTransfer.effectAllowed="move";c.classList.add("dragging")});
+      c.addEventListener("dragend",()=>c.classList.remove("dragging"));
+    }
+    return c;
+  }
+
+  function sortFor(k,list){
+    const due=j=>dueItems(j).length?0:1;
+    if(k==="backlog"||k==="todo")return list.sort((a,b)=>(resumeReady(b)-resumeReady(a))||((b.fit||0)-(a.fit||0)));
+    if(k==="active")return list.sort((a,b)=>(due(a)-due(b))||((a.status==="ghosted")-(b.status==="ghosted"))||(b.appliedOn||"").localeCompare(a.appliedOn||""));
+    if(k==="interviewing")return list.sort((a,b)=>(due(a)-due(b))||(b.lastResponse||b.statusChangedOn||"").localeCompare(a.lastResponse||a.statusChangedOn||""));
+    return list.sort((a,b)=>(b.statusChangedOn||"").localeCompare(a.statusChangedOn||""));
+  }
+
+  function render(){
+    if(document.activeElement&&document.activeElement.tagName==="TEXTAREA"){pendingRender=true;return}
+    const board=$("#board"),tabs=$("#tabs");
+    board.replaceChildren();tabs.replaceChildren();
+    for(const c of COLS){
+      const list=sortFor(c.k,jobs.filter(j=>(COL_OF[j.status]||"backlog")===c.k));
+      tabs.append(el("button",{class:"tab",role:"tab","aria-selected":String(current===c.k),onclick:()=>{current=c.k;try{localStorage.setItem("jt-tab",c.k)}catch(e){}render();scrollTo({top:0})}},el("span",{class:"dot",style:"--cc:"+c.cc}),c.label,el("b",{text:String(list.length)})));
+      const LIMIT=(c.k==="backlog"||c.k==="closed")?12:999;
+      const shown=expanded.has(c.k)?list:list.slice(0,LIMIT);
+      const cards=el("div",{class:"cards"},...shown.map(card));
+      if(!list.length)cards.append(el("p",{class:"empty",text:{backlog:"No new matches right now.",todo:"Nothing picked yet. Move a Backlog role here when you decide to apply.",active:"No open applications.",interviewing:"No interviews in progress.",closed:"Nothing closed yet."}[c.k]}));
+      if(list.length>shown.length)cards.append(el("button",{class:"btn small more",text:"Show "+(list.length-shown.length)+" more",onclick:()=>{expanded.add(c.k);render()}}));
+      const col=el("section",{class:"col"+(current===c.k?" current":""),style:"--cc:"+c.cc,"aria-label":c.label},
+        el("div",{class:"col-head"},el("span",{class:"dot"}),el("h2",{text:c.label}),el("span",{class:"n",text:String(list.length)})),
+        el("p",{class:"col-desc",text:c.desc}),cards);
+      col.addEventListener("dragover",e=>{e.preventDefault();col.classList.add("drop")});
+      col.addEventListener("dragleave",e=>{if(!col.contains(e.relatedTarget))col.classList.remove("drop")});
+      col.addEventListener("drop",e=>{e.preventDefault();col.classList.remove("drop");const id=e.dataTransfer.getData("text/plain");const j=jobs.find(x=>x.id===id);if(j&&COL_OF[j.status]!==c.k)setStatus(j,DROP_STATUS[c.k])});
+      board.append(col);
+    }
+    const appliedToday=jobs.filter(j=>j.appliedOn===TODAY).length;
+    const g=$("#goal");g.textContent=appliedToday?"Applied today ✓":"Goal: one application a day";g.classList.toggle("done",!!appliedToday);
+    $("#sync").textContent=meta&&meta.lastRun?("Updated by Claude "+new Date(meta.lastRun).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+(meta.summary?" · "+meta.summary:"")):(jobs.length+" roles tracked");
+  }
+  document.addEventListener("focusout",e=>{if(pendingRender&&e.target.tagName==="TEXTAREA"){pendingRender=false;setTimeout(render,0)}});
+
+  const gs=$("#gapSession");gs.href=chatUrl(sessionPrompt());
+
+  (async()=>{
+    if(!window.claude||!window.claude.use){$("#sync").textContent="Open this page in Claude to see your applications.";return}
+    db=await window.claude.use("db");
+    if(!db){$("#sync").textContent="Sign in to Claude to see your applications.";return}
+    try{const u=await window.claude.use("user");if(u&&u.can){const w=await u.can("data.write");if(w===false)canWrite=false}}catch(e){}
+    db.collection("jobs").onSnapshot(snap=>{jobs=snap.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{$("#sync").textContent="The tracker stopped syncing. Reload the page to reconnect."});
+    db.doc("meta/sync").onSnapshot(snap=>{meta=snap.exists?snap.data():null;render()},()=>{});
+  })();
+})();
+</script>
+</body></html>
