@@ -1,0 +1,48 @@
+{
+  "city": {
+    "name": "Port Calloway",
+    "description": "A mid-sized river city with one good bridge and strong feelings about the other one."
+  },
+  "neighborhoods": [
+    {
+      "id": "eastgate",
+      "name": "Eastgate",
+      "description": "Rowhouses, a laundromat open 24 hours, and a bakery that is not.",
+      "rentMultiplier": 0.9,
+      "valueMultiplier": 0.85,
+      "applicantQuality": 45
+    },
+    {
+      "id": "old_mill",
+      "name": "Old Mill",
+      "description": "Former factory district. Every third building is now a climbing gym.",
+      "rentMultiplier": 1.1,
+      "valueMultiplier": 1.15,
+      "applicantQuality": 55
+    },
+    {
+      "id": "harborview",
+      "name": "Harborview",
+      "description": "You can see the harbor from here, if you lean.",
+      "rentMultiplier": 1.3,
+      "valueMultiplier": 1.4,
+      "applicantQuality": 70
+    },
+    {
+      "id": "cedar_heights",
+      "name": "Cedar Heights",
+      "description": "Quiet streets, big lawns, and a neighborhood association with a newsletter.",
+      "rentMultiplier": 1.2,
+      "valueMultiplier": 1.25,
+      "applicantQuality": 75
+    },
+    {
+      "id": "college_flats",
+      "name": "College Flats",
+      "description": "Close to campus. Couches appear on the curb every May like migrating birds.",
+      "rentMultiplier": 0.95,
+      "valueMultiplier": 0.95,
+      "applicantQuality": 35
+    }
+  ]
+}

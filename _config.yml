@@ -43,3 +43,4 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - job-hunt-toolkit
+  - landlord-tycoon-source

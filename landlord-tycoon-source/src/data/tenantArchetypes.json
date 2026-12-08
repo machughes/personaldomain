@@ -1,0 +1,73 @@
+[
+  {
+    "id": "quiet_professional",
+    "name": "Quiet Professional",
+    "description": "Works long hours, owns one plant, has never once used the word 'vibe'.",
+    "spawnWeight": 5,
+    "tiers": [1, 2, 3, 4, 5],
+    "income": { "min": 4500, "max": 8000 },
+    "traits": {
+      "reliability": { "min": 70, "max": 95 },
+      "cleanliness": { "min": 60, "max": 90 },
+      "noise": { "min": 5, "max": 25 },
+      "demandingness": { "min": 30, "max": 60 },
+      "loyalty": { "min": 40, "max": 75 },
+      "temper": { "min": 10, "max": 40 },
+      "incomeStability": { "min": 70, "max": 95 }
+    },
+    "neighborhoodWeights": { "harborview": 1.5, "college_flats": 0.4 }
+  },
+  {
+    "id": "struggling_artist",
+    "name": "Struggling Artist",
+    "description": "Paints at night, pays most months, describes the radiator as 'textural'.",
+    "spawnWeight": 3,
+    "tiers": [1, 2, 3],
+    "income": { "min": 1500, "max": 3200 },
+    "traits": {
+      "reliability": { "min": 30, "max": 65 },
+      "cleanliness": { "min": 25, "max": 60 },
+      "noise": { "min": 20, "max": 50 },
+      "demandingness": { "min": 10, "max": 35 },
+      "loyalty": { "min": 55, "max": 90 },
+      "temper": { "min": 10, "max": 35 },
+      "incomeStability": { "min": 10, "max": 40 }
+    },
+    "neighborhoodWeights": { "old_mill": 1.8, "cedar_heights": 0.3 }
+  },
+  {
+    "id": "party_animal",
+    "name": "Party Animal",
+    "description": "Very friendly. Has met everyone on the block, mostly at 2am.",
+    "spawnWeight": 2,
+    "tiers": [1, 2, 3, 4],
+    "income": { "min": 2500, "max": 5500 },
+    "traits": {
+      "reliability": { "min": 35, "max": 70 },
+      "cleanliness": { "min": 10, "max": 40 },
+      "noise": { "min": 70, "max": 100 },
+      "demandingness": { "min": 20, "max": 50 },
+      "loyalty": { "min": 20, "max": 55 },
+      "temper": { "min": 30, "max": 65 },
+      "incomeStability": { "min": 35, "max": 70 }
+    },
+    "neighborhoodWeights": { "college_flats": 2.0, "cedar_heights": 0.2 }
+  },
+  {
+    "id": "ghost",
+    "name": "Ghost",
+    "description": "Rent arrives on the first. Nobody has seen them since the lease signing. Possibly a rumor.",
+    "spawnWeight": 1,
+    "tiers": [1, 2, 3, 4, 5],
+    "income": { "min": 3500, "max": 9000 },
+    "traits": {
+      "reliability": { "min": 85, "max": 100 },
+      "cleanliness": { "min": 50, "max": 90 },
+      "noise": { "min": 0, "max": 10 },
+      "demandingness": { "min": 0, "max": 15 },
+      "loyalty": { "min": 30, "max": 80 },
+      "temper": { "min": 0, "max": 30 },
+      "incomeStability": { "min": 60, "max": 95 }
+    }
+  }
+]

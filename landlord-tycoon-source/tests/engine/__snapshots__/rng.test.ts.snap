@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Rng determinism > matches a fixed snapshot, so the algorithm cannot change silently and break saves 1`] = `
+[
+  72,
+  868,
+  450,
+  535,
+]
+`;

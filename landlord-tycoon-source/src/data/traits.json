@@ -1,0 +1,9 @@
+[
+  { "id": "reliability", "name": "Reliability", "description": "Pays on time, or at least on the right month.", "affects": ["rent"] },
+  { "id": "cleanliness", "name": "Cleanliness", "description": "How the unit looks when you are not invited in.", "affects": ["wear"] },
+  { "id": "noise", "name": "Noise", "description": "Decibels, frequency, and whether drums are involved.", "affects": ["complaints"] },
+  { "id": "demandingness", "name": "Demandingness", "description": "How often a drip becomes a phone call.", "affects": ["repairs"] },
+  { "id": "loyalty", "name": "Loyalty", "description": "Willingness to renew rather than browse listings at 1am.", "affects": ["renewal"] },
+  { "id": "temper", "name": "Temper", "description": "How quickly a disagreement becomes a group text.", "affects": ["conflict"] },
+  { "id": "incomeStability", "name": "Income stability", "description": "Whether next month's paycheck is a plan or a hope.", "affects": ["income", "rent"] }
+]

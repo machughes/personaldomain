@@ -1,0 +1,45 @@
+[
+  {
+    "id": "burst_pipe",
+    "title": "Burst pipe in {unit}",
+    "weight": 4,
+    "conditions": { "minPropertyAge": 0, "maxCondition": 60 },
+    "text": [
+      "{tenant} calls at 2am. Water is everywhere.",
+      "{tenant} sends a video. It is mostly the sound of water, and then swearing."
+    ],
+    "choices": [
+      { "label": "Emergency plumber tonight", "effects": { "cash": -900, "mood": 10 } },
+      { "label": "Regular plumber tomorrow", "effects": { "cash": -350, "mood": -10, "condition": -5 } },
+      { "label": "Tell them to use a bucket", "effects": { "cash": 0, "mood": -30, "reputation": -3, "condition": -15 } }
+    ]
+  },
+  {
+    "id": "unauthorized_pet",
+    "title": "A new resident in {unit}",
+    "weight": 3,
+    "conditions": {},
+    "text": [
+      "{unit} is keeping a goat. The goat seems happy.",
+      "You hear barking from {unit}. {tenant} insists it is a podcast."
+    ],
+    "choices": [
+      { "label": "Charge a pet fee", "effects": { "cash": 300, "mood": -10 } },
+      { "label": "Let it slide", "effects": { "mood": 10, "condition": -5, "revealTrait": "cleanliness" } },
+      { "label": "The animal goes or they do", "effects": { "mood": -25, "reputation": -2, "revealTrait": "temper" } }
+    ]
+  },
+  {
+    "id": "tenant_loses_job",
+    "title": "{tenant} lost their job",
+    "weight": 2,
+    "conditions": { "minReputation": 0 },
+    "text": "{tenant} knocks on your door holding a box of desk things and a very small cactus.",
+    "choices": [
+      { "label": "Waive one month's rent", "effects": { "cash": -1200, "mood": 25, "reputation": 3, "revealTrait": "loyalty" } },
+      { "label": "Offer a payment plan", "effects": { "mood": 5, "revealTrait": "reliability" } },
+      { "label": "Rent is rent", "effects": { "mood": -20, "reputation": -2 } },
+      { "label": "Suggest they move somewhere cheaper", "effects": { "mood": -30, "reputation": -4, "tenantLeaves": true } }
+    ]
+  }
+]
