@@ -36,7 +36,7 @@ This project lives in the `landlord-tycoon/` folder of the personal-site repo. R
 | `npm run build` | Type-checks the whole project with `tsc`, then builds static files into `dist/` for any static host. |
 | `npm test` | Runs the Vitest suite once (engine and data tests, no browser needed). |
 | `npm run validate-data` | Loads every JSON file in `src/data/` and checks it for missing fields, bad references and out-of-range values. Exits non-zero on any error. |
-| `npm run simulate` | Bot-plays many games and reports balance stats (median months to each tier, bankruptcy rate, cash curve). Stub until the engine can play turns. |
+| `npm run simulate` | Bot-plays many seeded games and reports balance stats. Now: cash and net worth at checkpoints, and how many games went below $0 (`--games N`, `--months N`). Tier and bankruptcy stats come with later milestones. |
 
 ## Code layout notes
 
