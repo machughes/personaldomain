@@ -4,7 +4,15 @@ A turn-based browser game: grow from one duplex into a property empire by managi
 
 The full design is in docs/PLAN.md. Re-read the relevant section before starting any milestone.
 
-This project lives in the `landlord-tycoon/` folder of the personal-site repo. Run all npm commands from this folder. It is excluded from the Jekyll site build in the repo root's `_config.yml`.
+This project's source lives in the `landlord-tycoon-source/` folder of the personal-site repo (mccaslinhughes.com). Run all npm commands from this folder. It is excluded from the Jekyll site build in the repo root's `_config.yml`.
+
+## Publishing
+
+The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/landlord-tycoon/. Players need only a browser: no Node, no server, no three.js.
+
+- `npm run build` writes the game into the repo's top-level `landlord-tycoon/` folder (it empties that folder first). Never edit files there by hand; they are build output.
+- Commit the rebuilt `landlord-tycoon/` folder together with the source change that produced it, so the live game matches the source.
+- The homepage's Projects list (`index.html` at the repo root) links to it.
 
 ## Rules (from the plan's "Instructions for Claude Code")
 
@@ -33,7 +41,7 @@ This project lives in the `landlord-tycoon/` folder of the personal-site repo. R
 | Script | What it does |
 |---|---|
 | `npm run dev` | Starts the Vite dev server with hot reload. Open the printed URL to play. |
-| `npm run build` | Type-checks the whole project with `tsc`, then builds static files into `dist/` for any static host. |
+| `npm run build` | Type-checks the whole project with `tsc`, then builds the playable game (one HTML, one JS, one CSS file) into the repo's `landlord-tycoon/` folder. |
 | `npm test` | Runs the Vitest suite once (engine and data tests, no browser needed). |
 | `npm run validate-data` | Loads every JSON file in `src/data/` and checks it for missing fields, bad references and out-of-range values. Exits non-zero on any error. |
 | `npm run simulate` | Bot-plays many seeded games and reports balance stats. Now: cash and net worth at checkpoints, and how many games went below $0 (`--games N`, `--months N`). Tier and bankruptcy stats come with later milestones. |

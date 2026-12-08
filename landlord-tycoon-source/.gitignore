@@ -1,7 +1,7 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build output (the published game goes to ../landlord-tycoon/ and IS committed)
 dist/
 dist-ssr/
 *.tsbuildinfo
