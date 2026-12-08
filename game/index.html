@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#10141b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Drift: a small 3D lane runner that works with a swipe or the arrow keys.">
+  <title>Drift</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-label="Game view"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="stat"><span class="label">Score</span><span id="score">0</span></div>
+    <div class="stat right"><span class="label">Best</span><span id="best-hud">0</span></div>
+    <button id="pause-btn" class="icon-btn" aria-label="Pause">❚❚</button>
+  </div>
+
+  <div id="start" class="panel">
+    <h1>Drift</h1>
+    <p class="tagline">Glide down the lanes. Dodge the walls. Hop the low gates. Grab the crystals.</p>
+    <ul class="howto">
+      <li><b>Swipe</b> left or right to change lanes, up to jump.</li>
+      <li>Or <b>tap</b> the left or right side of the screen.</li>
+      <li>On a keyboard: <b>arrow keys</b> or <b>A / D</b>, <b>space</b> to jump.</li>
+    </ul>
+    <button id="play-btn" class="btn">Play</button>
+    <p class="best-line">Best: <span id="best-start">0</span></p>
+    <a class="home-link" href="/">← mccaslinhughes.com</a>
+  </div>
+
+  <div id="paused" class="panel hidden">
+    <h2>Paused</h2>
+    <button id="resume-btn" class="btn">Resume</button>
+  </div>
+
+  <div id="over" class="panel hidden">
+    <h2>Crashed</h2>
+    <p class="final">Score <span id="final-score">0</span></p>
+    <p class="best-line" id="new-best" hidden>New best!</p>
+    <p class="best-line">Best: <span id="best-over">0</span></p>
+    <button id="again-btn" class="btn">Play again</button>
+  </div>
+
+  <noscript><p class="panel">Drift needs JavaScript and WebGL to run.</p></noscript>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
