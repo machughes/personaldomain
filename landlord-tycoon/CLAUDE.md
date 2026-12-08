@@ -34,3 +34,10 @@ This project lives in the `landlord-tycoon/` folder of the personal-site repo. R
 | `npm test` | Runs the Vitest suite once (engine and data tests, no browser needed). |
 | `npm run validate-data` | Loads every JSON file in `src/data/` and checks it for missing fields, bad references and out-of-range values. Exits non-zero on any error. |
 | `npm run simulate` | Bot-plays many games and reports balance stats (median months to each tier, bankruptcy rate, cash curve). Stub until the engine can play turns. |
+
+## Code layout notes
+
+- `src/data/` holds JSON only. `src/engine/rawData.ts` is the one place that imports it; everything else gets data through `loadGameData()` in `validate.ts`.
+- `src/engine/dataTypes.ts` defines the config shapes and the fixed vocabularies (event effects and conditions, service effects, trait systems). Add a new key there and to the validator in `validateFiles.ts` together.
+- Engine code takes an `Rng` built from `state.rngState` and writes `rng.getState()` back into the new state. The RNG snapshot test in `tests/engine/rng.test.ts` guards against changes that would break saved games.
+- `neighborhoods.json` is an addition to the plan: it holds the city and its neighborhoods (rent/value multipliers, applicant quality). `Property.location` is a neighborhood id.

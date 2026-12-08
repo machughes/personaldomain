@@ -1,0 +1,29 @@
+[
+  {
+    "id": "landscaping",
+    "name": "Landscaping",
+    "description": "Someone trims the hedge. The hedge looks briefly respectable.",
+    "requiredTier": 1,
+    "monthlyCostPerUnit": 40,
+    "rentCeilingBonus": 0.02,
+    "effects": { "moodPerMonth": 1 }
+  },
+  {
+    "id": "maintenance_line",
+    "name": "24/7 Maintenance Line",
+    "description": "A phone number that a human answers, eventually, at any hour.",
+    "requiredTier": 1,
+    "monthlyCostPerUnit": 60,
+    "rentCeilingBonus": 0.03,
+    "effects": { "repairMoodLossMultiplier": 0.5 }
+  },
+  {
+    "id": "package_room",
+    "name": "Package Room",
+    "description": "Boxes stop living in the hallway. The hallway is grateful.",
+    "requiredTier": 3,
+    "monthlyCostPerUnit": 15,
+    "rentCeilingBonus": 0.02,
+    "effects": { "complaintMultiplier": 0.85 }
+  }
+]

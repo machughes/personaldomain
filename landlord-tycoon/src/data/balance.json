@@ -1,0 +1,29 @@
+{
+  "start": {
+    "playerName": "New Landlord",
+    "cash": 15000,
+    "creditScore": 680,
+    "reputation": 30,
+    "year": 2027,
+    "month": 1,
+    "propertyTypeId": "duplex",
+    "neighborhoodId": "eastgate",
+    "propertyCondition": 65
+  },
+  "limits": {
+    "statMin": 0,
+    "statMax": 100,
+    "creditScoreMin": 300,
+    "creditScoreMax": 850,
+    "historyMonths": 24,
+    "tenantMemorySize": 10
+  },
+  "economy": {
+    "mortgageInterestRateAnnual": 0.065,
+    "propertyTaxRateAnnual": 0.012,
+    "insuranceRateAnnual": 0.004
+  },
+  "property": {
+    "streetNumber": { "min": 2, "max": 980 }
+  }
+}
