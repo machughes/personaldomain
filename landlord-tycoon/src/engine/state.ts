@@ -1,147 +1,14 @@
-// GameState types + createNewGame(). The whole game is one serializable
-// GameState plus read-only GameData; state stores ids that point into data.
-import type { GameData, PropertyTypeData, TraitId } from './dataTypes';
+// createNewGame(). Types live in types.ts and are re-exported here.
+import type { GameData, PropertyTypeData } from './dataTypes';
+import { mortgagePayment, roundMoney } from './finance';
 import { Rng, seedToState } from './rng';
+import { generateTenant } from './tenants';
+import type { GameState, Loan, Property, Tenant, Unit } from './types';
+
+export type * from './types';
 
 /** Save format version. Bump it and add a step to save/migrate.ts on any shape change. */
 export const SAVE_VERSION = 1;
-
-export interface GameDate {
-  year: number;
-  month: number; // 1-12
-}
-
-export interface GameState {
-  version: number; // save format version
-  seed: number; // RNG seed
-  rngState: number; // current RNG position
-  month: number; // turns elapsed
-  date: GameDate;
-  player: {
-    name: string;
-    cash: number;
-    creditScore: number;
-    reputation: number;
-    loans: Loan[];
-    unlockedTiers: number[];
-  };
-  properties: Property[];
-  tenants: Record<string, Tenant>; // keyed by tenant id
-  applicants: Applicant[];
-  inbox: InboxItem[]; // pending decisions
-  activeEvents: ActiveEvent[];
-  evictions: EvictionCase[];
-  history: MonthlyReport[]; // last balance.limits.historyMonths months
-  stats: { totalEarned: number; evictions: number; renewals: number };
-}
-
-export interface Property {
-  id: string;
-  typeId: string; // -> properties.json
-  name: string;
-  location: string; // -> neighborhoods.json id
-  condition: number; // 0-100
-  purchasePrice: number;
-  currentValue: number;
-  services: string[]; // -> services.json ids
-  units: Unit[];
-}
-
-export interface Unit {
-  id: string;
-  label: string; // "Unit A"
-  bedrooms: number;
-  condition: number;
-  rent: number;
-  tenantId: string | null;
-  listed: boolean;
-  leaseEndsMonth: number | null;
-}
-
-export interface Tenant {
-  id: string;
-  name: string;
-  archetypeId: string; // -> tenantArchetypes.json
-  traits: Record<TraitId, number>; // 0-100
-  revealedTraits: TraitId[];
-  mood: number;
-  income: number;
-  monthsLate: number;
-  memory: TenantMemory[]; // last balance.limits.tenantMemorySize interactions
-  moveInMonth: number;
-}
-
-// --- Types the plan names but does not define yet. Minimal shapes now;
-// --- each is filled out in the milestone that uses it.
-
-/** A remembered landlord action. Extended in Milestone 4. */
-export interface TenantMemory {
-  month: number;
-  kind: string;
-  text: string;
-  moodDelta: number;
-}
-
-/** A mortgage or other loan. Extended in Milestone 7. */
-export interface Loan {
-  id: string;
-  principal: number;
-  balance: number;
-  annualRate: number;
-  monthlyPayment: number;
-  propertyId: string | null;
-}
-
-/** Someone applying for a vacant unit. Extended in Milestone 4. */
-export interface Applicant {
-  id: string;
-  unitId: string;
-  tenant: Tenant;
-  arrivedMonth: number;
-}
-
-/** Something in the inbox. Extended in Milestones 4–5. */
-export interface InboxItem {
-  id: string;
-  kind: string;
-  title: string;
-  text: string;
-  required: boolean;
-  createdMonth: number;
-  eventInstanceId: string | null;
-}
-
-/** An event card waiting for the player's choice. Extended in Milestone 5. */
-export interface ActiveEvent {
-  id: string;
-  eventId: string; // -> events.json
-  propertyId: string | null;
-  unitId: string | null;
-  tenantId: string | null;
-  textIndex: number; // which text variant was rolled
-  createdMonth: number;
-}
-
-/** A multi-month eviction. Extended in Milestone 6. */
-export interface EvictionCase {
-  id: string;
-  tenantId: string;
-  unitId: string;
-  step: string;
-  startedMonth: number;
-  stepStartedMonth: number;
-}
-
-/** One month's results. Extended in Milestone 2. */
-export interface MonthlyReport {
-  month: number;
-  date: GameDate;
-  income: number;
-  expenses: number;
-  net: number;
-  cashAfter: number;
-  notes: string[];
-}
 
 export interface NewGameOptions {
   seed: number;
@@ -150,9 +17,9 @@ export interface NewGameOptions {
 
 /**
  * Builds the starting state from balance.json: the player's money and scores,
- * and one tier-1 property in the starting neighborhood. Units start vacant;
- * starting tenants are generated in Milestone 2. Pure and deterministic:
- * the same seed and data always give the same state.
+ * one tier-1 property in the starting neighborhood bought at market value with
+ * a mortgage, and one reliable tenant per unit. Pure and deterministic: the
+ * same seed and data always give the same state.
  */
 export function createNewGame(data: GameData, options: NewGameOptions): GameState {
   const { start } = data.balance;
@@ -163,32 +30,52 @@ export function createNewGame(data: GameData, options: NewGameOptions): GameStat
   if (!type || !hood) throw new Error('createNewGame: balance.start refers to unknown data (run validate-data)');
 
   const propertyId = 'p1';
-  const unitCount = rng.int(type.units.min, type.units.max);
-  const units: Unit[] = [];
-  for (let i = 0; i < unitCount; i++) {
-    const bedrooms = rng.int(type.bedrooms.min, type.bedrooms.max);
-    units.push({
+  const tenants: Record<string, Tenant> = {};
+  const units: Unit[] = start.unitBedrooms.map((bedrooms, i) => {
+    const tenant = generateTenant(rng, data, {
+      id: `t${i + 1}`,
+      archetypeId: start.tenantArchetypeIds[i] as string,
+      moveInMonth: 0,
+      usedNames: Object.values(tenants).map((t) => t.name),
+    });
+    tenants[tenant.id] = tenant;
+    return {
       id: `${propertyId}-u${i + 1}`,
       label: unitLabel(type, i),
       bedrooms,
       condition: start.propertyCondition,
       rent: Math.round(bedrooms * type.rentPerBedroom * hood.rentMultiplier),
-      tenantId: null,
+      tenantId: tenant.id,
       listed: false,
-      leaseEndsMonth: null,
-    });
-  }
+      leaseEndsMonth: start.leaseMonths[i] ?? data.balance.lease.defaultMonths,
+    };
+  });
 
+  const value = Math.round(type.basePrice * hood.valueMultiplier);
   const property: Property = {
     id: propertyId,
     typeId: type.id,
     name: propertyName(type, rng, data),
     location: hood.id,
     condition: start.propertyCondition,
-    purchasePrice: type.basePrice,
-    currentValue: Math.round(type.basePrice * hood.valueMultiplier),
+    purchasePrice: value,
+    currentValue: value,
     services: [],
     units,
+  };
+
+  const principal = roundMoney(value * (1 - start.mortgage.downPaymentFraction));
+  const rate = data.balance.economy.mortgageInterestRateAnnual;
+  const mortgage: Loan = {
+    id: 'loan1',
+    kind: 'mortgage',
+    propertyId,
+    principal,
+    balance: principal,
+    annualRate: rate,
+    termMonths: start.mortgage.termMonths,
+    monthlyPayment: mortgagePayment(principal, rate, start.mortgage.termMonths),
+    milestoneReached: 0,
   };
 
   return {
@@ -198,15 +85,15 @@ export function createNewGame(data: GameData, options: NewGameOptions): GameStat
     month: 0,
     date: { year: start.year, month: start.month },
     player: {
-      name: options.playerName ?? start.playerName,
+      name: options.playerName?.trim() || start.playerName,
       cash: start.cash,
       creditScore: start.creditScore,
       reputation: start.reputation,
-      loans: [],
+      loans: [mortgage],
       unlockedTiers: [type.tier],
     },
     properties: [property],
-    tenants: {},
+    tenants,
     applicants: [],
     inbox: [],
     activeEvents: [],

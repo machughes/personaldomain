@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { Rng, seedToState } from '../../src/engine/rng';
+import { generateTenant, initials } from '../../src/engine/tenants';
+import { data } from './fixtures';
+
+describe('generateTenant', () => {
+  it('rolls traits and income within the archetype ranges, for every archetype', () => {
+    const rng = new Rng(seedToState(1));
+    for (const archetype of data.archetypes) {
+      for (let i = 0; i < 100; i++) {
+        const t = generateTenant(rng, data, { id: 't', archetypeId: archetype.id, moveInMonth: 0 });
+        for (const trait of data.traits) {
+          const range = archetype.traits[trait.id]!;
+          expect(t.traits[trait.id]).toBeGreaterThanOrEqual(range.min);
+          expect(t.traits[trait.id]).toBeLessThanOrEqual(range.max);
+        }
+        expect(t.income).toBeGreaterThanOrEqual(archetype.income.min);
+        expect(t.income).toBeLessThanOrEqual(archetype.income.max);
+        expect(t.mood).toBe(data.balance.tenants.startingMood);
+        expect(t.revealedTraits).toEqual([]);
+      }
+    }
+  });
+
+  it('is deterministic for an RNG state', () => {
+    const spec = { id: 't1', archetypeId: 'quiet_professional', moveInMonth: 0 };
+    const a = generateTenant(new Rng(seedToState(9)), data, spec);
+    const b = generateTenant(new Rng(seedToState(9)), data, spec);
+    expect(a).toEqual(b);
+  });
+
+  it('avoids last names already in use, until the pool runs out', () => {
+    const spec = { id: 't', archetypeId: 'ghost', moveInMonth: 0 };
+    const first = generateTenant(new Rng(seedToState(4)), data, spec);
+    const second = generateTenant(new Rng(seedToState(4)), data, { ...spec, usedNames: [first.name] });
+    expect(second.name.split(' ').at(-1)).not.toBe(first.name.split(' ').at(-1));
+    const everyone = data.names.last.map((l) => `X ${l}`);
+    expect(() => generateTenant(new Rng(1), data, { ...spec, usedNames: everyone })).not.toThrow();
+  });
+
+  it('throws for an unknown archetype', () => {
+    expect(() => generateTenant(new Rng(1), data, { id: 't', archetypeId: 'nope', moveInMonth: 0 })).toThrow();
+  });
+});
+
+describe('initials', () => {
+  it('takes the first letter of the first two words', () => {
+    expect(initials('Priya Okafor')).toBe('PO');
+    expect(initials('tomás  de la cruz')).toBe('TD');
+    expect(initials('Gus')).toBe('G');
+  });
+});

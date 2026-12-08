@@ -1,11 +1,10 @@
 // Schema checks for config data. Save validation joins this file in Milestone 3.
 import { DATA_FILES, type GameData, type RawGameData } from './dataTypes';
 import { Checker } from './validateSchema';
+import { type PropertyTypeInfo, checkBalance, checkBalanceRefs, checkReports } from './validateBalance';
 import {
   type Refs,
   checkArchetypes,
-  checkBalance,
-  checkBalanceRefs,
   checkEvents,
   checkNames,
   checkNeighborhoods,
@@ -18,9 +17,9 @@ export type LoadResult = { ok: true; data: GameData } | { ok: false; errors: str
 
 /** Checks every config file and returns all problems found (empty list = valid). */
 export function validateGameData(raw: RawGameData): string[] {
-  const refs: Refs = { stat: {}, traitIds: [], neighborhoodIds: [], propertyTypeIds: [], tiers: [] };
+  const refs: Refs = { stat: {}, traitIds: [], neighborhoodIds: [], propertyTypeIds: [], archetypeIds: [], tiers: [] };
   const checker = (key: keyof RawGameData) => new Checker(DATA_FILES[key]);
-  const tierOfType = new Map<string, number>();
+  const types = new Map<string, PropertyTypeInfo>();
 
   // Order matters: files that define ids come before files that refer to them.
   const balance = checker('balance');
@@ -30,18 +29,20 @@ export function validateGameData(raw: RawGameData): string[] {
   const neighborhoods = checker('neighborhoods');
   checkNeighborhoods(neighborhoods, raw.neighborhoods, refs);
   const properties = checker('properties');
-  checkProperties(properties, raw.properties, refs, tierOfType);
-  checkBalanceRefs(balance, raw.balance, refs, tierOfType);
+  checkProperties(properties, raw.properties, refs, types);
   const archetypes = checker('archetypes');
   checkArchetypes(archetypes, raw.archetypes, refs);
+  checkBalanceRefs(balance, raw.balance, refs, types);
   const events = checker('events');
   checkEvents(events, raw.events, refs);
   const services = checker('services');
   checkServices(services, raw.services, refs);
   const names = checker('names');
   checkNames(names, raw.names);
+  const reports = checker('reports');
+  checkReports(reports, raw.reports);
 
-  return [balance, traits, neighborhoods, properties, archetypes, events, services, names].flatMap((c) => c.errors);
+  return [balance, traits, neighborhoods, properties, archetypes, events, services, names, reports].flatMap((c) => c.errors);
 }
 
 /** Validates raw config data and, if it passes, returns it typed as GameData. */

@@ -10,6 +10,7 @@ import archetypes from '../data/tenantArchetypes.json';
 import events from '../data/events.json';
 import services from '../data/services.json';
 import names from '../data/names.json';
+import reports from '../data/reports.json';
 
 export const rawData: RawGameData = {
   balance,
@@ -20,4 +21,5 @@ export const rawData: RawGameData = {
   events,
   services,
   names,
+  reports,
 };

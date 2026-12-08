@@ -19,6 +19,10 @@ export interface BalanceData {
     propertyTypeId: string;
     neighborhoodId: string;
     propertyCondition: number;
+    unitBedrooms: number[]; // one entry per unit of the start property
+    tenantArchetypeIds: string[]; // one starting tenant per unit
+    leaseMonths: number[]; // months left on each starting lease
+    mortgage: { downPaymentFraction: number; termMonths: number };
   };
   limits: {
     statMin: number; // floor for traits, mood, condition, reputation
@@ -35,6 +39,16 @@ export interface BalanceData {
   };
   property: {
     streetNumber: Range;
+  };
+  tenants: {
+    startingMood: number;
+  };
+  lease: {
+    defaultMonths: number;
+    teaserMonths: number; // how early the next-month preview mentions a lease ending
+  };
+  mortgage: {
+    progressMilestones: number[]; // percent paid off that earns a report note
   };
 }
 
@@ -159,6 +173,24 @@ export interface NamesData {
   streets: string[];
 }
 
+/** Writing for the monthly report. Templates use {placeholders}. */
+export interface ReportsData {
+  headlines: { quiet: string[]; loss: string[] };
+  lines: Record<ReportLineKind, string>;
+  notes: { leaseRenewed: string[]; mortgageMilestone: string[]; mortgagePaidOff: string[] };
+  story: { newGameIntro: string };
+  teaser: { payment: string; rent: string; leaseEndingNextMonth: string; leaseEndingSoon: string };
+}
+export const REPORT_LINE_KINDS = [
+  'rent',
+  'mortgageInterest',
+  'mortgagePrincipal',
+  'propertyTax',
+  'insurance',
+  'upkeep',
+] as const;
+export type ReportLineKind = (typeof REPORT_LINE_KINDS)[number];
+
 export interface GameData {
   balance: BalanceData;
   properties: PropertyTypeData[];
@@ -168,6 +200,7 @@ export interface GameData {
   events: EventData[];
   services: ServiceData[];
   names: NamesData;
+  reports: ReportsData;
 }
 
 /** Raw, unchecked file contents keyed the same way as GameData. */
@@ -183,4 +216,5 @@ export const DATA_FILES: Record<keyof GameData, string> = {
   events: 'events.json',
   services: 'services.json',
   names: 'names.json',
+  reports: 'reports.json',
 };

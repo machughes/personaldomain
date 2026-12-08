@@ -107,6 +107,44 @@ describe('validation catches broken data', () => {
     expectError(d, 'tenantArchetypes.json', 'unknown neighborhood "downtown_abbey"');
   });
 
+  it('starting tenant archetype that does not exist', () => {
+    const d = cloneData();
+    (d.balance as Any).start.tenantArchetypeIds[1] = 'vampire';
+    expectError(d, 'balance.json', 'start.tenantArchetypeIds[1]', '"vampire" is not in tenantArchetypes.json');
+  });
+
+  it('starting units that do not match the start property', () => {
+    const d = cloneData();
+    const start = (d.balance as Any).start;
+    start.unitBedrooms = [2, 2, 2];
+    start.tenantArchetypeIds.push('ghost');
+    start.leaseMonths.push(12);
+    expectError(d, 'balance.json', 'start.unitBedrooms', '3 units, but a duplex has 2–2');
+    const d2 = cloneData();
+    (d2.balance as Any).start.unitBedrooms[0] = 7;
+    expectError(d2, 'balance.json', 'start.unitBedrooms[0]', 'outside');
+  });
+
+  it('starting lists with mismatched lengths', () => {
+    const d = cloneData();
+    (d.balance as Any).start.leaseMonths = [12];
+    expectError(d, 'balance.json', 'one entry per unit');
+  });
+
+  it('mortgage milestones out of order', () => {
+    const d = cloneData();
+    (d.balance as Any).mortgage.progressMilestones = [10, 5];
+    expectError(d, 'balance.json', 'progressMilestones', 'increasing order');
+  });
+
+  it('reports.json with a missing headline list or line label', () => {
+    const d = cloneData();
+    (d.reports as Any).headlines.quiet = [];
+    delete (d.reports as Any).lines.upkeep;
+    expectError(d, 'reports.json', 'headlines.quiet', 'at least 1');
+    expectError(d, 'reports.json', 'lines.upkeep', 'missing');
+  });
+
   it('a whole file of the wrong shape', () => {
     const d = cloneData();
     d.names = ['not', 'an', 'object'];

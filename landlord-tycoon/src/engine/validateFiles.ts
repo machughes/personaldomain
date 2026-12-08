@@ -8,6 +8,7 @@ import {
   SERVICE_EFFECT_KEYS,
   TRAIT_SYSTEMS,
 } from './dataTypes';
+import type { PropertyTypeInfo } from './validateBalance';
 import { type Checker, type NumberRules, itemLabel, join } from './validateSchema';
 
 /** Ids and limits other files may refer to. Filled in as files are checked. */
@@ -16,6 +17,7 @@ export interface Refs {
   traitIds: string[];
   neighborhoodIds: string[];
   propertyTypeIds: string[];
+  archetypeIds: string[];
   tiers: number[];
 }
 
@@ -31,73 +33,14 @@ function eachItem(c: Checker, raw: unknown, minLength: number, check: (o: Record
   });
 }
 
-export function checkBalance(c: Checker, raw: unknown, refs: Refs): void {
-  const b = c.obj(raw, '');
-  if (!b) return;
-  const limits = c.obj(b.limits, 'limits');
-  if (limits) {
-    const statMin = c.num(limits.statMin, 'limits.statMin', { integer: true });
-    const statMax = c.num(limits.statMax, 'limits.statMax', { integer: true });
-    if (statMin !== null && statMax !== null) {
-      if (statMin >= statMax) c.fail('limits', 'statMin must be below statMax');
-      else refs.stat = { min: statMin, max: statMax };
-    }
-    const credMin = c.num(limits.creditScoreMin, 'limits.creditScoreMin', { integer: true, min: 0 });
-    const credMax = c.num(limits.creditScoreMax, 'limits.creditScoreMax', { integer: true, min: 0 });
-    if (credMin !== null && credMax !== null && credMin >= credMax) {
-      c.fail('limits', 'creditScoreMin must be below creditScoreMax');
-    }
-    c.num(limits.historyMonths, 'limits.historyMonths', { integer: true, min: 1 });
-    c.num(limits.tenantMemorySize, 'limits.tenantMemorySize', { integer: true, min: 1 });
-  }
-
-  const start = c.obj(b.start, 'start');
-  if (start) {
-    c.str(start.playerName, 'start.playerName');
-    c.num(start.cash, 'start.cash');
-    const cred = limits ? { min: Number(limits.creditScoreMin), max: Number(limits.creditScoreMax) } : {};
-    c.num(start.creditScore, 'start.creditScore', { integer: true, ...cred });
-    c.num(start.reputation, 'start.reputation', refs.stat);
-    c.num(start.propertyCondition, 'start.propertyCondition', refs.stat);
-    c.num(start.year, 'start.year', { integer: true, min: 1 });
-    c.num(start.month, 'start.month', { integer: true, min: 1, max: 12 });
-    c.str(start.propertyTypeId, 'start.propertyTypeId');
-    c.str(start.neighborhoodId, 'start.neighborhoodId');
-  }
-
-  const economy = c.obj(b.economy, 'economy');
-  if (economy) {
-    for (const key of ['mortgageInterestRateAnnual', 'propertyTaxRateAnnual', 'insuranceRateAnnual']) {
-      c.num(economy[key], join('economy', key), { min: 0, max: 1 });
-    }
-  }
-
-  const property = c.obj(b.property, 'property');
-  if (property) c.range(property.streetNumber, 'property.streetNumber', { integer: true, min: 1 });
-}
-
-/** Reference checks for balance.json that need the other files' ids. */
-export function checkBalanceRefs(c: Checker, raw: unknown, refs: Refs, tierOfType: Map<string, number>): void {
-  const start = (raw as { start?: Record<string, unknown> } | null)?.start;
-  if (!start) return;
-  if (typeof start.neighborhoodId === 'string' && !refs.neighborhoodIds.includes(start.neighborhoodId)) {
-    c.fail('start.neighborhoodId', `"${start.neighborhoodId}" is not in neighborhoods.json`);
-  }
-  if (typeof start.propertyTypeId === 'string') {
-    const tier = tierOfType.get(start.propertyTypeId);
-    if (tier === undefined) c.fail('start.propertyTypeId', `"${start.propertyTypeId}" is not in properties.json`);
-    else if (tier !== 1) c.fail('start.propertyTypeId', `"${start.propertyTypeId}" is tier ${tier}; the start property must be tier 1`);
-  }
-}
-
-export function checkProperties(c: Checker, raw: unknown, refs: Refs, tierOfType: Map<string, number>): void {
+export function checkProperties(c: Checker, raw: unknown, refs: Refs, types: Map<string, PropertyTypeInfo>): void {
   eachItem(c, raw, 1, (p, at) => {
     c.str(p.name, join(at, 'name'));
     c.str(p.description, join(at, 'description'));
     const tier = c.num(p.tier, join(at, 'tier'), { integer: true, min: 1 });
-    if (tier !== null && typeof p.id === 'string') tierOfType.set(p.id, tier);
-    c.range(p.units, join(at, 'units'), { integer: true, min: 1 });
-    c.range(p.bedrooms, join(at, 'bedrooms'), { integer: true, min: 0 });
+    const units = c.range(p.units, join(at, 'units'), { integer: true, min: 1 }) ?? undefined;
+    const bedrooms = c.range(p.bedrooms, join(at, 'bedrooms'), { integer: true, min: 0 }) ?? undefined;
+    if (tier !== null && typeof p.id === 'string') types.set(p.id, { tier, units, bedrooms });
     c.num(p.basePrice, join(at, 'basePrice'), { min: 1 });
     c.num(p.rentPerBedroom, join(at, 'rentPerBedroom'), { min: 0 });
     c.num(p.upkeepPerUnitMonthly, join(at, 'upkeepPerUnitMonthly'), { min: 0 });
@@ -109,8 +52,8 @@ export function checkProperties(c: Checker, raw: unknown, refs: Refs, tierOfType
       c.num(unlock.reputation, join(at, 'unlock.reputation'), refs.stat);
     }
   });
-  refs.tiers = [...new Set(tierOfType.values())].sort((a, b) => a - b);
-  refs.propertyTypeIds = [...tierOfType.keys()];
+  refs.tiers = [...new Set([...types.values()].map((t) => t.tier))].sort((a, b) => a - b);
+  refs.propertyTypeIds = [...types.keys()];
   if (!refs.tiers.includes(1)) c.fail('', 'needs at least one tier 1 property type to start the game with');
 }
 
@@ -154,6 +97,7 @@ export function checkTraits(c: Checker, raw: unknown, refs: Refs): void {
 
 export function checkArchetypes(c: Checker, raw: unknown, refs: Refs): void {
   eachItem(c, raw, 1, (a, at) => {
+    if (typeof a.id === 'string') refs.archetypeIds.push(a.id);
     c.str(a.name, join(at, 'name'));
     c.str(a.description, join(at, 'description'));
     c.num(a.spawnWeight, join(at, 'spawnWeight'), { min: 0.0001 });

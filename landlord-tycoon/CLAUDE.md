@@ -24,6 +24,9 @@ This project lives in the `landlord-tycoon/` folder of the personal-site repo. R
 - **Setting:** one fictional city with 4–5 neighborhoods.
 - **Tone:** grounded, with a dry, comedic voice in tenant and event writing.
 - **Difficulty:** one default difficulty for now; keep starting values in `balance.json` so presets can be added later.
+- **Starting position:** the player starts with a mortgage on the duplex. Both starting tenants are reliable; the early challenge is working through the mortgage.
+- **Monthly costs:** property tax and insurance are annual rates on current property value, charged monthly; upkeep is a flat monthly amount per unit. All rates live in data files.
+- **Keep it fun:** every system should give the player something to read, decide or look forward to, not just numbers going up.
 
 ## npm scripts
 
@@ -40,4 +43,8 @@ This project lives in the `landlord-tycoon/` folder of the personal-site repo. R
 - `src/data/` holds JSON only. `src/engine/rawData.ts` is the one place that imports it; everything else gets data through `loadGameData()` in `validate.ts`.
 - `src/engine/dataTypes.ts` defines the config shapes and the fixed vocabularies (event effects and conditions, service effects, trait systems). Add a new key there and to the validator in `validateFiles.ts` together.
 - Engine code takes an `Rng` built from `state.rngState` and writes `rng.getState()` back into the new state. The RNG snapshot test in `tests/engine/rng.test.ts` guards against changes that would break saved games.
+- GameState types live in `src/engine/types.ts`; `state.ts` re-exports them and holds `createNewGame()`.
+- `endTurn()` in `turn.ts` lists every resolution phase from the plan in order; phases not built yet are comments naming their milestone. Add new phases there, in place.
+- Money is tracked to the cent with `roundMoney()`; the UI shows whole dollars with `formatMoney()`. Mortgage payments round up to the cent so loans finish within their term.
+- All game writing (report headlines, notes, teasers, intro text) lives in `reports.json` and the other data files. UI chrome (button labels, field labels) lives in `src/ui/`.
 - `neighborhoods.json` is an addition to the plan: it holds the city and its neighborhoods (rent/value multipliers, applicant quality). `Property.location` is a neighborhood id.

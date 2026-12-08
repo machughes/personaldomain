@@ -1,48 +1,80 @@
-// UI entry. Milestone 1 only shows that data loaded; the game screens arrive in Milestone 2.
-import { DATA_FILES, type GameData } from '../engine/dataTypes';
+// UI entry. Holds the current GameState and replaces it only with what
+// engine functions return; the UI never edits state itself.
+import { payExtraOnMortgage, type ActionResult } from '../engine/actions';
+import type { GameData } from '../engine/dataTypes';
+import { createNewGame } from '../engine/state';
+import { endTurn } from '../engine/turn';
+import type { GameState, MonthlyReport } from '../engine/types';
+import { showReport } from './components/reportPanel';
+import { renderTopBar } from './components/topBar';
+import { el } from './dom';
+import { renderDashboard } from './screens/dashboard';
+import { renderNewGame } from './screens/newGame';
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (className) node.className = className;
-  return node;
+/** What screens and components may ask the app to do. */
+export interface Controller {
+  data: GameData;
+  newGame(playerName: string): void;
+  endMonth(): void;
+  payExtra(loanId: string, amount: number): ActionResult;
 }
 
-/** How many entries each file holds, for the checklist. */
-function fileCounts(data: GameData): Record<keyof GameData, string> {
-  return {
-    balance: 'starting values and limits',
-    properties: `${data.properties.length} property types`,
-    neighborhoods: `${data.neighborhoods.neighborhoods.length} neighborhoods in ${data.neighborhoods.city.name}`,
-    traits: `${data.traits.length} traits`,
-    archetypes: `${data.archetypes.length} tenant archetypes`,
-    events: `${data.events.length} events`,
-    services: `${data.services.length} services`,
-    names: `${data.names.first.length} first names, ${data.names.last.length} last names, ${data.names.streets.length} streets`,
+export function startApp(root: HTMLElement, data: GameData): void {
+  let state: GameState | null = null;
+
+  const controller: Controller = {
+    data,
+    newGame(playerName) {
+      state = createNewGame(data, { seed: randomSeed(), playerName });
+      render();
+    },
+    endMonth() {
+      if (!state) return;
+      const result = endTurn(state, data);
+      state = result.state;
+      render();
+      openReport(result.report);
+    },
+    payExtra(loanId, amount) {
+      if (!state) return { ok: false, error: 'unknownLoan' };
+      const result = payExtraOnMortgage(state, loanId, amount);
+      if (result.ok) {
+        state = result.state;
+        render();
+      }
+      return result;
+    },
   };
+
+  function openReport(report: MonthlyReport): void {
+    const endButton = root.querySelector<HTMLButtonElement>('[data-action=end-month]');
+    if (endButton) endButton.disabled = true;
+    showReport(root, report, () => {
+      if (endButton) endButton.disabled = false;
+      endButton?.focus();
+    });
+  }
+
+  function render(): void {
+    if (!state) {
+      root.replaceChildren(renderNewGame(controller));
+      return;
+    }
+    root.replaceChildren(renderTopBar(state, controller), el('main', 'dashboard', renderDashboard(state, controller)));
+  }
+
+  render();
 }
 
-export function renderBootScreen(root: HTMLElement, data: GameData): void {
-  const main = el('main', undefined, 'boot');
-  main.append(el('h1', 'Landlord Tycoon'), el('p', 'Foundation build: data check', 'subtitle'));
-
-  const list = el('ul', undefined, 'checklist');
-  list.dataset.testid = 'data-checklist';
-  const counts = fileCounts(data);
-  for (const key of Object.keys(DATA_FILES) as (keyof GameData)[]) {
-    const item = el('li', undefined, 'ok');
-    item.append(el('span', '✓', 'mark'), el('code', DATA_FILES[key]), el('span', counts[key], 'detail'));
-    list.append(item);
-  }
-  main.append(list);
-  root.replaceChildren(main);
+/** Seeds come from the UI layer so the engine stays free of outside randomness. */
+function randomSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0] ?? Date.now() >>> 0;
 }
 
 export function renderDataErrors(root: HTMLElement, errors: string[]): void {
-  const main = el('main', undefined, 'boot');
-  main.append(el('h1', 'Landlord Tycoon'), el('p', `The game data has ${errors.length} problem(s):`, 'subtitle'));
-  const list = el('ul', undefined, 'errors');
-  for (const message of errors) list.append(el('li', message));
+  const main = el('main', 'boot', el('h1', '', 'Landlord Tycoon'), el('p', 'subtitle', `The game data has ${errors.length} problem(s):`));
+  const list = el('ul', 'errors');
+  for (const message of errors) list.append(el('li', '', message));
   main.append(list);
   root.replaceChildren(main);
 }

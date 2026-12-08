@@ -1,0 +1,50 @@
+{
+  "headlines": {
+    "quiet": [
+      "Nothing broke. You are suspicious of this.",
+      "A quiet month. Somewhere, a water heater is plotting.",
+      "Rent came in, bills went out. The duplex stood there, being a duplex.",
+      "No calls, no texts, no notes taped to your door. Enjoy it.",
+      "The most exciting thing this month was a pigeon on the porch.",
+      "Everyone paid. Nobody flooded anything. You check the gutters anyway.",
+      "The neighbor across the street waved. You are choosing to take this as a good sign.",
+      "A month so uneventful you briefly considered taking up pottery."
+    ],
+    "loss": [
+      "Money went the wrong direction this month. It does that.",
+      "The bank was pleased with you this month. You were less pleased with the bank."
+    ]
+  },
+  "lines": {
+    "rent": "Rent: {unit} ({tenant})",
+    "mortgageInterest": "Mortgage interest",
+    "mortgagePrincipal": "Mortgage principal",
+    "propertyTax": "Property tax: {property}",
+    "insurance": "Insurance: {property}",
+    "upkeep": "Upkeep: {property}"
+  },
+  "notes": {
+    "leaseRenewed": [
+      "{tenant} renewed for another {months} months. No speeches were made.",
+      "{tenant} signed on for {months} more months and asked, again, about the porch light.",
+      "{tenant} renewed for {months} months. The paperwork took longer than the decision."
+    ],
+    "mortgageMilestone": [
+      "You now own {percent}% of the duplex outright. The bank still owns the good doorknob.",
+      "{percent}% of the mortgage paid off. You celebrate by not buying anything.",
+      "The mortgage is {percent}% paid. Somewhere, a loan officer feels a faint chill."
+    ],
+    "mortgagePaidOff": [
+      "The mortgage is paid off. The duplex is yours, every creaky stair of it."
+    ]
+  },
+  "story": {
+    "newGameIntro": "You just bought a duplex in {neighborhood}, mostly with the bank's money. Two tenants came with it. Pay down the mortgage, keep the lights on, and see how far one building can take you."
+  },
+  "teaser": {
+    "payment": "Mortgage payment of {amount} due.",
+    "rent": "Expected rent: {amount}.",
+    "leaseEndingNextMonth": "{tenant}'s lease is up for renewal this month.",
+    "leaseEndingSoon": "{tenant}'s lease is up for renewal in {months} months."
+  }
+}
