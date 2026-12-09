@@ -1,4 +1,4 @@
-// Checks for balance.json (shape first, then references to other files) and reports.json.
+// Checks for balance.json (shape first, then references to other files), reports.json and seasons.json.
 import { REPORT_LINE_KINDS } from './dataTypes';
 import type { Refs } from './validateFiles';
 import { type Checker, type Obj, itemLabel, join } from './validateSchema';
@@ -27,6 +27,7 @@ export function checkBalance(c: Checker, raw: unknown, refs: Refs): void {
 
   const start = c.obj(b.start, 'start');
   if (start) checkStart(c, start, refs, credit);
+  checkTenancy(c, b);
 
   const economy = c.obj(b.economy, 'economy');
   if (economy) {
@@ -77,23 +78,53 @@ function checkStart(c: Checker, start: Obj, refs: Refs, credit: { min?: number; 
   c.num(start.propertyCondition, 'start.propertyCondition', refs.stat);
   c.num(start.year, 'start.year', { integer: true, min: 1 });
   c.num(start.season, 'start.season', { integer: true, min: 1, ...(refs.seasonCount > 0 ? { max: refs.seasonCount } : {}) });
-  c.str(start.propertyTypeId, 'start.propertyTypeId');
-  c.str(start.neighborhoodId, 'start.neighborhoodId');
+  c.num(start.mortgageTermYears, 'start.mortgageTermYears', { integer: true, min: 1 });
+}
 
-  const beds = c.arr(start.unitBedrooms, 'start.unitBedrooms', 1);
-  beds?.forEach((v, i) => c.num(v, `start.unitBedrooms[${i}]`, { integer: true, min: 0 }));
-  const archetypes = c.arr(start.tenantArchetypeIds, 'start.tenantArchetypeIds', 1);
-  archetypes?.forEach((v, i) => c.str(v, `start.tenantArchetypeIds[${i}]`));
-  const leases = c.arr(start.leaseTurns, 'start.leaseTurns', 1);
-  leases?.forEach((v, i) => c.num(v, `start.leaseTurns[${i}]`, { integer: true, min: 1 }));
-  if (beds && archetypes && leases && (archetypes.length !== beds.length || leases.length !== beds.length)) {
-    c.fail('start', 'unitBedrooms, tenantArchetypeIds and leaseTurns need one entry per unit');
+/** Start options, rent levels and the rules for rent, applicants and eviction. */
+function checkTenancy(c: Checker, b: Obj): void {
+  const options = c.arr(b.startOptions, 'startOptions', 1, 4);
+  if (options) c.ids(options, 'startOptions');
+  options?.forEach((item, i) => {
+    const at = itemLabel(item, i, 'startOptions');
+    const o = c.obj(item, at);
+    if (!o) return;
+    for (const key of ['name', 'propertyTypeId', 'neighborhoodId', 'tenantHint']) c.str(o[key], join(at, key));
+    c.arr(o.unitBedrooms, join(at, 'unitBedrooms'), 1)?.forEach((v, j) => c.num(v, join(at, `unitBedrooms[${j}]`), { integer: true, min: 0 }));
+    c.num(o.downPaymentFraction, join(at, 'downPaymentFraction'), { min: 0, max: 1 });
+  });
+
+  const levels = c.arr(b.rentLevels, 'rentLevels', 1);
+  const levelIds = levels ? c.ids(levels, 'rentLevels') : [];
+  levels?.forEach((item, i) => {
+    const at = itemLabel(item, i, 'rentLevels');
+    const l = c.obj(item, at);
+    if (!l) return;
+    c.str(l.name, join(at, 'name'));
+    c.num(l.multiplier, join(at, 'multiplier'), { min: 0.1, max: 3 });
+  });
+  const def = c.str(b.defaultRentLevel, 'defaultRentLevel');
+  if (def !== null && levels && !levelIds.includes(def)) c.fail('defaultRentLevel', `"${def}" is not one of rentLevels`);
+
+  const rent = c.obj(b.rent, 'rent');
+  if (rent) {
+    for (const key of ['minPayChance', 'maxPayChance', 'comfortableShare', 'roughSeasonChance', 'roughSeasonIncome', 'catchUpChance', 'maxAffordableShare']) {
+      c.num(rent[key], join('rent', key), { min: 0, max: 1 });
+    }
+    c.num(rent.sharePenalty, 'rent.sharePenalty', { min: 0 });
+    if (typeof rent.minPayChance === 'number' && typeof rent.maxPayChance === 'number' && rent.minPayChance > rent.maxPayChance) {
+      c.fail('rent', 'minPayChance must not be above maxPayChance');
+    }
   }
-
-  const mortgage = c.obj(start.mortgage, 'start.mortgage');
-  if (mortgage) {
-    c.num(mortgage.downPaymentFraction, 'start.mortgage.downPaymentFraction', { min: 0, max: 1 });
-    c.num(mortgage.termYears, 'start.mortgage.termYears', { integer: true, min: 1 });
+  const applicants = c.obj(b.applicants, 'applicants');
+  if (applicants) {
+    c.num(applicants.perUnit, 'applicants.perUnit', { integer: true, min: 1, max: 6 });
+    c.num(applicants.misleadingHistoryChance, 'applicants.misleadingHistoryChance', { min: 0, max: 1 });
+  }
+  const eviction = c.obj(b.eviction, 'eviction');
+  if (eviction) {
+    c.num(eviction.legalFee, 'eviction.legalFee', { min: 0 });
+    c.num(eviction.reputationLoss, 'eviction.reputationLoss', { min: 0 });
   }
 }
 
@@ -103,33 +134,30 @@ export interface PropertyTypeInfo {
   bedrooms?: { min: number; max: number };
 }
 
-/** Reference checks for balance.json that need the other files' ids. Run after those files. */
+/** Reference checks for balance.json's start options. Run after properties and neighborhoods. */
 export function checkBalanceRefs(c: Checker, raw: unknown, refs: Refs, types: Map<string, PropertyTypeInfo>): void {
-  const start = (raw as { start?: Obj } | null)?.start;
-  if (!start) return;
-  if (typeof start.neighborhoodId === 'string' && !refs.neighborhoodIds.includes(start.neighborhoodId)) {
-    c.fail('start.neighborhoodId', `"${start.neighborhoodId}" is not in neighborhoods.json`);
-  }
-  if (Array.isArray(start.tenantArchetypeIds)) {
-    start.tenantArchetypeIds.forEach((id, i) => {
-      if (typeof id === 'string' && !refs.archetypeIds.includes(id)) {
-        c.fail(`start.tenantArchetypeIds[${i}]`, `"${id}" is not in tenantArchetypes.json`);
+  const options = (raw as { startOptions?: unknown } | null)?.startOptions;
+  if (!Array.isArray(options)) return;
+  options.forEach((item, i) => {
+    if (typeof item !== 'object' || item === null) return;
+    const o = item as Obj;
+    const at = itemLabel(item, i, 'startOptions');
+    if (typeof o.neighborhoodId === 'string' && !refs.neighborhoodIds.includes(o.neighborhoodId)) {
+      c.fail(join(at, 'neighborhoodId'), `"${o.neighborhoodId}" is not in neighborhoods.json`);
+    }
+    if (typeof o.propertyTypeId !== 'string') return;
+    const type = types.get(o.propertyTypeId);
+    if (!type) return void c.fail(join(at, 'propertyTypeId'), `"${o.propertyTypeId}" is not in properties.json`);
+    if (type.tier !== 1) c.fail(join(at, 'propertyTypeId'), `"${o.propertyTypeId}" is tier ${type.tier}; a start property must be tier 1`);
+    const beds = Array.isArray(o.unitBedrooms) ? o.unitBedrooms : null;
+    if (beds && type.units && (beds.length < type.units.min || beds.length > type.units.max)) {
+      c.fail(join(at, 'unitBedrooms'), `${beds.length} units, but a ${o.propertyTypeId} has ${type.units.min}–${type.units.max}`);
+    }
+    beds?.forEach((bd, j) => {
+      if (typeof bd === 'number' && type.bedrooms && (bd < type.bedrooms.min || bd > type.bedrooms.max)) {
+        c.fail(join(at, `unitBedrooms[${j}]`), `${bd} bedrooms is outside the ${o.propertyTypeId}'s ${type.bedrooms.min}–${type.bedrooms.max}`);
       }
     });
-  }
-  if (typeof start.propertyTypeId !== 'string') return;
-  const type = types.get(start.propertyTypeId);
-  if (!type) return void c.fail('start.propertyTypeId', `"${start.propertyTypeId}" is not in properties.json`);
-  if (type.tier !== 1) c.fail('start.propertyTypeId', `"${start.propertyTypeId}" is tier ${type.tier}; the start property must be tier 1`);
-
-  const beds = Array.isArray(start.unitBedrooms) ? start.unitBedrooms : null;
-  if (beds && type.units && (beds.length < type.units.min || beds.length > type.units.max)) {
-    c.fail('start.unitBedrooms', `${beds.length} units, but a ${start.propertyTypeId} has ${type.units.min}–${type.units.max}`);
-  }
-  beds?.forEach((b, i) => {
-    if (typeof b === 'number' && type.bedrooms && (b < type.bedrooms.min || b > type.bedrooms.max)) {
-      c.fail(`start.unitBedrooms[${i}]`, `${b} bedrooms is outside the ${start.propertyTypeId}'s ${type.bedrooms.min}–${type.bedrooms.max}`);
-    }
   });
 }
 
@@ -145,7 +173,7 @@ export function checkReports(c: Checker, raw: unknown): void {
   const strings = (o: Obj | null, path: string, keys: string[]) => {
     if (o) for (const key of keys) c.str(o[key], join(path, key));
   };
-  variants(c.obj(r.headlines, 'headlines'), 'headlines', ['quiet', 'loss', 'taxDay', 'lateTax']);
+  variants(c.obj(r.headlines, 'headlines'), 'headlines', ['quiet', 'loss', 'taxDay', 'lateTax', 'missedRent']);
   variants(c.obj(r.notes, 'notes'), 'notes', [
     'leaseRenewed',
     'mortgageMilestone',
@@ -153,14 +181,16 @@ export function checkReports(c: Checker, raw: unknown): void {
     'appreciation',
     'lateFee',
     'newListing',
+    'missedRent',
+    'caughtUp',
   ]);
   const lines = c.obj(r.lines, 'lines');
   if (lines) {
     c.onlyKeys(lines, 'lines', REPORT_LINE_KINDS, 'line kind');
     strings(lines, 'lines', [...REPORT_LINE_KINDS]);
   }
-  strings(c.obj(r.story, 'story'), 'story', ['newGameIntro', 'purchased']);
-  strings(c.obj(r.teaser, 'teaser'), 'teaser', ['payment', 'rent', 'leaseEndingThisSeason', 'leaseEndingSoon', 'propertyTax']);
+  strings(c.obj(r.story, 'story'), 'story', ['newGameIntro', 'chooseProperty', 'moveInDay', 'purchased', 'evicted']);
+  strings(c.obj(r.teaser, 'teaser'), 'teaser', ['payment', 'rent', 'leaseEndingThisSeason', 'leaseEndingSoon', 'propertyTax', 'owes', 'vacant']);
 }
 
 export function checkSeasons(c: Checker, raw: unknown, refs: Refs): void {

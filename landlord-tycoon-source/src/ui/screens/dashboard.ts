@@ -22,10 +22,11 @@ function propertyPanel(state: GameState, property: Property, controller: Control
   const { data } = controller;
   const hood = findNeighborhood(data, property.location);
   const type = findType(data, property.typeId);
-  const units = el('div', 'unit-grid', ...property.units.map((u) => renderUnitCard(state, u, data)));
+  const units = el('div', 'unit-grid', ...property.units.map((u) => renderUnitCard(state, property, u, controller)));
+  const hasVacancy = property.units.some((u) => !u.tenantId);
   return el(
     'section',
-    'panel property',
+    `panel property${hasVacancy ? ' wide' : ''}`,
     controller.scene(property).el,
     el('h2', '', property.name),
     el('p', 'muted', `${type.name} in ${hood.name} · worth ${formatMoney(property.currentValue)}`),
@@ -131,10 +132,27 @@ function goalPanel(state: GameState, controller: Controller): HTMLElement | null
   );
 }
 
+/** Move-in day: what to do, and how many units still need someone. */
+function moveInPanel(state: GameState, controller: Controller): HTMLElement {
+  const units = state.properties.flatMap((p) => p.units);
+  const filled = units.filter((u) => u.tenantId).length;
+  const ready = filled === units.length;
+  return el(
+    'section',
+    'panel move-in',
+    el('h2', '', '📋 Move-in day'),
+    el('p', '', controller.data.reports.story.moveInDay),
+    el('div', 'figures', figure('Units filled', `${filled} of ${units.length}`)),
+    progress((filled / units.length) * 100, 'goal'),
+    el('p', ready ? 'positive small' : 'muted small', ready ? 'Everyone is in. Press Start when you are ready.' : 'Rent that is a smaller share of someone\'s income is more likely to be paid on time.'),
+  );
+}
+
 export function renderDashboard(state: GameState, controller: Controller): DocumentFragment {
   const frag = document.createDocumentFragment();
+  if (state.phase === 'setup') frag.append(moveInPanel(state, controller));
   for (const p of state.properties) frag.append(propertyPanel(state, p, controller));
-  frag.append(comingUpPanel(state, controller), taxJarPanel(state, controller));
+  frag.append(...(state.phase === 'setup' ? [] : [comingUpPanel(state, controller)]), taxJarPanel(state, controller));
   const market = marketPanel(state, controller);
   if (market) frag.append(market);
   const goal = goalPanel(state, controller);

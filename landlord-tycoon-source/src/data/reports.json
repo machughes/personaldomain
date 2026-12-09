@@ -18,10 +18,16 @@
     "lateTax": [
       "The tax bill came and your bank account blinked first.",
       "You were not ready for tax day. Tax day was ready for you."
+    ],
+    "missedRent": [
+      "Not everyone paid this season. You notice it right away.",
+      "One rent check didn't come. The silence is very loud.",
+      "Rent was short. The mortgage, as ever, was not."
     ]
   },
   "lines": {
     "rent": "Rent: {unit} ({tenant})",
+    "backRent": "Back rent: {tenant}",
     "mortgageInterest": "Mortgage interest: {property}",
     "mortgagePrincipal": "Mortgage principal: {property}",
     "maintenance": "Maintenance: {property}",
@@ -51,17 +57,31 @@
     ],
     "newListing": [
       "A {typeName} just listed in {neighborhood}: {property}, asking {price}. Check the market."
+    ],
+    "missedRent": [
+      "{tenant} didn't pay this season and now owes {owed}. There was a reason. It was long.",
+      "No rent from {tenant}. They owe {owed} and have stopped making eye contact.",
+      "{tenant} missed rent. Total owed: {owed}. A note under your door says 'soon!!'"
+    ],
+    "caughtUp": [
+      "{tenant} paid everything they owed, {amount}, in one go. You choose not to ask how.",
+      "{tenant} caught up on {amount} of back rent. The note says 'told you'."
     ]
   },
   "story": {
-    "newGameIntro": "You just bought a duplex in {neighborhood}, mostly with the bank's money. Two tenants came with it. Pay down the mortgage, save for the tax bill, and see how far one building can take you.",
-    "purchased": "You bought {property}. {tenant} came with it, along with a drawer of mystery keys."
+    "newGameIntro": "You're about to buy your first building, mostly with the bank's money. Pick a duplex, pick your tenants, and see how far one building can take you.",
+    "chooseProperty": "Three duplexes are for sale in {city}. The bank will lend on any one of them.",
+    "moveInDay": "Both units are empty. Set the rent, read the applications, and pick someone for each unit.",
+    "purchased": "You bought {property}. It's empty, and three applicants are already waiting in the hallway.",
+    "evicted": "{tenant} is out, along with {owed} you'll never see. The legal fees were {fee}. Three applicants want the unit; whoever you pick moves in next season."
   },
   "teaser": {
     "payment": "Mortgage payments of {amount} due.",
     "rent": "Expected rent: {amount}.",
     "leaseEndingThisSeason": "{tenant}'s lease is up for renewal this {season}.",
     "leaseEndingSoon": "{tenant}'s lease is up for renewal in {turns} seasons.",
-    "propertyTax": "Property tax of {amount} is due at the end of {season}. You have {cash}."
+    "propertyTax": "Property tax of {amount} is due at the end of {season}. You have {cash}.",
+    "owes": "{tenant} owes {amount} in back rent.",
+    "vacant": "{unit} at {property} is empty. No rent from it until someone moves in."
   }
 }

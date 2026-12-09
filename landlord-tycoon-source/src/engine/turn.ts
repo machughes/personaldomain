@@ -1,9 +1,11 @@
 // endTurn(): resolves one season, running the plan's phases in a fixed order.
 import { isYearEnd, nextDate, seasonOf, turnsUntilYearEnd } from './calendar';
 import type { GameData } from './dataTypes';
+import { emptyUnitIds, refreshApplicants } from './applicants';
 import { line, maintenanceLines, payLoans, percentPaid, rentLines, roundMoney, taxLines, totalPropertyTax } from './finance';
 import { checkUnlocks, stockMarket } from './progression';
 import { findNeighborhood } from './properties';
+import { collectRent } from './rentRoll';
 import { Rng } from './rng';
 import { fillTemplate, formatMoney } from './text';
 import type { GameState, Loan, Property, ReportLine, TurnReport } from './types';
@@ -16,12 +18,15 @@ export interface TurnResult {
 const sum = (lines: ReportLine[]) => roundMoney(lines.reduce((s, l) => s + l.amount, 0));
 
 export function endTurn(state: GameState, data: GameData): TurnResult {
+  if (state.phase === 'setup') throw new Error('endTurn: the game has not started (fill every unit, then startGame)');
   const rng = new Rng(state.rngState);
   const notes: string[] = [];
   const yearEnd = isYearEnd(state.date, data);
 
-  // 1. Collect rent.
-  const rent = rentLines(state, data);
+  // 1. Collect rent: each tenant who has moved in rolls to pay; some catch up on what they owe.
+  const collected = collectRent(state, data, rng);
+  const rent = collected.lines;
+  notes.push(...collected.notes);
   // 2. Pay expenses: mortgages and maintenance every season; property tax at the end of the year.
   const paid = payLoans(state, data);
   const lines = [...rent, ...paid.lines, ...maintenanceLines(state, data)];
@@ -42,7 +47,7 @@ export function endTurn(state: GameState, data: GameData): TurnResult {
   // 6. Lease timers (auto-renew until negotiation arrives in Milestone 6).
   const leases = renewLeases(state, data, rng);
   notes.push(...leases.notes);
-  // 7. Fill vacancies .............................. Milestone 4
+  // 7. Vacancies get a fresh set of applicants each season (after the new state is built, below).
   // Year end: property values rise (after the tax was charged on last year's value).
   const properties = yearEnd ? appreciate(leases.properties, data, rng, notes) : leases.properties;
   const loans = announceMilestones(paid.loans, properties, data, rng, notes);
@@ -58,12 +63,15 @@ export function endTurn(state: GameState, data: GameData): TurnResult {
     date: nextDate(state.date, data),
     player: { ...state.player, cash: cashAfter, loans },
     properties,
+    tenants: collected.tenants,
     stats: {
       ...state.stats,
       totalEarned: roundMoney(state.stats.totalEarned + income),
       renewals: state.stats.renewals + leases.renewals,
     },
   };
+
+  next = refreshApplicants(next, data, rng, emptyUnitIds(next));
 
   // 8. Reputation, credit score ...................... Milestones 6-7. Unlocks and the market:
   const unlocks = checkUnlocks(next, data, rng);
@@ -85,7 +93,8 @@ export function endTurn(state: GameState, data: GameData): TurnResult {
     expenses,
     net,
     cashAfter,
-    headline: rng.pick(headlinePool(state, data, net, yearEnd, late)),
+    missedRent: collected.missed,
+    headline: rng.pick(headlinePool(state, data, net, yearEnd, late, collected.missed > 0)),
     notes,
     banner: unlocks.banner,
     teaser: previewTurn(next, data),
@@ -99,10 +108,11 @@ export function endTurn(state: GameState, data: GameData): TurnResult {
   };
 }
 
-function headlinePool(state: GameState, data: GameData, net: number, yearEnd: boolean, late: boolean): string[] {
+function headlinePool(state: GameState, data: GameData, net: number, yearEnd: boolean, late: boolean, missed: boolean): string[] {
   const h = data.reports.headlines;
   if (late) return h.lateTax;
   if (yearEnd) return h.taxDay;
+  if (missed) return h.missedRent;
   if (net < 0) return h.loss;
   return [...seasonOf(state.date, data).headlines, ...h.quiet];
 }
@@ -168,6 +178,8 @@ export function previewTurn(state: GameState, data: GameData): string[] {
   for (const p of state.properties) {
     for (const u of p.units) {
       const tenant = u.tenantId ? state.tenants[u.tenantId] : undefined;
+      if (!tenant) out.push(fillTemplate(t.vacant, { unit: u.label, property: p.name }));
+      else if (tenant.owed > 0) out.push(fillTemplate(t.owes, { tenant: tenant.name, amount: formatMoney(tenant.owed) }));
       if (!tenant || u.leaseEndsTurn === null) continue;
       const left = u.leaseEndsTurn - state.turn;
       if (left === 1) out.push(fillTemplate(t.leaseEndingThisSeason, { tenant: tenant.name, season: season.toLowerCase() }));

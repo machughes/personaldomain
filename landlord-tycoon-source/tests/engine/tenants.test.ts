@@ -17,6 +17,11 @@ describe('generateTenant', () => {
         expect(t.income).toBeGreaterThanOrEqual(archetype.income.min);
         expect(t.income).toBeLessThanOrEqual(archetype.income.max);
         expect(t.mood).toBe(data.balance.tenants.startingMood);
+        expect(t.age).toBeGreaterThanOrEqual(archetype.age.min);
+        expect(t.age).toBeLessThanOrEqual(archetype.age.max);
+        expect(archetype.jobs).toContain(t.job);
+        expect(data.names.first.find((f) => t.name.startsWith(`${f.name} `))?.gender).toBe(t.gender);
+        expect(t.owed).toBe(0);
         expect(t.revealedTraits).toEqual([]);
       }
     }

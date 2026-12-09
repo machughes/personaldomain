@@ -1,23 +1,45 @@
 // UI entry. Holds the current GameState and replaces it only with what
 // engine functions return; the UI never edits state itself.
-import { buyProperty, payExtraOnMortgage, type ActionResult } from '../engine/actions';
+import {
+  type ActionResult,
+  acceptApplicant,
+  buyProperty,
+  evictTenant,
+  payExtraOnMortgage,
+  setRentLevel,
+  startGame,
+} from '../engine/actions';
 import type { GameData } from '../engine/dataTypes';
 import { createNewGame } from '../engine/state';
-import { fillTemplate } from '../engine/text';
+import { fillTemplate, formatMoney } from '../engine/text';
 import { endTurn } from '../engine/turn';
 import type { GameState, Property, TurnReport } from '../engine/types';
-import { showMoment } from './components/moment';
+import { confirmDialog, showMoment } from './components/moment';
 import { showReport } from './components/reportPanel';
 import { renderTopBar } from './components/topBar';
 import { el } from './dom';
+import { ACTION_ERRORS } from './errors';
 import { type SceneHandle, createScene } from './scene/houseScene';
 import { renderDashboard } from './screens/dashboard';
+import { renderChooseProperty } from './screens/chooseProperty';
 import { renderNewGame } from './screens/newGame';
 
 /** What screens and components may ask the app to do. */
 export interface Controller {
   data: GameData;
-  newGame(playerName: string): void;
+  /** Title screen → choose a property. */
+  chooseProperty(playerName: string): void;
+  /** Choose a property → move-in day. */
+  newGame(startId: string): void;
+  backToTitle(): void;
+  setRent(unitId: string, levelId: string): ActionResult;
+  accept(applicantId: string): ActionResult;
+  start(): ActionResult;
+  /** Shows the eviction confirmation; evicts if the player confirms. */
+  evict(tenantId: string): void;
+  /** Waiting is the default; this only records that the player chose it this season. */
+  wait(tenantId: string): void;
+  waiting(tenantId: string): boolean;
   endTurn(): void;
   payExtra(loanId: string, amount: number): ActionResult;
   buy(listingId: string): ActionResult;
@@ -27,7 +49,9 @@ export interface Controller {
 
 export function startApp(root: HTMLElement, data: GameData): void {
   let state: GameState | null = null;
+  let playerName: string | null = null; // set once the title screen is done
   const scenes = new Map<string, SceneHandle>();
+  const waited = new Set<string>(); // `${tenantId}@${turn}`: "wait a season" chosen this season (UI only)
 
   const focusUnit = (unitId: string) => {
     const card = root.querySelector<HTMLElement>(`[data-unit-card="${unitId}"]`);
@@ -38,39 +62,75 @@ export function startApp(root: HTMLElement, data: GameData): void {
     card.classList.add('flash');
   };
 
+  /** Applies an action result: keeps the new state and redraws. */
+  const apply = (result: ActionResult): ActionResult => {
+    if (result.ok) {
+      state = result.state;
+      render();
+    }
+    return result;
+  };
+  const refused = { ok: false, error: 'unknownUnit' } as const;
+
   const controller: Controller = {
     data,
-    newGame(playerName) {
-      scenes.clear();
-      state = createNewGame(data, { seed: randomSeed(), playerName });
+    chooseProperty(name) {
+      playerName = name;
       render();
     },
-    endTurn() {
+    newGame(startId) {
+      scenes.clear();
+      waited.clear();
+      state = createNewGame(data, { seed: randomSeed(), startId, playerName: playerName ?? '' });
+      render();
+      window.scrollTo({ top: 0 });
+    },
+    backToTitle() {
+      playerName = null;
+      render();
+    },
+    setRent: (unitId, levelId) => (state ? apply(setRentLevel(state, data, unitId, levelId)) : refused),
+    accept: (applicantId) => (state ? apply(acceptApplicant(state, data, applicantId)) : refused),
+    start: () => (state ? apply(startGame(state)) : refused),
+    evict(tenantId) {
       if (!state) return;
+      const tenant = state.tenants[tenantId];
+      if (!tenant) return;
+      const { legalFee, reputationLoss } = data.balance.eviction;
+      const text =
+        `You pay ${formatMoney(legalFee)} in legal fees now, lose ${reputationLoss} reputation, and never see the ${formatMoney(tenant.owed)} they owe. ` +
+        'The unit stays empty until a new tenant moves in next season.';
+      confirmDialog(root, `Evict ${tenant.name}?`, text, 'Evict', () => {
+        if (!state) return;
+        const unit = state.properties.flatMap((p) => p.units).find((u) => u.tenantId === tenantId);
+        const result = apply(evictTenant(state, data, tenantId));
+        if (!result.ok) return void showMoment(root, "Can't evict", ACTION_ERRORS[result.error], undefined, '⚠️');
+        const vars = { tenant: tenant.name, owed: formatMoney(tenant.owed), fee: formatMoney(legalFee) };
+        showMoment(root, 'Eviction', fillTemplate(data.reports.story.evicted, vars), () => unit && focusUnit(unit.id), '📦');
+      });
+    },
+    wait(tenantId) {
+      if (!state) return;
+      waited.add(`${tenantId}@${state.turn}`);
+      render();
+    },
+    waiting: (tenantId) => (state ? waited.has(`${tenantId}@${state.turn}`) : false),
+    endTurn() {
+      if (!state || state.phase !== 'playing') return;
       const result = endTurn(state, data);
       state = result.state;
       render();
       openReport(result.report);
     },
-    payExtra(loanId, amount) {
-      if (!state) return { ok: false, error: 'unknownLoan' };
-      const result = payExtraOnMortgage(state, loanId, amount);
-      if (result.ok) {
-        state = result.state;
-        render();
-      }
-      return result;
-    },
+    payExtra: (loanId, amount) => (state ? apply(payExtraOnMortgage(state, loanId, amount)) : { ok: false, error: 'unknownLoan' }),
     buy(listingId) {
       if (!state) return { ok: false, error: 'unknownListing' };
-      const result = buyProperty(state, data, listingId);
+      const result = apply(buyProperty(state, data, listingId));
       if (result.ok) {
-        state = result.state;
-        render();
-        const property = state.properties.at(-1)!;
-        const tenantId = property.units[0]?.tenantId;
-        const tenant = tenantId ? state.tenants[tenantId]?.name ?? '' : '';
-        showMoment(root, 'Keys in hand', fillTemplate(data.reports.story.purchased, { property: property.name, tenant }));
+        const property = result.state.properties.at(-1)!;
+        showMoment(root, 'Keys in hand', fillTemplate(data.reports.story.purchased, { property: property.name }), () =>
+          focusUnit(property.units[0]?.id ?? ''),
+        );
       }
       return result;
     },
@@ -96,7 +156,7 @@ export function startApp(root: HTMLElement, data: GameData): void {
 
   function render(): void {
     if (!state) {
-      root.replaceChildren(renderNewGame(controller));
+      root.replaceChildren(playerName === null ? renderNewGame(controller) : renderChooseProperty(controller));
       return;
     }
     root.replaceChildren(renderTopBar(state, controller), el('main', 'dashboard', renderDashboard(state, controller)));

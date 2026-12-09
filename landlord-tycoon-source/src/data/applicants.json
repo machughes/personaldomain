@@ -1,0 +1,34 @@
+{
+  "historyBands": [
+    {
+      "id": "good",
+      "minReliability": 75,
+      "lines": [
+        "Glowing reference from their last landlord.",
+        "Five years at their last place. Left it cleaner than they found it.",
+        "Their last landlord sent a fruit basket when they moved out.",
+        "Paid rent early so often their old landlord got suspicious."
+      ]
+    },
+    {
+      "id": "mixed",
+      "minReliability": 50,
+      "lines": [
+        "Reference says they were 'mostly fine'.",
+        "Paid late twice last year. Both times with an apology card.",
+        "Their last landlord said 'no comment' and then kept talking.",
+        "Moved three times in four years. Says it was the neighbors."
+      ]
+    },
+    {
+      "id": "poor",
+      "minReliability": 0,
+      "lines": [
+        "Left their last place owing two months.",
+        "Their last landlord laughed for a while before answering.",
+        "Can't give a reference. 'Long story.'",
+        "Has a court date they describe as 'basically a formality'."
+      ]
+    }
+  ]
+}

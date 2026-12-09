@@ -16,13 +16,31 @@ export interface BalanceData {
     reputation: number;
     year: number;
     season: number; // 1-based index into seasons.json
-    propertyTypeId: string;
-    neighborhoodId: string;
     propertyCondition: number;
-    unitBedrooms: number[]; // one entry per unit of the start property
-    tenantArchetypeIds: string[]; // one starting tenant per unit
-    leaseTurns: number[]; // turns (seasons) left on each starting lease
-    mortgage: { downPaymentFraction: number; termYears: number };
+    mortgageTermYears: number;
+  };
+  /** The fixed first properties the player chooses between. */
+  startOptions: StartOptionData[];
+  /** Rent levels a landlord can pick for an empty unit, as a multiplier on market rent. */
+  rentLevels: { id: string; name: string; multiplier: number }[];
+  defaultRentLevel: string;
+  rent: {
+    minPayChance: number; // chance to pay at reliability 0, with comfortable rent
+    maxPayChance: number; // chance to pay at reliability 100, with comfortable rent
+    comfortableShare: number; // rent up to this share of income doesn't lower the chance
+    sharePenalty: number; // pay chance lost per 1.0 of rent share above comfortable
+    roughSeasonChance: number; // at income stability 0; scales down to 0 at 100
+    roughSeasonIncome: number; // income multiplier in a rough season
+    catchUpChance: number; // at reliability 100: chance a paying tenant also clears what they owe
+    maxAffordableShare: number; // applicants can't take a unit whose rent is above this share of income
+  };
+  applicants: {
+    perUnit: number;
+    misleadingHistoryChance: number; // chance an applicant's history line is from the wrong band
+  };
+  eviction: {
+    legalFee: number;
+    reputationLoss: number;
   };
   limits: {
     statMin: number; // floor for traits, mood, condition, reputation
@@ -58,6 +76,16 @@ export interface BalanceData {
   mortgage: {
     progressMilestones: number[]; // percent paid off that earns a report note
   };
+}
+
+export interface StartOptionData {
+  id: string;
+  name: string;
+  propertyTypeId: string; // must be tier 1
+  neighborhoodId: string;
+  unitBedrooms: number[]; // one entry per unit
+  downPaymentFraction: number; // already paid; the rest is the starting mortgage
+  tenantHint: string; // who tends to apply here
 }
 
 export interface PropertyTypeData {
@@ -120,7 +148,10 @@ export interface ArchetypeData {
   description: string;
   spawnWeight: number;
   tiers: number[];
-  income: Range; // monthly
+  income: Range; // per season
+  age: Range;
+  jobs: string[];
+  quirks: string[];
   traits: Record<TraitId, Range>;
   neighborhoodWeights?: Record<string, number>; // multiplier on spawnWeight per neighborhood
 }
@@ -182,15 +213,22 @@ export interface ServiceData {
   effects: Partial<Record<ServiceEffectKey, number>>;
 }
 
+export const GENDERS = ['woman', 'man', 'nonbinary'] as const;
+
 export interface NamesData {
-  first: string[];
+  first: { name: string; gender: (typeof GENDERS)[number] }[];
   last: string[];
   streets: string[];
 }
 
+/** Applicant history lines, by how reliable the applicant really is. */
+export interface ApplicantsData {
+  historyBands: { id: string; minReliability: number; lines: string[] }[]; // highest minReliability first
+}
+
 /** Writing for the seasonal report. Templates use {placeholders}. */
 export interface ReportsData {
-  headlines: { quiet: string[]; loss: string[]; taxDay: string[]; lateTax: string[] };
+  headlines: { quiet: string[]; loss: string[]; taxDay: string[]; lateTax: string[]; missedRent: string[] };
   lines: Record<ReportLineKind, string>;
   notes: {
     leaseRenewed: string[];
@@ -199,18 +237,23 @@ export interface ReportsData {
     appreciation: string[];
     lateFee: string[];
     newListing: string[];
+    missedRent: string[];
+    caughtUp: string[];
   };
-  story: { newGameIntro: string; purchased: string };
+  story: { newGameIntro: string; chooseProperty: string; moveInDay: string; purchased: string; evicted: string };
   teaser: {
     payment: string;
     rent: string;
     leaseEndingThisSeason: string;
     leaseEndingSoon: string;
     propertyTax: string;
+    owes: string;
+    vacant: string;
   };
 }
 export const REPORT_LINE_KINDS = [
   'rent',
+  'backRent',
   'mortgageInterest',
   'mortgagePrincipal',
   'maintenance',
@@ -230,6 +273,7 @@ export interface GameData {
   names: NamesData;
   reports: ReportsData;
   seasons: SeasonData[];
+  applicants: ApplicantsData;
 }
 
 /** Raw, unchecked file contents keyed the same way as GameData. */
@@ -247,4 +291,5 @@ export const DATA_FILES: Record<keyof GameData, string> = {
   names: 'names.json',
   reports: 'reports.json',
   seasons: 'seasons.json',
+  applicants: 'applicants.json',
 };

@@ -1,7 +1,7 @@
 // Building properties and market listings from property types and neighborhoods.
 import type { GameData, NeighborhoodData, PropertyTypeData } from './dataTypes';
 import type { Rng } from './rng';
-import type { GameState, Listing } from './types';
+import type { GameState, Listing, Unit } from './types';
 
 export function findType(data: GameData, id: string): PropertyTypeData {
   const type = data.properties.find((t) => t.id === id);
@@ -69,4 +69,37 @@ export function generateListing(rng: Rng, data: GameData, state: GameState, type
 export function purchaseTerms(listing: Listing, data: GameData): { downPayment: number; loan: number } {
   const downPayment = Math.round(listing.price * data.balance.purchase.downPaymentFraction);
   return { downPayment, loan: listing.price - downPayment };
+}
+
+/** Empty units for a new property, priced at the default rent level. */
+export function emptyUnits(data: GameData, type: PropertyTypeData, hood: NeighborhoodData, propertyId: string, bedrooms: number[]): Unit[] {
+  const level = data.balance.rentLevels.find((l) => l.id === data.balance.defaultRentLevel);
+  const multiplier = level?.multiplier ?? 1;
+  return bedrooms.map((beds, i) => ({
+    id: `${propertyId}-u${i + 1}`,
+    label: unitLabel(type, i),
+    bedrooms: beds,
+    condition: data.balance.start.propertyCondition,
+    rent: Math.round(unitRent(type, hood, beds) * multiplier),
+    rentLevel: data.balance.defaultRentLevel,
+    tenantId: null,
+    listed: true,
+    leaseEndsTurn: null,
+  }));
+}
+
+export function findStartOption(data: GameData, id: string) {
+  const option = data.balance.startOptions.find((o) => o.id === id);
+  if (!option) throw new Error(`Unknown start option "${id}" (run validate-data)`);
+  return option;
+}
+
+/** Price, mortgage terms and rent for a start option, for the choose-a-property screen. */
+export function startTerms(data: GameData, id: string) {
+  const option = findStartOption(data, id);
+  const type = findType(data, option.propertyTypeId);
+  const hood = findNeighborhood(data, option.neighborhoodId);
+  const price = marketValue(type, hood);
+  const loan = Math.round(price * (1 - option.downPaymentFraction));
+  return { option, type, hood, price, loan, rents: option.unitBedrooms.map((b) => unitRent(type, hood, b)) };
 }

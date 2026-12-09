@@ -418,3 +418,23 @@ These changes, agreed after Milestone 2, take precedence over earlier sections w
 - **Buying a condo is pulled forward from Milestone 7.** Condos unlock at $110k net worth, about 2–3 in-game years (seasons 8–12). Unlocking shows a banner and lists one condo in a random neighborhood. The player buys it with a 10% down payment and a mortgage for the rest. It comes with one tenant. A new listing appears each Spring. Tiers above the condo are unchanged until Milestone 7.
 - **Art style:** each property is drawn as a simple animated 2D scene in inline SVG. It changes with the season, and each tenant appears as a person in a window. It still uses no image files or libraries.
 - **Future direction (not scheduled):** maintenance jobs become small mini-games, such as fixing plumbing or changing a light bulb. Later, the player can hire employees to take those jobs over, and the mini-games turn into something else, to be designed then.
+
+### December 2026: choose your start, pick your tenants, late rent
+
+This round pulls part of Milestone 4 (applicants, vacancies, late rent) and a simple eviction (the full multi-season version stays in Milestone 6) forward.
+
+- **Choose your first property.** A new game offers three fixed duplexes (`balance.startOptions`):
+  - The Starter Duplex in Eastgate: steady and forgiving.
+  - The Student Duplex in College Flats: the most rent and the most missed payments.
+  - The Family Duplex in Cedar Heights: the biggest mortgage and tax bill.
+- **Move-in day.** The chosen duplex starts empty. For each unit the player picks a rent level and accepts one of 3 applicants. The first season starts once every unit is filled.
+- **Applicants.** Each card shows:
+  - Name, gender and age.
+  - Job and income per season, and the rent as a share of their income.
+  - One line of history (honest most of the time) and a quirk.
+
+  Rent above half their income can't be accepted. Gender and age are shown to the player but never used by any game rule; behavior comes from hidden traits.
+- **Set your own rent.** Low (90%), Market or High (115%), changeable only while a unit is empty. Higher rent means fewer applicants who can afford it, and a higher chance of missed payments from those who can.
+- **Rent can be missed.** Each season, each tenant rolls to pay, based on reliability, rent as a share of income, and occasional rough seasons (low income stability). Missed rent becomes debt that a paying tenant may later clear in one go.
+- **Wait or evict.** A tenant who owes shows a red card and an IOU in their window. Waiting is the default. Evicting costs a legal fee and reputation, and the debt is lost. A new tenant moves in the next season, so the unit earns nothing for one season.
+- **Empty units** still cost maintenance and mortgage, and get a fresh set of 3 applicants every season. A bought condo also starts empty, with applicants.

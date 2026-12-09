@@ -12,6 +12,7 @@ import services from '../data/services.json';
 import names from '../data/names.json';
 import reports from '../data/reports.json';
 import seasons from '../data/seasons.json';
+import applicants from '../data/applicants.json';
 
 export const rawData: RawGameData = {
   balance,
@@ -24,4 +25,5 @@ export const rawData: RawGameData = {
   names,
   reports,
   seasons,
+  applicants,
 };

@@ -89,16 +89,16 @@ describe('validation catches broken data', () => {
     expectError(d, 'events.json', 'burst_pipe.choices', 'expected 2–4 items');
   });
 
-  it('start neighborhood that does not exist', () => {
+  it('start option in a neighborhood that does not exist', () => {
     const d = cloneData();
-    (d.balance as Any).start.neighborhoodId = 'atlantis';
-    expectError(d, 'balance.json', 'start.neighborhoodId', '"atlantis" is not in neighborhoods.json');
+    (d.balance as Any).startOptions[0].neighborhoodId = 'atlantis';
+    expectError(d, 'balance.json', 'startOptions', 'neighborhoodId', '"atlantis" is not in neighborhoods.json');
   });
 
-  it('start property that is not tier 1', () => {
+  it('start option that is not tier 1', () => {
     const d = cloneData();
-    (d.balance as Any).start.propertyTypeId = 'tower';
-    expectError(d, 'balance.json', 'start.propertyTypeId', 'must be tier 1');
+    (d.balance as Any).startOptions[1].propertyTypeId = 'tower';
+    expectError(d, 'balance.json', 'propertyTypeId', 'must be tier 1');
   });
 
   it('archetype neighborhood weight for an unknown neighborhood', () => {
@@ -107,28 +107,46 @@ describe('validation catches broken data', () => {
     expectError(d, 'tenantArchetypes.json', 'unknown neighborhood "downtown_abbey"');
   });
 
-  it('starting tenant archetype that does not exist', () => {
+  it('start option units that do not fit the property type', () => {
     const d = cloneData();
-    (d.balance as Any).start.tenantArchetypeIds[1] = 'vampire';
-    expectError(d, 'balance.json', 'start.tenantArchetypeIds[1]', '"vampire" is not in tenantArchetypes.json');
-  });
-
-  it('starting units that do not match the start property', () => {
-    const d = cloneData();
-    const start = (d.balance as Any).start;
-    start.unitBedrooms = [2, 2, 2];
-    start.tenantArchetypeIds.push('ghost');
-    start.leaseTurns.push(4);
-    expectError(d, 'balance.json', 'start.unitBedrooms', '3 units, but a duplex has 2–2');
+    (d.balance as Any).startOptions[0].unitBedrooms = [2, 2, 2];
+    expectError(d, 'balance.json', 'unitBedrooms', '3 units, but a duplex has 2–2');
     const d2 = cloneData();
-    (d2.balance as Any).start.unitBedrooms[0] = 7;
-    expectError(d2, 'balance.json', 'start.unitBedrooms[0]', 'outside');
+    (d2.balance as Any).startOptions[0].unitBedrooms[0] = 7;
+    expectError(d2, 'balance.json', 'unitBedrooms[0]', 'outside');
   });
 
-  it('starting lists with mismatched lengths', () => {
+  it('default rent level that is not one of the rent levels', () => {
     const d = cloneData();
-    (d.balance as Any).start.leaseTurns = [4];
-    expectError(d, 'balance.json', 'one entry per unit');
+    (d.balance as Any).defaultRentLevel = 'free';
+    expectError(d, 'balance.json', 'defaultRentLevel', 'not one of rentLevels');
+  });
+
+  it('rent chances out of range or upside down', () => {
+    const d = cloneData();
+    (d.balance as Any).rent.maxAffordableShare = 1.5;
+    (d.balance as Any).rent.minPayChance = 0.9;
+    (d.balance as Any).rent.maxPayChance = 0.5;
+    expectError(d, 'balance.json', 'rent.maxAffordableShare', 'above the maximum 1');
+    expectError(d, 'balance.json', 'minPayChance must not be above maxPayChance');
+  });
+
+  it('names with an unknown gender, and an archetype without jobs', () => {
+    const d = cloneData();
+    (d.names as Any).first[0].gender = 'robot';
+    (d.archetypes as Any[])[0]!.jobs = [];
+    expectError(d, 'names.json', 'first[0].gender', 'unknown gender "robot"');
+    expectError(d, 'tenantArchetypes.json', 'jobs', 'at least 1');
+  });
+
+  it('applicant history bands out of order or without a catch-all', () => {
+    const d = cloneData();
+    const bands = (d.applicants as Any).historyBands;
+    bands.reverse();
+    expectError(d, 'applicants.json', 'highest minReliability to lowest');
+    const d2 = cloneData();
+    (d2.applicants as Any).historyBands.at(-1).minReliability = 10;
+    expectError(d2, 'applicants.json', 'minReliability 0');
   });
 
   it('mortgage milestones out of order', () => {

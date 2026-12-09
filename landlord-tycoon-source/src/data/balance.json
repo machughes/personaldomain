@@ -6,16 +6,73 @@
     "reputation": 30,
     "year": 2027,
     "season": 1,
-    "propertyTypeId": "duplex",
-    "neighborhoodId": "eastgate",
     "propertyCondition": 65,
-    "unitBedrooms": [2, 2],
-    "tenantArchetypeIds": ["quiet_professional", "ghost"],
-    "leaseTurns": [3, 5],
-    "mortgage": {
+    "mortgageTermYears": 30
+  },
+  "startOptions": [
+    {
+      "id": "eastgate",
+      "name": "The Starter Duplex",
+      "propertyTypeId": "duplex",
+      "neighborhoodId": "eastgate",
+      "unitBedrooms": [3, 2],
       "downPaymentFraction": 0.2,
-      "termYears": 30
+      "tenantHint": "A bit of everyone: office workers, the odd artist, one person nobody has ever seen."
+    },
+    {
+      "id": "college_flats",
+      "name": "The Student Duplex",
+      "propertyTypeId": "duplex",
+      "neighborhoodId": "college_flats",
+      "unitBedrooms": [3, 3],
+      "downPaymentFraction": 0.15,
+      "tenantHint": "Mostly students and night owls. Big rent when it arrives. It does not always arrive."
+    },
+    {
+      "id": "cedar_heights",
+      "name": "The Family Duplex",
+      "propertyTypeId": "duplex",
+      "neighborhoodId": "cedar_heights",
+      "unitBedrooms": [3, 2],
+      "downPaymentFraction": 0.1,
+      "tenantHint": "Steady professionals who pay on time. The mortgage and the tax bill are the scary part."
     }
+  ],
+  "rentLevels": [
+    {
+      "id": "low",
+      "name": "Low",
+      "multiplier": 0.9
+    },
+    {
+      "id": "market",
+      "name": "Market",
+      "multiplier": 1
+    },
+    {
+      "id": "high",
+      "name": "High",
+      "multiplier": 1.15
+    }
+  ],
+  "defaultRentLevel": "market",
+  "rent": {
+    "minPayChance": 0.65,
+    "maxPayChance": 1,
+    "comfortableShare": 0.3,
+    "sharePenalty": 1.2,
+    "roughSeasonChance": 0.25,
+    "roughSeasonIncome": 0.5,
+    "catchUpChance": 0.6,
+    "maxAffordableShare": 0.5
+  },
+  "applicants": {
+    "perUnit": 3,
+    "misleadingHistoryChance": 0.2
+  },
+  "eviction": {
+    "legalFee": 1500,
+    "reputationLoss": 5
   },
   "limits": {
     "statMin": 0,

@@ -56,20 +56,43 @@ function person(slot: WindowSlot, name: string, unitId: string, delay: number): 
   return g;
 }
 
+/** Drawn curtains and a little "For rent" sign: an empty unit. */
 function curtains(slot: WindowSlot): SVGGElement {
   const { x, y, w, h } = slot;
+  const signW = Math.min(w - 4, 30);
+  const signH = Math.max(7, h * 0.28);
   return svg(
     'g',
     { class: 'curtains' },
     svg('rect', { x, y, width: w / 2 - 1, height: h }),
     svg('rect', { x: x + w / 2 + 1, y, width: w / 2 - 1, height: h }),
+    svg(
+      'g',
+      { class: 'for-rent' },
+      svg('rect', { x: x + (w - signW) / 2, y: y + h - signH - 3, width: signW, height: signH, rx: 1.5 }),
+      svg('text', { x: x + w / 2, y: y + h - 3 - signH * 0.28, 'text-anchor': 'middle', 'font-size': signH * 0.55 }, 'FOR RENT'),
+    ),
   );
 }
 
-export function createScene(property: Property, onPersonClick: (unitId: string) => void): SceneHandle {
+/** A speech bubble over a tenant who owes rent. Sits outside the window's clip. */
+function iouBubble(slot: WindowSlot): SVGGElement {
+  const { x, y, w } = slot;
+  const bx = x + w - 6;
+  const by = y - 6;
+  return svg(
+    'g',
+    { class: 'iou' },
+    svg('rect', { x: bx - 12, y: by - 8, width: 24, height: 12, rx: 4 }),
+    svg('path', { d: `M ${bx - 4} ${by + 4} l 2 4 l 3 -4 z` }),
+    svg('text', { x: bx, y: by + 1.5, 'text-anchor': 'middle' }, 'IOU'),
+  );
+}
+
+export function createScene(property: Property, onPersonClick: (unitId: string) => void, idPrefix = property.id): SceneHandle {
   const building = drawBuilding(property);
   const windowLayer = svg('g', { class: 'windows' });
-  building.windows.forEach((slot, i) => windowLayer.append(windowFrame(slot, `${property.id}-clip-${i}`)));
+  building.windows.forEach((slot, i) => windowLayer.append(windowFrame(slot, `${idPrefix}-clip-${i}`)));
   let people = svg('g', { class: 'people' });
 
   const root = svg(
@@ -111,9 +134,10 @@ export function createScene(property: Property, onPersonClick: (unitId: string) 
         if (slot.unitIndex === null) return;
         const unit = current.units[slot.unitIndex];
         const tenant = unit?.tenantId ? state.tenants[unit.tenantId] : undefined;
-        const layer = svg('g', { 'clip-path': `url(#${property.id}-clip-${i})` });
+        const layer = svg('g', { 'clip-path': `url(#${idPrefix}-clip-${i})` });
         layer.append(tenant && unit ? person(slot, tenant.name, unit.id, i * 0.9) : curtains(slot));
         next.append(layer);
+        if (tenant && tenant.owed > 0) next.append(iouBubble(slot));
       });
       people.replaceWith(next);
       people = next;
