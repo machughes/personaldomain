@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { payExtraOnMortgage } from '../../src/engine/actions';
+import { buyProperty, payExtraOnMortgage } from '../../src/engine/actions';
+import { purchaseTerms } from '../../src/engine/properties';
+import { endTurn } from '../../src/engine/turn';
+import type { GameState } from '../../src/engine/types';
 import { createNewGame } from '../../src/engine/state';
 import { data } from './fixtures';
 
@@ -13,7 +16,7 @@ describe('payExtraOnMortgage', () => {
     if (!r.ok) return;
     expect(r.state.player.cash).toBe(state.player.cash - 2500);
     expect(r.state.player.loans[0]!.balance).toBeCloseTo(loan.balance - 2500, 2);
-    expect(r.state.player.loans[0]!.monthlyPayment).toBe(loan.monthlyPayment);
+    expect(r.state.player.loans[0]!.paymentPerTurn).toBe(loan.paymentPerTurn);
   });
 
   it('never mutates the input state', () => {
@@ -36,5 +39,65 @@ describe('payExtraOnMortgage', () => {
     const rich = { ...state, player: { ...state.player, cash: 1e7 } };
     const r = payExtraOnMortgage(rich, loan.id, loan.balance);
     expect(r.ok && r.state.player.loans[0]!.balance).toBe(0);
+  });
+});
+
+describe('buyProperty', () => {
+  /** A game where the condo has just unlocked and been listed. */
+  function withListing(cash: number): GameState {
+    const s = createNewGame(data, { seed: 8 });
+    const unlocked = endTurn({ ...s, player: { ...s.player, cash: 200000 } }, data).state;
+    expect(unlocked.market).toHaveLength(1);
+    return { ...unlocked, player: { ...unlocked.player, cash } };
+  }
+
+  it('pays the down payment and adds the mortgage, property and tenant', () => {
+    const state = withListing(100000);
+    const listing = state.market[0]!;
+    const { downPayment, loan } = purchaseTerms(listing, data);
+    expect(downPayment).toBeCloseTo(listing.price * data.balance.purchase.downPaymentFraction, 2);
+
+    const r = buyProperty(state, data, listing.id);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const next = r.state;
+    expect(next.player.cash).toBeCloseTo(state.player.cash - downPayment, 2);
+    expect(next.market).toEqual([]);
+
+    const property = next.properties.at(-1)!;
+    expect(next.properties).toHaveLength(2);
+    expect(property).toMatchObject({ id: 'p2', name: listing.name, typeId: listing.typeId, location: listing.location });
+    expect(property.currentValue).toBe(listing.price);
+    expect(property.units.map((u) => u.rent)).toEqual(listing.units.map((u) => u.rent));
+
+    const mortgage = next.player.loans.at(-1)!;
+    expect(next.player.loans).toHaveLength(2);
+    expect(mortgage).toMatchObject({ id: 'loan2', propertyId: 'p2', balance: loan });
+    expect(mortgage.termTurns).toBe(data.balance.purchase.termYears * data.seasons.length);
+
+    const unit = property.units[0]!;
+    const tenant = next.tenants[unit.tenantId!]!;
+    expect(tenant.moveInTurn).toBe(state.turn);
+    expect(Object.keys(next.tenants)).toHaveLength(3);
+    expect(unit.leaseEndsTurn).toBe(state.turn + data.balance.lease.defaultTurns);
+    expect(next.counters).toMatchObject({ property: 2, loan: 2, tenant: 3 });
+
+    // The new property pays rent and costs maintenance next season.
+    const after = endTurn(next, data).report;
+    expect(after.lines.some((l) => l.kind === 'rent' && l.label.includes(tenant.name))).toBe(true);
+    expect(after.lines.some((l) => l.kind === 'maintenance' && l.label.includes(property.name))).toBe(true);
+  });
+
+  it('refuses when the player cannot afford the down payment, or the listing is gone', () => {
+    const state = withListing(1000);
+    expect(buyProperty(state, data, state.market[0]!.id)).toEqual({ ok: false, error: 'notEnoughCash' });
+    expect(buyProperty(state, data, 'l99')).toEqual({ ok: false, error: 'unknownListing' });
+  });
+
+  it('never mutates the input state', () => {
+    const state = withListing(100000);
+    const copy = structuredClone(state);
+    buyProperty(state, data, state.market[0]!.id);
+    expect(state).toEqual(copy);
   });
 });

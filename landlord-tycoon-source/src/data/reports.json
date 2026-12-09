@@ -2,49 +2,66 @@
   "headlines": {
     "quiet": [
       "Nothing broke. You are suspicious of this.",
-      "A quiet month. Somewhere, a water heater is plotting.",
-      "Rent came in, bills went out. The duplex stood there, being a duplex.",
+      "Rent came in, bills went out. The buildings stood there, being buildings.",
       "No calls, no texts, no notes taped to your door. Enjoy it.",
-      "The most exciting thing this month was a pigeon on the porch.",
-      "Everyone paid. Nobody flooded anything. You check the gutters anyway.",
-      "The neighbor across the street waved. You are choosing to take this as a good sign.",
-      "A month so uneventful you briefly considered taking up pottery."
+      "Everyone paid. Nobody flooded anything. You check the gutters anyway."
     ],
     "loss": [
-      "Money went the wrong direction this month. It does that.",
-      "The bank was pleased with you this month. You were less pleased with the bank."
+      "Money went the wrong direction this season. It does that.",
+      "The bank was pleased with you this season. You were less pleased with the bank."
+    ],
+    "taxDay": [
+      "Tax day. The city sends its regards, and an invoice.",
+      "The property tax bill arrived, right on time, as it always will.",
+      "End of the year. The city collected its share and did not say thank you."
+    ],
+    "lateTax": [
+      "The tax bill came and your bank account blinked first.",
+      "You were not ready for tax day. Tax day was ready for you."
     ]
   },
   "lines": {
     "rent": "Rent: {unit} ({tenant})",
-    "mortgageInterest": "Mortgage interest",
-    "mortgagePrincipal": "Mortgage principal",
+    "mortgageInterest": "Mortgage interest: {property}",
+    "mortgagePrincipal": "Mortgage principal: {property}",
+    "maintenance": "Maintenance: {property}",
     "propertyTax": "Property tax: {property}",
-    "insurance": "Insurance: {property}",
-    "upkeep": "Upkeep: {property}"
+    "lateFee": "Late fee on property tax"
   },
   "notes": {
     "leaseRenewed": [
-      "{tenant} renewed for another {months} months. No speeches were made.",
-      "{tenant} signed on for {months} more months and asked, again, about the porch light.",
-      "{tenant} renewed for {months} months. The paperwork took longer than the decision."
+      "{tenant} renewed for another year. No speeches were made.",
+      "{tenant} signed on for another year and asked, again, about the porch light.",
+      "{tenant} renewed. The paperwork took longer than the decision."
     ],
     "mortgageMilestone": [
-      "You now own {percent}% of the duplex outright. The bank still owns the good doorknob.",
-      "{percent}% of the mortgage paid off. You celebrate by not buying anything.",
-      "The mortgage is {percent}% paid. Somewhere, a loan officer feels a faint chill."
+      "You now own {percent}% of {property} outright. The bank still owns the good doorknob.",
+      "{percent}% of the {property} mortgage is paid off. You celebrate by not buying anything.",
+      "The {property} mortgage is {percent}% paid. Somewhere, a loan officer feels a faint chill."
     ],
     "mortgagePaidOff": [
-      "The mortgage is paid off. The duplex is yours, every creaky stair of it."
+      "The {property} mortgage is paid off. It's yours, every creaky stair of it."
+    ],
+    "appreciation": [
+      "{neighborhood} prices rose {percent}% this year. {property} is now worth {value}.",
+      "A neighbor's place sold for a silly number. {property} is now worth {value}, up {percent}%."
+    ],
+    "lateFee": [
+      "You were {shortfall} short on property tax. The city added a {fee} late fee and a form letter with a frowny face."
+    ],
+    "newListing": [
+      "A {typeName} just listed in {neighborhood}: {property}, asking {price}. Check the market."
     ]
   },
   "story": {
-    "newGameIntro": "You just bought a duplex in {neighborhood}, mostly with the bank's money. Two tenants came with it. Pay down the mortgage, keep the lights on, and see how far one building can take you."
+    "newGameIntro": "You just bought a duplex in {neighborhood}, mostly with the bank's money. Two tenants came with it. Pay down the mortgage, save for the tax bill, and see how far one building can take you.",
+    "purchased": "You bought {property}. {tenant} came with it, along with a drawer of mystery keys."
   },
   "teaser": {
-    "payment": "Mortgage payment of {amount} due.",
+    "payment": "Mortgage payments of {amount} due.",
     "rent": "Expected rent: {amount}.",
-    "leaseEndingNextMonth": "{tenant}'s lease is up for renewal this month.",
-    "leaseEndingSoon": "{tenant}'s lease is up for renewal in {months} months."
+    "leaseEndingThisSeason": "{tenant}'s lease is up for renewal this {season}.",
+    "leaseEndingSoon": "{tenant}'s lease is up for renewal in {turns} seasons.",
+    "propertyTax": "Property tax of {amount} is due at the end of {season}. You have {cash}."
   }
 }

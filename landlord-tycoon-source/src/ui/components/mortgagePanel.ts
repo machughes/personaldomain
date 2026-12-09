@@ -1,30 +1,36 @@
 // Mortgage progress and the "pay extra" decision: payoff now vs. a cash cushion.
 import type { ActionError } from '../../engine/actions';
+import { turnsPerYear } from '../../engine/calendar';
 import { percentPaid, projectPayoff } from '../../engine/finance';
 import { formatMoney } from '../../engine/text';
 import type { GameState, Loan } from '../../engine/types';
 import type { Controller } from '../app';
 import { button, el } from '../dom';
 
-const QUICK_AMOUNTS = [500, 1000, 5000];
+const QUICK_AMOUNTS = [1000, 2500, 5000];
 
 const ERRORS: Record<ActionError, string> = {
   invalidAmount: 'Enter an amount above zero.',
   notEnoughCash: "You don't have that much cash.",
   moreThanOwed: "That's more than you owe.",
   unknownLoan: 'That loan no longer exists.',
+  unknownListing: 'That listing is gone.',
 };
 
-function years(months: number): string {
-  const y = Math.floor(months / 12);
-  const m = months % 12;
-  return [y > 0 && `${y} yr`, m > 0 && `${m} mo`].filter(Boolean).join(' ') || '0 mo';
+/** "27 yr 3 seasons" */
+function duration(turns: number, perYear: number): string {
+  const y = Math.floor(turns / perYear);
+  const s = turns % perYear;
+  return [y > 0 && `${y} yr`, s > 0 && `${s} season${s === 1 ? '' : 's'}`].filter(Boolean).join(' ') || '0 seasons';
 }
 
 export function renderMortgagePanel(state: GameState, loan: Loan, controller: Controller): HTMLElement {
   const property = state.properties.find((p) => p.id === loan.propertyId);
   const pct = percentPaid(loan);
   const base = projectPayoff(loan);
+  const perYear = turnsPerYear(controller.data);
+  const years = (turns: number) => duration(turns, perYear);
+  const title = `Mortgage: ${property?.name ?? ''}`;
 
   const bar = el('div', 'progress', el('div', 'progress-fill'));
   (bar.firstChild as HTMLElement).style.width = `${Math.min(100, pct).toFixed(2)}%`;
@@ -33,7 +39,7 @@ export function renderMortgagePanel(state: GameState, loan: Loan, controller: Co
   bar.setAttribute('aria-label', 'Mortgage paid off');
 
   if (loan.balance <= 0) {
-    return el('section', 'panel', el('h2', '', 'Mortgage'), bar, el('p', 'positive', controller.data.reports.notes.mortgagePaidOff[0] ?? ''));
+    return el('section', 'panel', el('h2', '', title), bar, el('p', 'positive', 'Paid off.'));
   }
 
   const input = el('input', 'text-input amount');
@@ -57,7 +63,7 @@ export function renderMortgagePanel(state: GameState, loan: Loan, controller: Co
     const cushion = state.player.cash - amount;
     hint.className = `hint small ${cushion < 0 ? 'negative' : ''}`;
     hint.textContent =
-      `Cuts ${years(base.months - after.months)} off the loan and saves ${formatMoney(base.interest - after.interest)} in interest. ` +
+      `Cuts ${years(base.turns - after.turns)} off the loan and saves ${formatMoney(base.interest - after.interest)} in interest. ` +
       `Leaves you ${formatMoney(cushion)} in cash.`;
   };
   input.addEventListener('input', updateHint);
@@ -88,15 +94,15 @@ export function renderMortgagePanel(state: GameState, loan: Loan, controller: Co
   return el(
     'section',
     'panel',
-    el('h2', '', 'Mortgage'),
+    el('h2', '', title),
     el('div', 'figures',
       figure('Owed', formatMoney(loan.balance)),
       figure('Paid off', `${pct.toFixed(1)}%`),
       figure('Your equity', formatMoney(equity)),
-      figure('Payment', `${formatMoney(loan.monthlyPayment)}/mo`),
+      figure('Payment', `${formatMoney(loan.paymentPerTurn)}/season`),
     ),
     bar,
-    el('p', 'muted small', `At this pace: paid off in ${years(base.months)}, with ${formatMoney(base.interest)} more in interest.`),
+    el('p', 'muted small', `At this pace: paid off in ${years(base.turns)}, with ${formatMoney(base.interest)} more in interest.`),
     quick,
     form,
     hint,

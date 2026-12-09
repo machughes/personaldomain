@@ -1,13 +1,16 @@
 // UI entry. Holds the current GameState and replaces it only with what
 // engine functions return; the UI never edits state itself.
-import { payExtraOnMortgage, type ActionResult } from '../engine/actions';
+import { buyProperty, payExtraOnMortgage, type ActionResult } from '../engine/actions';
 import type { GameData } from '../engine/dataTypes';
 import { createNewGame } from '../engine/state';
+import { fillTemplate } from '../engine/text';
 import { endTurn } from '../engine/turn';
-import type { GameState, MonthlyReport } from '../engine/types';
+import type { GameState, Property, TurnReport } from '../engine/types';
+import { showMoment } from './components/moment';
 import { showReport } from './components/reportPanel';
 import { renderTopBar } from './components/topBar';
 import { el } from './dom';
+import { type SceneHandle, createScene } from './scene/houseScene';
 import { renderDashboard } from './screens/dashboard';
 import { renderNewGame } from './screens/newGame';
 
@@ -15,20 +18,34 @@ import { renderNewGame } from './screens/newGame';
 export interface Controller {
   data: GameData;
   newGame(playerName: string): void;
-  endMonth(): void;
+  endTurn(): void;
   payExtra(loanId: string, amount: number): ActionResult;
+  buy(listingId: string): ActionResult;
+  /** The persistent animated scene for a property (kept between renders so seasons can transition). */
+  scene(property: Property): SceneHandle;
 }
 
 export function startApp(root: HTMLElement, data: GameData): void {
   let state: GameState | null = null;
+  const scenes = new Map<string, SceneHandle>();
+
+  const focusUnit = (unitId: string) => {
+    const card = root.querySelector<HTMLElement>(`[data-unit-card="${unitId}"]`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    card.classList.remove('flash');
+    void card.offsetWidth; // restart the highlight animation
+    card.classList.add('flash');
+  };
 
   const controller: Controller = {
     data,
     newGame(playerName) {
+      scenes.clear();
       state = createNewGame(data, { seed: randomSeed(), playerName });
       render();
     },
-    endMonth() {
+    endTurn() {
       if (!state) return;
       const result = endTurn(state, data);
       state = result.state;
@@ -44,12 +61,34 @@ export function startApp(root: HTMLElement, data: GameData): void {
       }
       return result;
     },
+    buy(listingId) {
+      if (!state) return { ok: false, error: 'unknownListing' };
+      const result = buyProperty(state, data, listingId);
+      if (result.ok) {
+        state = result.state;
+        render();
+        const property = state.properties.at(-1)!;
+        const tenantId = property.units[0]?.tenantId;
+        const tenant = tenantId ? state.tenants[tenantId]?.name ?? '' : '';
+        showMoment(root, 'Keys in hand', fillTemplate(data.reports.story.purchased, { property: property.name, tenant }));
+      }
+      return result;
+    },
+    scene(property) {
+      let handle = scenes.get(property.id);
+      if (!handle) {
+        handle = createScene(property, focusUnit);
+        scenes.set(property.id, handle);
+      }
+      if (state) handle.update(state, data);
+      return handle;
+    },
   };
 
-  function openReport(report: MonthlyReport): void {
-    const endButton = root.querySelector<HTMLButtonElement>('[data-action=end-month]');
+  function openReport(report: TurnReport): void {
+    const endButton = root.querySelector<HTMLButtonElement>('[data-action=end-turn]');
     if (endButton) endButton.disabled = true;
-    showReport(root, report, () => {
+    showReport(root, report, data, () => {
       if (endButton) endButton.disabled = false;
       endButton?.focus();
     });

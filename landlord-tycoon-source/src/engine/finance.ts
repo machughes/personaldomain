@@ -1,7 +1,8 @@
-// Money: rent, expenses, mortgages, net worth. Pure functions over state + data.
+// Money: rent, maintenance, mortgages, the yearly tax bill, net worth. Pure functions over state + data.
+import { ratePerTurn, turnsPerYear } from './calendar';
 import type { GameData, ReportLineKind } from './dataTypes';
 import { fillTemplate } from './text';
-import type { GameState, Loan, ReportLine } from './types';
+import type { GameState, Loan, Property, ReportLine } from './types';
 
 const CENTS = 100; // money is tracked to the cent
 
@@ -14,19 +15,36 @@ function ceilMoney(amount: number): number {
   return Math.ceil(amount * CENTS - 1e-6) / CENTS;
 }
 
-/** Standard amortized monthly payment, rounded up to the cent. */
-export function mortgagePayment(principal: number, annualRate: number, termMonths: number): number {
-  if (termMonths <= 0) return roundMoney(principal);
-  const r = annualRate / 12;
-  if (r === 0) return ceilMoney(principal / termMonths);
-  return ceilMoney((principal * r) / (1 - (1 + r) ** -termMonths));
+/** Standard amortized payment per period, rounded up to the cent. */
+export function mortgagePayment(principal: number, ratePerPeriod: number, periods: number): number {
+  if (periods <= 0) return roundMoney(principal);
+  if (ratePerPeriod === 0) return ceilMoney(principal / periods);
+  return ceilMoney((principal * ratePerPeriod) / (1 - (1 + ratePerPeriod) ** -periods));
 }
 
-/** Interest and principal for one month's scheduled payment (capped at what's owed). */
-export function loanMonth(loan: Loan): { interest: number; principal: number } {
+/** A new mortgage at the current interest rate, paid once per turn for termYears. */
+export function makeMortgage(id: string, propertyId: string, principal: number, termYears: number, data: GameData): Loan {
+  const rate = ratePerTurn(data.balance.economy.mortgageInterestRateAnnual, data);
+  const termTurns = termYears * turnsPerYear(data);
+  const amount = roundMoney(principal);
+  return {
+    id,
+    kind: 'mortgage',
+    propertyId,
+    principal: amount,
+    balance: amount,
+    ratePerTurn: rate,
+    termTurns,
+    paymentPerTurn: mortgagePayment(amount, rate, termTurns),
+    milestoneReached: 0,
+  };
+}
+
+/** Interest and principal for one turn's scheduled payment (capped at what's owed). */
+export function loanStep(loan: Loan): { interest: number; principal: number } {
   if (loan.balance <= 0) return { interest: 0, principal: 0 };
-  const interest = roundMoney(loan.balance * (loan.annualRate / 12));
-  const principal = roundMoney(Math.min(loan.balance, loan.monthlyPayment - interest));
+  const interest = roundMoney(loan.balance * loan.ratePerTurn);
+  const principal = roundMoney(Math.min(loan.balance, loan.paymentPerTurn - interest));
   return { interest, principal: Math.max(0, principal) };
 }
 
@@ -35,11 +53,15 @@ export function percentPaid(loan: Loan): number {
   return loan.principal > 0 ? (1 - loan.balance / loan.principal) * 100 : 100;
 }
 
-function line(data: GameData, kind: ReportLineKind, amount: number, vars: Record<string, string> = {}): ReportLine {
+export function line(data: GameData, kind: ReportLineKind, amount: number, vars: Record<string, string> = {}): ReportLine {
   return { kind, label: fillTemplate(data.reports.lines[kind], vars), amount: roundMoney(amount) };
 }
 
-/** Phase 1. Milestone 2: every tenant pays in full. Late, partial and missed rolls arrive in Milestone 4. */
+function propertyName(state: GameState, id: string | null): string {
+  return state.properties.find((p) => p.id === id)?.name ?? '';
+}
+
+/** Phase 1. Every tenant pays in full for now; late, partial and missed rolls arrive in Milestone 4. */
 export function rentLines(state: GameState, data: GameData): ReportLine[] {
   const lines: ReportLine[] = [];
   for (const property of state.properties) {
@@ -52,30 +74,39 @@ export function rentLines(state: GameState, data: GameData): ReportLine[] {
   return lines;
 }
 
-/** Phase 2, property costs: tax and insurance as annual rates on current value, upkeep per unit. */
-export function propertyExpenseLines(state: GameState, data: GameData): ReportLine[] {
-  const { propertyTaxRateAnnual, insuranceRateAnnual } = data.balance.economy;
-  const lines: ReportLine[] = [];
-  for (const p of state.properties) {
+/** Phase 2, regular costs: maintenance per unit, every turn. */
+export function maintenanceLines(state: GameState, data: GameData): ReportLine[] {
+  return state.properties.map((p) => {
     const type = data.properties.find((t) => t.id === p.typeId);
-    const vars = { property: p.name };
-    lines.push(line(data, 'propertyTax', -(p.currentValue * propertyTaxRateAnnual) / 12, vars));
-    lines.push(line(data, 'insurance', -(p.currentValue * insuranceRateAnnual) / 12, vars));
-    lines.push(line(data, 'upkeep', -(type?.upkeepPerUnitMonthly ?? 0) * p.units.length, vars));
-  }
-  return lines;
+    return line(data, 'maintenance', -(type?.maintenancePerUnit ?? 0) * p.units.length, { property: p.name });
+  });
 }
 
-/** Phase 2, loans: returns report lines and the loans with this month's principal paid down. */
-export function payLoans(loans: Loan[], data: GameData): { lines: ReportLine[]; loans: Loan[] } {
+/** The year's property tax for one property: an annual rate on its current value. */
+export function propertyTax(property: Property, data: GameData): number {
+  return roundMoney(property.currentValue * data.balance.economy.propertyTaxRateAnnual);
+}
+
+/** Year-end tax bill lines, one per property. */
+export function taxLines(state: GameState, data: GameData): ReportLine[] {
+  return state.properties.map((p) => line(data, 'propertyTax', -propertyTax(p, data), { property: p.name }));
+}
+
+export function totalPropertyTax(state: GameState, data: GameData): number {
+  return roundMoney(state.properties.reduce((sum, p) => sum + propertyTax(p, data), 0));
+}
+
+/** Phase 2, loans: returns report lines and the loans with this turn's principal paid down. */
+export function payLoans(state: GameState, data: GameData): { lines: ReportLine[]; loans: Loan[] } {
   const lines: ReportLine[] = [];
-  const updated = loans.map((loan) => {
-    const { interest, principal } = loanMonth(loan);
+  const loans = state.player.loans.map((loan) => {
+    const { interest, principal } = loanStep(loan);
     if (interest === 0 && principal === 0) return loan;
-    lines.push(line(data, 'mortgageInterest', -interest), line(data, 'mortgagePrincipal', -principal));
+    const vars = { property: propertyName(state, loan.propertyId) };
+    lines.push(line(data, 'mortgageInterest', -interest, vars), line(data, 'mortgagePrincipal', -principal, vars));
     return { ...loan, balance: roundMoney(loan.balance - principal) };
   });
-  return { lines, loans: updated };
+  return { lines, loans };
 }
 
 /** Cash + property values − loan balances. */
@@ -86,21 +117,21 @@ export function netWorth(state: GameState): number {
 }
 
 export interface PayoffProjection {
-  months: number; // months left at the scheduled payment
+  turns: number; // turns left at the scheduled payment
   interest: number; // total interest still to pay
 }
 
-/** Months and interest left on a loan if `extra` were paid down today. */
+/** Turns and interest left on a loan if `extra` were paid down today. */
 export function projectPayoff(loan: Loan, extra = 0): PayoffProjection {
   let balance = Math.max(0, loan.balance - extra);
-  let months = 0;
+  let turns = 0;
   let interest = 0;
-  const limit = loan.termMonths * 2; // guards against a payment that never covers interest
-  while (balance > 0 && months < limit) {
-    const step = loanMonth({ ...loan, balance });
+  const limit = loan.termTurns * 2; // guards against a payment that never covers interest
+  while (balance > 0 && turns < limit) {
+    const step = loanStep({ ...loan, balance });
     interest += step.interest;
     balance = roundMoney(balance - step.principal);
-    months++;
+    turns++;
   }
-  return { months, interest: roundMoney(interest) };
+  return { turns, interest: roundMoney(interest) };
 }

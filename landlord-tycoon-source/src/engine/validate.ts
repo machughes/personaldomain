@@ -1,7 +1,7 @@
 // Schema checks for config data. Save validation joins this file in Milestone 3.
 import { DATA_FILES, type GameData, type RawGameData } from './dataTypes';
 import { Checker } from './validateSchema';
-import { type PropertyTypeInfo, checkBalance, checkBalanceRefs, checkReports } from './validateBalance';
+import { type PropertyTypeInfo, checkBalance, checkBalanceRefs, checkReports, checkSeasons } from './validateBalance';
 import {
   type Refs,
   checkArchetypes,
@@ -17,11 +17,13 @@ export type LoadResult = { ok: true; data: GameData } | { ok: false; errors: str
 
 /** Checks every config file and returns all problems found (empty list = valid). */
 export function validateGameData(raw: RawGameData): string[] {
-  const refs: Refs = { stat: {}, traitIds: [], neighborhoodIds: [], propertyTypeIds: [], archetypeIds: [], tiers: [] };
+  const refs: Refs = { stat: {}, traitIds: [], neighborhoodIds: [], propertyTypeIds: [], archetypeIds: [], tiers: [], seasonCount: 0 };
   const checker = (key: keyof RawGameData) => new Checker(DATA_FILES[key]);
   const types = new Map<string, PropertyTypeInfo>();
 
   // Order matters: files that define ids come before files that refer to them.
+  const seasons = checker('seasons');
+  checkSeasons(seasons, raw.seasons, refs);
   const balance = checker('balance');
   checkBalance(balance, raw.balance, refs);
   const traits = checker('traits');
@@ -42,7 +44,7 @@ export function validateGameData(raw: RawGameData): string[] {
   const reports = checker('reports');
   checkReports(reports, raw.reports);
 
-  return [balance, traits, neighborhoods, properties, archetypes, events, services, names, reports].flatMap((c) => c.errors);
+  return [balance, traits, neighborhoods, properties, archetypes, events, services, names, reports, seasons].flatMap((c) => c.errors);
 }
 
 /** Validates raw config data and, if it passes, returns it typed as GameData. */

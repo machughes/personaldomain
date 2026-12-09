@@ -1,7 +1,7 @@
 // Checks for balance.json (shape first, then references to other files) and reports.json.
 import { REPORT_LINE_KINDS } from './dataTypes';
 import type { Refs } from './validateFiles';
-import { type Checker, type Obj, join } from './validateSchema';
+import { type Checker, type Obj, itemLabel, join } from './validateSchema';
 
 export function checkBalance(c: Checker, raw: unknown, refs: Refs): void {
   const b = c.obj(raw, '');
@@ -21,7 +21,7 @@ export function checkBalance(c: Checker, raw: unknown, refs: Refs): void {
       if (credMin >= credMax) c.fail('limits', 'creditScoreMin must be below creditScoreMax');
       else credit = { min: credMin, max: credMax };
     }
-    c.num(limits.historyMonths, 'limits.historyMonths', { integer: true, min: 1 });
+    c.num(limits.historyTurns, 'limits.historyTurns', { integer: true, min: 1 });
     c.num(limits.tenantMemorySize, 'limits.tenantMemorySize', { integer: true, min: 1 });
   }
 
@@ -30,7 +30,7 @@ export function checkBalance(c: Checker, raw: unknown, refs: Refs): void {
 
   const economy = c.obj(b.economy, 'economy');
   if (economy) {
-    for (const key of ['mortgageInterestRateAnnual', 'propertyTaxRateAnnual', 'insuranceRateAnnual']) {
+    for (const key of ['mortgageInterestRateAnnual', 'propertyTaxRateAnnual', 'appreciationRateAnnual']) {
       c.num(economy[key], join('economy', key), { min: 0, max: 1 });
     }
   }
@@ -43,8 +43,20 @@ export function checkBalance(c: Checker, raw: unknown, refs: Refs): void {
 
   const lease = c.obj(b.lease, 'lease');
   if (lease) {
-    c.num(lease.defaultMonths, 'lease.defaultMonths', { integer: true, min: 1 });
-    c.num(lease.teaserMonths, 'lease.teaserMonths', { integer: true, min: 0 });
+    c.num(lease.defaultTurns, 'lease.defaultTurns', { integer: true, min: 1 });
+    c.num(lease.teaserTurns, 'lease.teaserTurns', { integer: true, min: 0 });
+  }
+
+  const tax = c.obj(b.tax, 'tax');
+  if (tax) {
+    c.num(tax.lateFeeFraction, 'tax.lateFeeFraction', { min: 0, max: 1 });
+    c.num(tax.warnTurnsAhead, 'tax.warnTurnsAhead', { integer: true, min: 0 });
+  }
+
+  const purchase = c.obj(b.purchase, 'purchase');
+  if (purchase) {
+    c.num(purchase.downPaymentFraction, 'purchase.downPaymentFraction', { min: 0, max: 1 });
+    c.num(purchase.termYears, 'purchase.termYears', { integer: true, min: 1 });
   }
 
   const mortgage = c.obj(b.mortgage, 'mortgage');
@@ -64,7 +76,7 @@ function checkStart(c: Checker, start: Obj, refs: Refs, credit: { min?: number; 
   c.num(start.reputation, 'start.reputation', refs.stat);
   c.num(start.propertyCondition, 'start.propertyCondition', refs.stat);
   c.num(start.year, 'start.year', { integer: true, min: 1 });
-  c.num(start.month, 'start.month', { integer: true, min: 1, max: 12 });
+  c.num(start.season, 'start.season', { integer: true, min: 1, ...(refs.seasonCount > 0 ? { max: refs.seasonCount } : {}) });
   c.str(start.propertyTypeId, 'start.propertyTypeId');
   c.str(start.neighborhoodId, 'start.neighborhoodId');
 
@@ -72,16 +84,16 @@ function checkStart(c: Checker, start: Obj, refs: Refs, credit: { min?: number; 
   beds?.forEach((v, i) => c.num(v, `start.unitBedrooms[${i}]`, { integer: true, min: 0 }));
   const archetypes = c.arr(start.tenantArchetypeIds, 'start.tenantArchetypeIds', 1);
   archetypes?.forEach((v, i) => c.str(v, `start.tenantArchetypeIds[${i}]`));
-  const leases = c.arr(start.leaseMonths, 'start.leaseMonths', 1);
-  leases?.forEach((v, i) => c.num(v, `start.leaseMonths[${i}]`, { integer: true, min: 1 }));
+  const leases = c.arr(start.leaseTurns, 'start.leaseTurns', 1);
+  leases?.forEach((v, i) => c.num(v, `start.leaseTurns[${i}]`, { integer: true, min: 1 }));
   if (beds && archetypes && leases && (archetypes.length !== beds.length || leases.length !== beds.length)) {
-    c.fail('start', 'unitBedrooms, tenantArchetypeIds and leaseMonths need one entry per unit');
+    c.fail('start', 'unitBedrooms, tenantArchetypeIds and leaseTurns need one entry per unit');
   }
 
   const mortgage = c.obj(start.mortgage, 'start.mortgage');
   if (mortgage) {
     c.num(mortgage.downPaymentFraction, 'start.mortgage.downPaymentFraction', { min: 0, max: 1 });
-    c.num(mortgage.termMonths, 'start.mortgage.termMonths', { integer: true, min: 1 });
+    c.num(mortgage.termYears, 'start.mortgage.termYears', { integer: true, min: 1 });
   }
 }
 
@@ -130,17 +142,37 @@ export function checkReports(c: Checker, raw: unknown): void {
       c.arr(o[key], join(path, key), 1)?.forEach((s, i) => c.str(s, join(path, `${key}[${i}]`)));
     }
   };
-  variants(c.obj(r.headlines, 'headlines'), 'headlines', ['quiet', 'loss']);
-  variants(c.obj(r.notes, 'notes'), 'notes', ['leaseRenewed', 'mortgageMilestone', 'mortgagePaidOff']);
+  const strings = (o: Obj | null, path: string, keys: string[]) => {
+    if (o) for (const key of keys) c.str(o[key], join(path, key));
+  };
+  variants(c.obj(r.headlines, 'headlines'), 'headlines', ['quiet', 'loss', 'taxDay', 'lateTax']);
+  variants(c.obj(r.notes, 'notes'), 'notes', [
+    'leaseRenewed',
+    'mortgageMilestone',
+    'mortgagePaidOff',
+    'appreciation',
+    'lateFee',
+    'newListing',
+  ]);
   const lines = c.obj(r.lines, 'lines');
   if (lines) {
     c.onlyKeys(lines, 'lines', REPORT_LINE_KINDS, 'line kind');
-    for (const kind of REPORT_LINE_KINDS) c.str(lines[kind], join('lines', kind));
+    strings(lines, 'lines', [...REPORT_LINE_KINDS]);
   }
-  const story = c.obj(r.story, 'story');
-  if (story) c.str(story.newGameIntro, 'story.newGameIntro');
-  const teaser = c.obj(r.teaser, 'teaser');
-  if (teaser) {
-    for (const key of ['payment', 'rent', 'leaseEndingNextMonth', 'leaseEndingSoon']) c.str(teaser[key], join('teaser', key));
-  }
+  strings(c.obj(r.story, 'story'), 'story', ['newGameIntro', 'purchased']);
+  strings(c.obj(r.teaser, 'teaser'), 'teaser', ['payment', 'rent', 'leaseEndingThisSeason', 'leaseEndingSoon', 'propertyTax']);
+}
+
+export function checkSeasons(c: Checker, raw: unknown, refs: Refs): void {
+  const items = c.arr(raw, '', 1);
+  if (!items) return;
+  c.ids(items);
+  refs.seasonCount = items.length;
+  items.forEach((item, i) => {
+    const at = itemLabel(item, i);
+    const s = c.obj(item, at);
+    if (!s) return;
+    c.str(s.name, join(at, 'name'));
+    c.arr(s.headlines, join(at, 'headlines'), 1)?.forEach((h, j) => c.str(h, join(at, `headlines[${j}]`)));
+  });
 }

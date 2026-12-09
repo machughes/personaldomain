@@ -15,27 +15,35 @@ export interface BalanceData {
     creditScore: number;
     reputation: number;
     year: number;
-    month: number; // 1-12
+    season: number; // 1-based index into seasons.json
     propertyTypeId: string;
     neighborhoodId: string;
     propertyCondition: number;
     unitBedrooms: number[]; // one entry per unit of the start property
     tenantArchetypeIds: string[]; // one starting tenant per unit
-    leaseMonths: number[]; // months left on each starting lease
-    mortgage: { downPaymentFraction: number; termMonths: number };
+    leaseTurns: number[]; // turns (seasons) left on each starting lease
+    mortgage: { downPaymentFraction: number; termYears: number };
   };
   limits: {
     statMin: number; // floor for traits, mood, condition, reputation
     statMax: number; // ceiling for the same
     creditScoreMin: number;
     creditScoreMax: number;
-    historyMonths: number;
+    historyTurns: number;
     tenantMemorySize: number;
   };
   economy: {
     mortgageInterestRateAnnual: number;
-    propertyTaxRateAnnual: number;
-    insuranceRateAnnual: number;
+    propertyTaxRateAnnual: number; // charged once, at the end of the last season of the year
+    appreciationRateAnnual: number; // applied once, at the end of the year
+  };
+  tax: {
+    lateFeeFraction: number; // of the year's tax bill, charged if paying it leaves cash below 0
+    warnTurnsAhead: number; // how many turns before it's due the preview mentions the bill
+  };
+  purchase: {
+    downPaymentFraction: number;
+    termYears: number;
   };
   property: {
     streetNumber: Range;
@@ -44,8 +52,8 @@ export interface BalanceData {
     startingMood: number;
   };
   lease: {
-    defaultMonths: number;
-    teaserMonths: number; // how early the next-month preview mentions a lease ending
+    defaultTurns: number;
+    teaserTurns: number; // how early the preview mentions a lease ending
   };
   mortgage: {
     progressMilestones: number[]; // percent paid off that earns a report note
@@ -60,11 +68,18 @@ export interface PropertyTypeData {
   units: Range;
   bedrooms: Range;
   basePrice: number;
-  rentPerBedroom: number;
-  upkeepPerUnitMonthly: number;
+  rentPerBedroom: number; // per turn (season)
+  maintenancePerUnit: number; // per turn (season); doubles as HOA fees for condos
   unitLabelTemplate: string; // placeholders: {letter}, {n}
   nameTemplate: string; // placeholders: {number}, {street}
   unlock: { netWorth: number; reputation: number };
+  unlockText: string; // banner shown when this tier unlocks
+}
+
+export interface SeasonData {
+  id: string;
+  name: string;
+  headlines: string[];
 }
 
 export interface NeighborhoodData {
@@ -173,21 +188,34 @@ export interface NamesData {
   streets: string[];
 }
 
-/** Writing for the monthly report. Templates use {placeholders}. */
+/** Writing for the seasonal report. Templates use {placeholders}. */
 export interface ReportsData {
-  headlines: { quiet: string[]; loss: string[] };
+  headlines: { quiet: string[]; loss: string[]; taxDay: string[]; lateTax: string[] };
   lines: Record<ReportLineKind, string>;
-  notes: { leaseRenewed: string[]; mortgageMilestone: string[]; mortgagePaidOff: string[] };
-  story: { newGameIntro: string };
-  teaser: { payment: string; rent: string; leaseEndingNextMonth: string; leaseEndingSoon: string };
+  notes: {
+    leaseRenewed: string[];
+    mortgageMilestone: string[];
+    mortgagePaidOff: string[];
+    appreciation: string[];
+    lateFee: string[];
+    newListing: string[];
+  };
+  story: { newGameIntro: string; purchased: string };
+  teaser: {
+    payment: string;
+    rent: string;
+    leaseEndingThisSeason: string;
+    leaseEndingSoon: string;
+    propertyTax: string;
+  };
 }
 export const REPORT_LINE_KINDS = [
   'rent',
   'mortgageInterest',
   'mortgagePrincipal',
+  'maintenance',
   'propertyTax',
-  'insurance',
-  'upkeep',
+  'lateFee',
 ] as const;
 export type ReportLineKind = (typeof REPORT_LINE_KINDS)[number];
 
@@ -201,6 +229,7 @@ export interface GameData {
   services: ServiceData[];
   names: NamesData;
   reports: ReportsData;
+  seasons: SeasonData[];
 }
 
 /** Raw, unchecked file contents keyed the same way as GameData. */
@@ -217,4 +246,5 @@ export const DATA_FILES: Record<keyof GameData, string> = {
   services: 'services.json',
   names: 'names.json',
   reports: 'reports.json',
+  seasons: 'seasons.json',
 };

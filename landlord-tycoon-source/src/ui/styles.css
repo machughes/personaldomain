@@ -247,3 +247,169 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--goal); outl
   word-break: break-word;
 }
 .errors li:first-child { border-top: 0; }
+
+/* =====================================================================
+   House scene (inline SVG). Seasons are classes on .scene.
+   ===================================================================== */
+.panel.property { padding-top: 0; overflow: hidden; }
+.scene {
+  margin: 0 -1rem 0.75rem;
+  line-height: 0;
+  border-bottom: 1px solid var(--border);
+}
+.scene svg { display: block; width: 100%; height: auto; max-height: 270px; aspect-ratio: 360 / 220; }
+
+/* Things that fade in and out with the season. */
+.scene .sun, .scene .blossoms, .scene .branches, .scene .tree-snow, .scene .snow-cap,
+.scene .bird, .scene .smoke, .scene .drift, .scene .foliage { transition: opacity 1.2s ease; }
+.scene .sky, .scene .ground, .scene .path, .scene .foliage circle, .scene .glass,
+.scene .sun-disc, .scene .wall { transition: fill 1.2s ease; }
+
+.scene .cloud ellipse { fill: #ffffff; opacity: 0.85; }
+.scene .sun-disc { fill: #ffe08a; }
+.scene .sun-rays line { stroke: #ffd04d; stroke-width: 3; stroke-linecap: round; }
+.scene .trunk { fill: #7a5236; }
+.scene .branches path { stroke: #7a5236; stroke-width: 3; stroke-linecap: round; fill: none; }
+.scene .blossoms circle { fill: #f7a8c8; }
+.scene .tree-snow ellipse, .scene .snow-cap { fill: #ffffff; }
+.scene .bird path { fill: none; stroke: #33404f; stroke-width: 1.6; stroke-linecap: round; }
+.scene .path { fill: #cdbb9c; }
+
+/* Building */
+.scene .wall { fill: #ecdfc8; }
+.scene .apartments .wall { fill: #d7b99a; }
+.scene .roof { fill: #8c4a3c; }
+.scene .roof.flat { fill: #6d5a4b; }
+.scene .chimney { fill: #a45d4b; }
+.scene .party-wall { stroke: #cdb898; stroke-width: 2; }
+.scene .door { fill: #4f6b8f; }
+.scene .knob { fill: #f2c84b; }
+.scene .step { fill: #b9a98f; }
+.scene .awning { fill: #2f6f5e; }
+.scene .glass { fill: #bfe3f5; }
+.scene .window.neighbor .glass { fill: #9cc5dc; }
+.scene .frame { stroke: #ffffff; stroke-width: 2.5; }
+.scene .sill { fill: #ffffff; }
+.scene .smoke circle { fill: #e3e3e3; }
+
+/* People */
+.scene .person { cursor: pointer; }
+.scene .person:focus { outline: none; }
+.scene .person:focus-visible .shirt { stroke: var(--goal); stroke-width: 2; }
+.scene .shirt-0 { fill: var(--avatar-0); }
+.scene .shirt-1 { fill: var(--avatar-1); }
+.scene .shirt-2 { fill: var(--avatar-2); }
+.scene .shirt-3 { fill: var(--avatar-3); }
+.scene .shirt-4 { fill: var(--avatar-4); }
+.scene .shirt-5 { fill: var(--avatar-5); }
+.scene .skin-0 { fill: #f3d2b5; }
+.scene .skin-1 { fill: #d9a37c; }
+.scene .skin-2 { fill: #a8714f; }
+.scene .skin-3 { fill: #7a4b32; }
+.scene .initials { fill: #ffffff; font: 700 7px var(--font); letter-spacing: 0.02em; pointer-events: none; }
+.scene .curtains rect { fill: #b86e6e; opacity: 0.9; }
+
+.scene .bob { animation: bob 3.4s ease-in-out infinite; }
+.scene .arm { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: wave 7s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+@keyframes wave {
+  0%, 76% { opacity: 0; transform: rotate(0deg); }
+  80% { opacity: 1; transform: rotate(-25deg); }
+  85% { transform: rotate(15deg); }
+  90% { transform: rotate(-25deg); }
+  95% { opacity: 1; transform: rotate(10deg); }
+  100% { opacity: 0; transform: rotate(0deg); }
+}
+
+/* Ambient motion */
+.scene .drift-a { animation: drift 38s linear infinite; }
+.scene .drift-b { animation: drift 52s linear infinite reverse; }
+@keyframes drift { from { transform: translateX(-40px); } 50% { transform: translateX(40px); } to { transform: translateX(-40px); } }
+.scene .sun-rays { transform-box: fill-box; transform-origin: center; animation: spin 40s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scene .bird { animation: fly 18s linear infinite; }
+@keyframes fly { from { transform: translate(-40px, 70px); } to { transform: translate(400px, 30px); } }
+.scene .smoke circle { transform-box: fill-box; transform-origin: center; animation: smoke 4s ease-out infinite; }
+@keyframes smoke {
+  from { transform: translate(0, 0) scale(0.6); opacity: 0.8; }
+  to { transform: translate(12px, -42px) scale(1.7); opacity: 0; }
+}
+.scene .particle { display: none; transform-box: fill-box; transform-origin: center; animation: fall 7s linear infinite; }
+@keyframes fall {
+  from { transform: translate(0, -12px) rotate(0deg); }
+  to { transform: translate(var(--drift, 16px), 236px) rotate(320deg); }
+}
+.scene .petal { fill: #f7b3cf; }
+.scene .leaf { fill: #d9762e; }
+.scene .flake { fill: #ffffff; }
+
+/* Spring: pale sky, blossoms, petals */
+.scene.spring .sky { fill: #d3ecfb; }
+.scene.spring .ground { fill: #93d26c; }
+.scene.spring .foliage circle { fill: #86c96f; }
+.scene.spring .sun-disc { fill: #fff1b8; }
+.scene.spring .sun-rays, .scene.winter .sun-rays, .scene.fall .sun-rays { opacity: 0; }
+.scene.spring .branches, .scene.spring .tree-snow, .scene.spring .snow-cap, .scene.spring .smoke { opacity: 0; }
+.scene.spring .petal { display: inline; }
+
+/* Summer: deep blue, full tree, big sun, a bird */
+.scene.summer .sky { fill: #8fd0f5; }
+.scene.summer .ground { fill: #6db74f; }
+.scene.summer .foliage circle { fill: #3f9a4a; }
+.scene.summer .sun-disc { fill: #ffd34d; animation: pulse 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+.scene.summer .blossoms, .scene.summer .branches, .scene.summer .tree-snow, .scene.summer .snow-cap, .scene.summer .smoke { opacity: 0; }
+
+/* Fall: warm sky, orange tree, falling leaves, chimney smoke */
+.scene.fall .sky { fill: #f4d9b0; }
+.scene.fall .ground { fill: #c7a55e; }
+.scene.fall .foliage circle { fill: #e0823a; }
+.scene.fall .sun-disc { fill: #f6a85a; }
+.scene.fall .blossoms, .scene.fall .tree-snow, .scene.fall .snow-cap, .scene.fall .bird { opacity: 0; }
+.scene.fall .leaf { display: inline; }
+
+/* Winter: grey-blue sky, snow, bare tree, warm windows */
+.scene.winter .sky { fill: #c9d6e4; }
+.scene.winter .ground { fill: #f5f8fc; }
+.scene.winter .path { fill: #e3e8ee; }
+.scene.winter .foliage, .scene.winter .blossoms, .scene.winter .sun, .scene.winter .bird { opacity: 0; }
+.scene.winter .glass { fill: #ffd98a; }
+.scene.winter .window.neighbor:nth-child(3n) .glass { fill: #ffe7b0; }
+.scene.winter .flake { display: inline; }
+.scene.spring .bird, .scene.summer .bird { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *, .scene { animation: none !important; transition: none !important; }
+  .scene .particle, .scene .smoke, .scene .bird { display: none !important; }
+}
+
+/* =====================================================================
+   New panels and moments
+   ===================================================================== */
+.progress.tax.ok .progress-fill { background: var(--positive); }
+.progress.tax.short .progress-fill { background: var(--negative); }
+
+.listing { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; margin-top: 0.5rem; }
+.listing-head { display: flex; justify-content: space-between; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.listing .primary { width: 100%; margin-top: 0.5rem; }
+.listing p { margin: 0.25rem 0; }
+
+.report-banner {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: -0.25rem 0 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: var(--goal);
+  color: #fff;
+  font-weight: 700;
+}
+.banner-icon { font-size: 1.4rem; line-height: 1; }
+
+.moment { text-align: center; }
+.moment-icon { font-size: 2.6rem; margin: 0.25rem 0 0; line-height: 1.2; }
+.moment-text { font-size: 1.05rem; margin: 0.5rem 0 1.25rem; }
+
+.unit-card.flash { animation: flash 1.4s ease-out; }
+@keyframes flash { 0%, 30% { box-shadow: 0 0 0 3px var(--goal); } 100% { box-shadow: 0 0 0 0 transparent; } }

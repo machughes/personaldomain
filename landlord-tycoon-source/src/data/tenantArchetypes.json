@@ -5,7 +5,7 @@
     "description": "Works long hours, owns one plant, has never once used the word 'vibe'.",
     "spawnWeight": 5,
     "tiers": [1, 2, 3, 4, 5],
-    "income": { "min": 4500, "max": 8000 },
+    "income": { "min": 13500, "max": 24000 },
     "traits": {
       "reliability": { "min": 70, "max": 95 },
       "cleanliness": { "min": 60, "max": 90 },
@@ -23,7 +23,7 @@
     "description": "Paints at night, pays most months, describes the radiator as 'textural'.",
     "spawnWeight": 3,
     "tiers": [1, 2, 3],
-    "income": { "min": 1500, "max": 3200 },
+    "income": { "min": 4500, "max": 9600 },
     "traits": {
       "reliability": { "min": 30, "max": 65 },
       "cleanliness": { "min": 25, "max": 60 },
@@ -41,7 +41,7 @@
     "description": "Very friendly. Has met everyone on the block, mostly at 2am.",
     "spawnWeight": 2,
     "tiers": [1, 2, 3, 4],
-    "income": { "min": 2500, "max": 5500 },
+    "income": { "min": 7500, "max": 16500 },
     "traits": {
       "reliability": { "min": 35, "max": 70 },
       "cleanliness": { "min": 10, "max": 40 },
@@ -59,7 +59,7 @@
     "description": "Rent arrives on the first. Nobody has seen them since the lease signing. Possibly a rumor.",
     "spawnWeight": 1,
     "tiers": [1, 2, 3, 4, 5],
-    "income": { "min": 3500, "max": 9000 },
+    "income": { "min": 10500, "max": 27000 },
     "traits": {
       "reliability": { "min": 85, "max": 100 },
       "cleanliness": { "min": 50, "max": 90 },

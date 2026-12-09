@@ -1,24 +1,41 @@
-// endTurn(): resolves one month, running the plan's phases in a fixed order.
+// endTurn(): resolves one season, running the plan's phases in a fixed order.
+import { isYearEnd, nextDate, seasonOf, turnsUntilYearEnd } from './calendar';
 import type { GameData } from './dataTypes';
-import { payLoans, percentPaid, propertyExpenseLines, rentLines, roundMoney } from './finance';
+import { line, maintenanceLines, payLoans, percentPaid, rentLines, roundMoney, taxLines, totalPropertyTax } from './finance';
+import { checkUnlocks, stockMarket } from './progression';
+import { findNeighborhood } from './properties';
 import { Rng } from './rng';
 import { fillTemplate, formatMoney } from './text';
-import type { GameDate, GameState, Loan, MonthlyReport, Property } from './types';
+import type { GameState, Loan, Property, ReportLine, TurnReport } from './types';
 
 export interface TurnResult {
   state: GameState;
-  report: MonthlyReport;
+  report: TurnReport;
 }
+
+const sum = (lines: ReportLine[]) => roundMoney(lines.reduce((s, l) => s + l.amount, 0));
 
 export function endTurn(state: GameState, data: GameData): TurnResult {
   const rng = new Rng(state.rngState);
   const notes: string[] = [];
+  const yearEnd = isYearEnd(state.date, data);
 
   // 1. Collect rent.
   const rent = rentLines(state, data);
-  // 2. Pay expenses: loans, then property costs.
-  const paid = payLoans(state.player.loans, data);
-  const costs = propertyExpenseLines(state, data);
+  // 2. Pay expenses: mortgages and maintenance every season; property tax at the end of the year.
+  const paid = payLoans(state, data);
+  const lines = [...rent, ...paid.lines, ...maintenanceLines(state, data)];
+  let late = false;
+  if (yearEnd) {
+    lines.push(...taxLines(state, data));
+    const cashAfterTax = state.player.cash + sum(lines);
+    if (cashAfterTax < 0) {
+      late = true;
+      const fee = roundMoney(totalPropertyTax(state, data) * data.balance.tax.lateFeeFraction);
+      lines.push(line(data, 'lateFee', -fee));
+      notes.push(fillTemplate(rng.pick(data.reports.notes.lateFee), { shortfall: formatMoney(-cashAfterTax), fee: formatMoney(fee) }));
+    }
+  }
   // 3. Wear and tear, maintenance rolls ............ Milestone 4
   // 4. Tenant mood ................................. Milestone 4
   // 5. Random events ............................... Milestone 5
@@ -26,23 +43,21 @@ export function endTurn(state: GameState, data: GameData): TurnResult {
   const leases = renewLeases(state, data, rng);
   notes.push(...leases.notes);
   // 7. Fill vacancies .............................. Milestone 4
-  // 8. Reputation, credit score, unlocks ........... Milestones 6-7
-  const loans = announceMilestones(paid.loans, data, rng, notes);
+  // Year end: property values rise (after the tax was charged on last year's value).
+  const properties = yearEnd ? appreciate(leases.properties, data, rng, notes) : leases.properties;
+  const loans = announceMilestones(paid.loans, properties, data, rng, notes);
 
-  // 9. Monthly report and next month's preview.
-  const lines = [...rent, ...paid.lines, ...costs];
   const income = roundMoney(lines.filter((l) => l.amount > 0).reduce((s, l) => s + l.amount, 0));
   const expenses = roundMoney(-lines.filter((l) => l.amount < 0).reduce((s, l) => s + l.amount, 0));
   const net = roundMoney(income - expenses);
   const cashAfter = roundMoney(state.player.cash + net);
-  const headlines = net < 0 ? data.reports.headlines.loss : data.reports.headlines.quiet;
 
-  const next: GameState = {
+  let next: GameState = {
     ...state,
-    month: state.month + 1,
-    date: nextDate(state.date),
+    turn: state.turn + 1,
+    date: nextDate(state.date, data),
     player: { ...state.player, cash: cashAfter, loans },
-    properties: leases.properties,
+    properties,
     stats: {
       ...state.stats,
       totalEarned: roundMoney(state.stats.totalEarned + income),
@@ -50,81 +65,126 @@ export function endTurn(state: GameState, data: GameData): TurnResult {
     },
   };
 
-  const report: MonthlyReport = {
-    month: state.month,
+  // 8. Reputation, credit score ...................... Milestones 6-7. Unlocks and the market:
+  const unlocks = checkUnlocks(next, data, rng);
+  next = unlocks.state;
+  notes.push(...unlocks.notes);
+  if (next.date.season === 1) {
+    const restock = stockMarket(next, data, rng); // a fresh listing each spring
+    next = restock.state;
+    notes.push(...restock.notes);
+  }
+
+  // 9. Report and next season's preview.
+  const report: TurnReport = {
+    turn: state.turn,
     date: state.date,
+    yearEnd,
     lines,
     income,
     expenses,
     net,
     cashAfter,
-    headline: rng.pick(headlines),
+    headline: rng.pick(headlinePool(state, data, net, yearEnd, late)),
     notes,
-    teaser: previewMonth(next, data),
+    banner: unlocks.banner,
+    teaser: previewTurn(next, data),
   };
 
   // 10. Autosave happens in the UI layer after this returns (Milestone 3).
-  const keep = data.balance.limits.historyMonths;
+  const keep = data.balance.limits.historyTurns;
   return {
     state: { ...next, rngState: rng.getState(), history: [...state.history, report].slice(-keep) },
     report,
   };
 }
 
-export function nextDate(date: GameDate): GameDate {
-  return date.month === 12 ? { year: date.year + 1, month: 1 } : { year: date.year, month: date.month + 1 };
+function headlinePool(state: GameState, data: GameData, net: number, yearEnd: boolean, late: boolean): string[] {
+  const h = data.reports.headlines;
+  if (late) return h.lateTax;
+  if (yearEnd) return h.taxDay;
+  if (net < 0) return h.loss;
+  return [...seasonOf(state.date, data).headlines, ...h.quiet];
 }
 
-/** Leases that run out at the end of this month renew for balance.lease.defaultMonths. */
+/** Leases that run out at the end of this turn renew for balance.lease.defaultTurns. */
 function renewLeases(state: GameState, data: GameData, rng: Rng) {
-  const endOfMonth = state.month + 1;
-  const months = data.balance.lease.defaultMonths;
+  const endOfTurn = state.turn + 1;
   const notes: string[] = [];
   let renewals = 0;
   const properties: Property[] = state.properties.map((p) => ({
     ...p,
     units: p.units.map((u) => {
       const tenant = u.tenantId ? state.tenants[u.tenantId] : undefined;
-      if (!tenant || u.leaseEndsMonth === null || u.leaseEndsMonth > endOfMonth) return u;
+      if (!tenant || u.leaseEndsTurn === null || u.leaseEndsTurn > endOfTurn) return u;
       renewals++;
-      notes.push(fillTemplate(rng.pick(data.reports.notes.leaseRenewed), { tenant: tenant.name, months }));
-      return { ...u, leaseEndsMonth: endOfMonth + months };
+      notes.push(fillTemplate(rng.pick(data.reports.notes.leaseRenewed), { tenant: tenant.name }));
+      return { ...u, leaseEndsTurn: endOfTurn + data.balance.lease.defaultTurns };
     }),
   }));
   return { properties, notes, renewals };
 }
 
+/** Year end: every property's value rises by balance.economy.appreciationRateAnnual. */
+function appreciate(properties: Property[], data: GameData, rng: Rng, notes: string[]): Property[] {
+  const rate = data.balance.economy.appreciationRateAnnual;
+  return properties.map((p) => {
+    const currentValue = Math.round(p.currentValue * (1 + rate));
+    notes.push(
+      fillTemplate(rng.pick(data.reports.notes.appreciation), {
+        neighborhood: findNeighborhood(data, p.location).name,
+        percent: Math.round(rate * 1000) / 10,
+        property: p.name,
+        value: formatMoney(currentValue),
+      }),
+    );
+    return { ...p, currentValue };
+  });
+}
+
 /** Adds a note the first time a mortgage passes each progress milestone (only the highest, if several). */
-function announceMilestones(loans: Loan[], data: GameData, rng: Rng, notes: string[]): Loan[] {
+function announceMilestones(loans: Loan[], properties: Property[], data: GameData, rng: Rng, notes: string[]): Loan[] {
   const milestones = data.balance.mortgage.progressMilestones;
   return loans.map((loan) => {
     const pct = percentPaid(loan);
     const reached = Math.max(loan.milestoneReached, ...milestones.filter((m) => pct >= m));
     if (reached <= loan.milestoneReached) return loan;
     const pool = loan.balance <= 0 ? data.reports.notes.mortgagePaidOff : data.reports.notes.mortgageMilestone;
-    notes.push(fillTemplate(rng.pick(pool), { percent: reached }));
+    const property = properties.find((p) => p.id === loan.propertyId)?.name ?? '';
+    notes.push(fillTemplate(rng.pick(pool), { percent: reached, property }));
     return { ...loan, milestoneReached: reached };
   });
 }
 
-/** What the coming month holds: payments due, rent expected, leases ending soon. */
-export function previewMonth(state: GameState, data: GameData): string[] {
+/** What the coming season holds: payments, rent, leases ending, and the tax bill when it's near. */
+export function previewTurn(state: GameState, data: GameData): string[] {
   const t = data.reports.teaser;
+  const season = seasonOf(state.date, data).name;
   const out: string[] = [];
-  const due = state.player.loans.reduce((s, l) => s + Math.min(l.monthlyPayment, Math.max(0, l.balance)), 0);
+  const due = state.player.loans.reduce((s, l) => s + Math.min(l.paymentPerTurn, Math.max(0, l.balance)), 0);
   if (due > 0) out.push(fillTemplate(t.payment, { amount: formatMoney(due) }));
-  const rent = rentLines(state, data).reduce((s, l) => s + l.amount, 0);
+  const rent = sum(rentLines(state, data));
   if (rent > 0) out.push(fillTemplate(t.rent, { amount: formatMoney(rent) }));
   for (const p of state.properties) {
     for (const u of p.units) {
       const tenant = u.tenantId ? state.tenants[u.tenantId] : undefined;
-      if (!tenant || u.leaseEndsMonth === null) continue;
-      const left = u.leaseEndsMonth - state.month;
-      if (left === 1) out.push(fillTemplate(t.leaseEndingNextMonth, { tenant: tenant.name }));
-      else if (left > 1 && left <= data.balance.lease.teaserMonths) {
-        out.push(fillTemplate(t.leaseEndingSoon, { tenant: tenant.name, months: left }));
+      if (!tenant || u.leaseEndsTurn === null) continue;
+      const left = u.leaseEndsTurn - state.turn;
+      if (left === 1) out.push(fillTemplate(t.leaseEndingThisSeason, { tenant: tenant.name, season: season.toLowerCase() }));
+      else if (left > 1 && left <= data.balance.lease.teaserTurns) {
+        out.push(fillTemplate(t.leaseEndingSoon, { tenant: tenant.name, turns: left }));
       }
     }
+  }
+  if (turnsUntilYearEnd(state.date, data) <= data.balance.tax.warnTurnsAhead) {
+    const lastSeason = data.seasons.at(-1)?.name ?? '';
+    out.push(
+      fillTemplate(t.propertyTax, {
+        amount: formatMoney(totalPropertyTax(state, data)),
+        season: lastSeason,
+        cash: formatMoney(state.player.cash),
+      }),
+    );
   }
   return out;
 }

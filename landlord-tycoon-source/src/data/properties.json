@@ -7,11 +7,12 @@
     "units": { "min": 2, "max": 2 },
     "bedrooms": { "min": 1, "max": 3 },
     "basePrice": 320000,
-    "rentPerBedroom": 650,
-    "upkeepPerUnitMonthly": 120,
+    "rentPerBedroom": 1950,
+    "maintenancePerUnit": 360,
     "unitLabelTemplate": "Unit {letter}",
     "nameTemplate": "{number} {street}",
-    "unlock": { "netWorth": 0, "reputation": 0 }
+    "unlock": { "netWorth": 0, "reputation": 0 },
+    "unlockText": "You own a duplex. It's a start."
   },
   {
     "id": "condo",
@@ -19,13 +20,14 @@
     "tier": 2,
     "description": "One unit, plus an HOA board that meets monthly to discuss your recycling.",
     "units": { "min": 1, "max": 1 },
-    "bedrooms": { "min": 1, "max": 2 },
+    "bedrooms": { "min": 2, "max": 2 },
     "basePrice": 180000,
-    "rentPerBedroom": 700,
-    "upkeepPerUnitMonthly": 90,
+    "rentPerBedroom": 2100,
+    "maintenancePerUnit": 600,
     "unitLabelTemplate": "Unit {n}",
     "nameTemplate": "{number} {street}",
-    "unlock": { "netWorth": 250000, "reputation": 0 }
+    "unlock": { "netWorth": 110000, "reputation": 0 },
+    "unlockText": "You've outgrown the duplex. Condos are now on the table."
   },
   {
     "id": "fourplex",
@@ -35,11 +37,12 @@
     "units": { "min": 4, "max": 8 },
     "bedrooms": { "min": 1, "max": 2 },
     "basePrice": 600000,
-    "rentPerBedroom": 620,
-    "upkeepPerUnitMonthly": 110,
+    "rentPerBedroom": 1860,
+    "maintenancePerUnit": 330,
     "unitLabelTemplate": "Unit {n}",
     "nameTemplate": "The {street}",
-    "unlock": { "netWorth": 750000, "reputation": 40 }
+    "unlock": { "netWorth": 750000, "reputation": 40 },
+    "unlockText": "Small apartment buildings are now within reach. So is a second washing machine."
   },
   {
     "id": "midrise",
@@ -49,11 +52,12 @@
     "units": { "min": 20, "max": 40 },
     "bedrooms": { "min": 1, "max": 3 },
     "basePrice": 3000000,
-    "rentPerBedroom": 680,
-    "upkeepPerUnitMonthly": 100,
+    "rentPerBedroom": 2040,
+    "maintenancePerUnit": 300,
     "unitLabelTemplate": "Apt {n}",
     "nameTemplate": "{street} Towers",
-    "unlock": { "netWorth": 3000000, "reputation": 60 }
+    "unlock": { "netWorth": 3000000, "reputation": 60 },
+    "unlockText": "Mid-rises unlocked. You will need staff, and staff will need a break room."
   },
   {
     "id": "tower",
@@ -63,10 +67,11 @@
     "units": { "min": 60, "max": 90 },
     "bedrooms": { "min": 1, "max": 3 },
     "basePrice": 15000000,
-    "rentPerBedroom": 760,
-    "upkeepPerUnitMonthly": 95,
+    "rentPerBedroom": 2280,
+    "maintenancePerUnit": 285,
     "unitLabelTemplate": "Suite {n}",
     "nameTemplate": "One {street}",
-    "unlock": { "netWorth": 12000000, "reputation": 80 }
+    "unlock": { "netWorth": 12000000, "reputation": 80 },
+    "unlockText": "Towers unlocked. Somewhere, a juice bar is already picking a name."
   }
 ]

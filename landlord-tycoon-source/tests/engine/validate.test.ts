@@ -118,7 +118,7 @@ describe('validation catches broken data', () => {
     const start = (d.balance as Any).start;
     start.unitBedrooms = [2, 2, 2];
     start.tenantArchetypeIds.push('ghost');
-    start.leaseMonths.push(12);
+    start.leaseTurns.push(4);
     expectError(d, 'balance.json', 'start.unitBedrooms', '3 units, but a duplex has 2–2');
     const d2 = cloneData();
     (d2.balance as Any).start.unitBedrooms[0] = 7;
@@ -127,7 +127,7 @@ describe('validation catches broken data', () => {
 
   it('starting lists with mismatched lengths', () => {
     const d = cloneData();
-    (d.balance as Any).start.leaseMonths = [12];
+    (d.balance as Any).start.leaseTurns = [4];
     expectError(d, 'balance.json', 'one entry per unit');
   });
 
@@ -140,9 +140,35 @@ describe('validation catches broken data', () => {
   it('reports.json with a missing headline list or line label', () => {
     const d = cloneData();
     (d.reports as Any).headlines.quiet = [];
-    delete (d.reports as Any).lines.upkeep;
+    delete (d.reports as Any).lines.maintenance;
     expectError(d, 'reports.json', 'headlines.quiet', 'at least 1');
-    expectError(d, 'reports.json', 'lines.upkeep', 'missing');
+    expectError(d, 'reports.json', 'lines.maintenance', 'missing');
+  });
+
+  it('seasons.json with a missing name or no headlines', () => {
+    const d = cloneData();
+    delete (d.seasons as Any[])[0]!.name;
+    (d.seasons as Any[])[3]!.headlines = [];
+    expectError(d, 'seasons.json', 'name', 'missing');
+    expectError(d, 'seasons.json', 'headlines', 'at least 1');
+  });
+
+  it('a start season past the end of the year', () => {
+    const d = cloneData();
+    (d.balance as Any).start.season = 5;
+    expectError(d, 'balance.json', 'start.season');
+  });
+
+  it('tax, purchase and property fields out of range or missing', () => {
+    const d = cloneData();
+    (d.balance as Any).tax.lateFeeFraction = -0.1;
+    (d.balance as Any).purchase.downPaymentFraction = 1.5;
+    delete (d.properties as Any[])[1]!.maintenancePerUnit;
+    delete (d.properties as Any[])[1]!.unlockText;
+    expectError(d, 'balance.json', 'tax.lateFeeFraction');
+    expectError(d, 'balance.json', 'purchase.downPaymentFraction');
+    expectError(d, 'properties.json', 'condo.maintenancePerUnit', 'missing');
+    expectError(d, 'properties.json', 'condo.unlockText', 'missing');
   });
 
   it('a whole file of the wrong shape', () => {
