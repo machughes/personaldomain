@@ -1,0 +1,42 @@
+[
+  {
+    "id": "spring",
+    "name": "Spring",
+    "headlines": [
+      "Spring. The tree out front has decided to bloom directly onto everyone's car.",
+      "Spring cleaning season. Nobody cleaned anything, but it was discussed.",
+      "The birds are back and have opinions about the gutters.",
+      "Spring. Someone planted tomatoes in a coffee can on the porch. You are choosing not to ask."
+    ]
+  },
+  {
+    "id": "summer",
+    "name": "Summer",
+    "headlines": [
+      "Summer. Every window is open and every fan is on.",
+      "A heat wave rolled through. The duplex survived, mostly by sweating.",
+      "Summer. The ice cream truck now stops outside on purpose.",
+      "Someone grilled something on the porch. The whole street knows what."
+    ]
+  },
+  {
+    "id": "fall",
+    "name": "Fall",
+    "headlines": [
+      "Fall. The leaves came down all at once, like they had a meeting about it.",
+      "Fall. A pumpkin appeared on the steps. Nobody will admit to it.",
+      "The first cold night. Two thermostats, two strong opinions.",
+      "Fall. You raked. Then the wind un-raked."
+    ]
+  },
+  {
+    "id": "winter",
+    "name": "Winter",
+    "headlines": [
+      "Winter. The pipes are considering their options.",
+      "It snowed. Someone shoveled half the walk, exactly up to the property line.",
+      "Winter. The radiators clanked all night like they were trying to tell you something.",
+      "A quiet, snowy season. The duplex looked like a postcard, if postcards had a mortgage."
+    ]
+  }
+]

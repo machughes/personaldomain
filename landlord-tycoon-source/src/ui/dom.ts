@@ -1,4 +1,6 @@
 // Tiny DOM helpers and display formatting for the UI layer.
+import { seasonOf } from '../engine/calendar';
+import type { GameData } from '../engine/dataTypes';
 import type { GameDate } from '../engine/types';
 
 type Child = Node | string | null | undefined | false;
@@ -22,10 +24,9 @@ export function button(label: string, className: string, onClick: () => void): H
   return b;
 }
 
-/** "January 2027" */
-export function formatDate(date: GameDate): string {
-  const month = new Date(Date.UTC(2000, date.month - 1, 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
-  return `${month} ${date.year}`;
+/** "Spring 2027" */
+export function formatDate(date: GameDate, data: GameData): string {
+  return `${seasonOf(date, data).name} ${date.year}`;
 }
 
 /** Stable avatar color slot (0-5) from a name, so a tenant keeps their color. */

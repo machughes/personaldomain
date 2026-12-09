@@ -404,3 +404,17 @@ Paste this section with the plan when starting each Claude Code session.
 - [x] Setting: one fictional city with neighborhoods, or several cities? → see CLAUDE.md
 - [x] Tone: grounded and realistic, or comedic with exaggerated tenants? → see CLAUDE.md
 - [x] Should there be a difficulty setting (starting cash, event harshness)? → see CLAUDE.md
+
+## Design changes
+
+### December 2026: seasons, a living house, and a faster first condo
+
+These changes, agreed after Milestone 2, take precedence over earlier sections where they conflict.
+
+- **Turns are seasons.** One turn is one season, and a year is 4 turns: Spring, Summer, Fall, Winter (`seasons.json`). Anything this plan counts in months (leases, mortgage terms, balance targets) is counted in seasons. A 30-year mortgage is 120 seasons.
+- **Regular costs are maintenance only.** Each season, the player pays the mortgage and a maintenance amount per unit. Insurance is removed. For a condo, maintenance stands in for the HOA fee.
+- **Property tax is yearly.** It is billed at the end of Winter as an annual rate on each property's value. The "Coming up" list warns about it from Fall, and the dashboard's tax jar shows the bill against the player's cash. If paying it takes cash below $0, a late fee of 10% of the bill is added. It is not game over; bankruptcy stays in Milestone 7.
+- **Values appreciate yearly** at the end of Winter, at a rate set in `balance.json`.
+- **Buying a condo is pulled forward from Milestone 7.** Condos unlock at $110k net worth, about 2–3 in-game years (seasons 8–12). Unlocking shows a banner and lists one condo in a random neighborhood. The player buys it with a 10% down payment and a mortgage for the rest. It comes with one tenant. A new listing appears each Spring. Tiers above the condo are unchanged until Milestone 7.
+- **Art style:** each property is drawn as a simple animated 2D scene in inline SVG. It changes with the season, and each tenant appears as a person in a window. It still uses no image files or libraries.
+- **Future direction (not scheduled):** maintenance jobs become small mini-games, such as fixing plumbing or changing a light bulb. Later, the player can hire employees to take those jobs over, and the mini-games turn into something else, to be designed then.

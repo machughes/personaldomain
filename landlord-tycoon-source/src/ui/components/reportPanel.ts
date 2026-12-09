@@ -1,7 +1,8 @@
-// Monthly report: opens after End Month. Money in, money out, the net with a
+// Season report: opens after End Season. Money in, money out, the net with a
 // short count-up, the month's headline, notes, and what's coming next.
+import type { GameData } from '../../engine/dataTypes';
 import { formatMoney } from '../../engine/text';
-import type { MonthlyReport, ReportLine } from '../../engine/types';
+import type { ReportLine, TurnReport } from '../../engine/types';
 import { button, el, formatDate, prefersReducedMotion } from '../dom';
 
 const COUNT_UP_MS = 700; // UI animation only; game time never passes on its own
@@ -33,7 +34,8 @@ function countUp(target: HTMLElement, to: number): void {
   requestAnimationFrame(tick);
 }
 
-export function showReport(root: HTMLElement, report: MonthlyReport, onClose: () => void): void {
+export function showReport(root: HTMLElement, report: TurnReport, data: GameData, onClose: () => void): void {
+  const when = formatDate(report.date, data);
   const income = report.lines.filter((l) => l.amount > 0);
   const costs = report.lines.filter((l) => l.amount < 0);
 
@@ -52,17 +54,18 @@ export function showReport(root: HTMLElement, report: MonthlyReport, onClose: ()
   const dialog = el(
     'section',
     'report',
-    el('p', 'report-kicker', `${formatDate(report.date)} report`),
+    report.banner && el('div', 'report-banner', el('span', 'banner-icon', '🏆'), el('span', '', report.banner)),
+    el('p', 'report-kicker', `${when} report${report.yearEnd ? ' · end of the year' : ''}`),
     el('h2', 'report-headline', report.headline),
     el('div', 'report-cols', el('div', '', el('h3', '', 'Money in'), lineList(income)), el('div', '', el('h3', '', 'Money out'), lineList(costs))),
-    el('div', 'report-net', el('span', '', 'Net this month'), net),
+    el('div', 'report-net', el('span', '', 'Net this season'), net),
     report.notes.length > 0 && el('ul', 'report-notes', ...report.notes.map((n) => el('li', '', n))),
     report.teaser.length > 0 && el('div', 'report-teaser', el('h3', '', 'Coming up'), el('ul', '', ...report.teaser.map((t) => el('li', '', t)))),
     close,
   );
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
-  dialog.setAttribute('aria-label', `${formatDate(report.date)} report`);
+  dialog.setAttribute('aria-label', `${when} report`);
 
   const overlay = el('div', 'overlay', dialog);
   overlay.dataset.testid = 'report';

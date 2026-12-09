@@ -1,6 +1,6 @@
 # Landlord Tycoon
 
-A turn-based browser game: grow from one duplex into a property empire by managing tenants, money and buildings. One turn is one in-game month.
+A turn-based browser game: grow from one duplex into a property empire by managing tenants, money and buildings. One turn is one in-game season; a year is four turns (Spring, Summer, Fall, Winter).
 
 The full design is in docs/PLAN.md. Re-read the relevant section before starting any milestone.
 
@@ -28,12 +28,14 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/l
 
 ## Design decisions (answers to the plan's open questions)
 
-- **Art style:** text and icons only for now, with tenant initials as avatars.
+- **Art style:** text and icons, with tenant initials as avatars, plus a simple animated 2D house scene per property (inline SVG + CSS, no images or libraries). The scene changes with the season, and each tenant is a person in a window. Motion stops when the device asks for reduced motion.
 - **Setting:** one fictional city with 4–5 neighborhoods.
 - **Tone:** grounded, with a dry, comedic voice in tenant and event writing.
 - **Difficulty:** one default difficulty for now; keep starting values in `balance.json` so presets can be added later.
 - **Starting position:** the player starts with a mortgage on the duplex. Both starting tenants are reliable; the early challenge is working through the mortgage.
-- **Monthly costs:** property tax and insurance are annual rates on current property value, charged monthly; upkeep is a flat monthly amount per unit. All rates live in data files.
+- **Costs:** every season, the player pays the mortgage and maintenance per unit. Property tax is billed once a year at the end of Winter, on property value; if it takes cash below $0, a late fee is added. Values appreciate yearly. There is no insurance. All rates live in `balance.json` and `properties.json`.
+- **Progress:** Condos unlock at about 2–3 in-game years, and the player can buy one right away (10% down, mortgage for the rest). Purchasing was pulled forward from Milestone 7. See the "Design changes" section at the end of docs/PLAN.md.
+- **Later (not scheduled):** maintenance mini-games, then hired staff who take them over.
 - **Keep it fun:** every system should give the player something to read, decide or look forward to, not just numbers going up.
 
 ## npm scripts
@@ -44,7 +46,7 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/l
 | `npm run build` | Type-checks the whole project with `tsc`, then builds the playable game (one HTML, one JS, one CSS file) into the repo's `landlord-tycoon/` folder. |
 | `npm test` | Runs the Vitest suite once (engine and data tests, no browser needed). |
 | `npm run validate-data` | Loads every JSON file in `src/data/` and checks it for missing fields, bad references and out-of-range values. Exits non-zero on any error. |
-| `npm run simulate` | Bot-plays many seeded games and reports balance stats. Now: cash and net worth at checkpoints, and how many games went below $0 (`--games N`, `--months N`). Tier and bankruptcy stats come with later milestones. |
+| `npm run simulate` | Bot-plays many seeded games and reports balance stats. Now: cash and net worth at checkpoints, the median season each tier unlocks, the first purchase, and late-fee and below-$0 rates (`--games N`, `--turns N`). Bankruptcy stats come with Milestone 7. |
 
 ## Code layout notes
 
@@ -55,4 +57,7 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/l
 - `endTurn()` in `turn.ts` lists every resolution phase from the plan in order; phases not built yet are comments naming their milestone. Add new phases there, in place.
 - Money is tracked to the cent with `roundMoney()`; the UI shows whole dollars with `formatMoney()`. Mortgage payments round up to the cent so loans finish within their term.
 - All game writing (report headlines, notes, teasers, intro text) lives in `reports.json` and the other data files. UI chrome (button labels, field labels) lives in `src/ui/`.
+- `calendar.ts` owns seasons and years (`nextDate`, `isYearEnd`, `ratePerTurn`). Never assume 4 seasons or 12 months; year length is `seasons.json`'s length.
+- `properties.ts` holds property helpers, listings and purchase terms; `progression.ts` handles unlocks and stocks the market; `buyProperty` is in `actions.ts`.
+- `src/ui/scene/` draws the house scenes as SVG. The app keeps one scene element per property between turns, so CSS color transitions show the season changing. CSS animations go on inner groups (`.bob`, `.drift`), because an animation replaces an SVG element's `transform` attribute.
 - `neighborhoods.json` is an addition to the plan: it holds the city and its neighborhoods (rent/value multipliers, applicant quality). `Property.location` is a neighborhood id.

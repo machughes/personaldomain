@@ -19,6 +19,7 @@ export interface Refs {
   propertyTypeIds: string[];
   archetypeIds: string[];
   tiers: number[];
+  seasonCount: number; // 0 until seasons.json has been checked
 }
 
 /** Runs check on every item of an array file, with a path label per item. */
@@ -43,7 +44,8 @@ export function checkProperties(c: Checker, raw: unknown, refs: Refs, types: Map
     if (tier !== null && typeof p.id === 'string') types.set(p.id, { tier, units, bedrooms });
     c.num(p.basePrice, join(at, 'basePrice'), { min: 1 });
     c.num(p.rentPerBedroom, join(at, 'rentPerBedroom'), { min: 0 });
-    c.num(p.upkeepPerUnitMonthly, join(at, 'upkeepPerUnitMonthly'), { min: 0 });
+    c.num(p.maintenancePerUnit, join(at, 'maintenancePerUnit'), { min: 0 });
+    c.str(p.unlockText, join(at, 'unlockText'));
     c.str(p.unitLabelTemplate, join(at, 'unitLabelTemplate'));
     c.str(p.nameTemplate, join(at, 'nameTemplate'));
     const unlock = c.obj(p.unlock, join(at, 'unlock'));

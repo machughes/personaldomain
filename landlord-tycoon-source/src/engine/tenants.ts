@@ -6,7 +6,7 @@ import type { Tenant } from './types';
 export interface TenantSpec {
   id: string;
   archetypeId: string;
-  moveInMonth: number;
+  moveInTurn: number;
   usedNames?: string[]; // current tenants' names; a new tenant avoids sharing their last name
 }
 
@@ -30,10 +30,17 @@ export function generateTenant(rng: Rng, data: GameData, spec: TenantSpec): Tena
     revealedTraits: [],
     mood: data.balance.tenants.startingMood,
     income: rng.int(archetype.income.min, archetype.income.max),
-    monthsLate: 0,
+    turnsLate: 0,
     memory: [],
-    moveInMonth: spec.moveInMonth,
+    moveInTurn: spec.moveInTurn,
   };
+}
+
+/** Picks an archetype that lives in this tier, weighted by spawnWeight and the neighborhood's weight for it. */
+export function pickArchetype(rng: Rng, data: GameData, tier: number, neighborhoodId: string): string {
+  const candidates = data.archetypes.filter((a) => a.tiers.includes(tier));
+  const pool = candidates.length > 0 ? candidates : data.archetypes;
+  return rng.weightedPick(pool, (a) => a.spawnWeight * (a.neighborhoodWeights?.[neighborhoodId] ?? 1)).id;
 }
 
 function rollName(rng: Rng, data: GameData, used: string[]): string {

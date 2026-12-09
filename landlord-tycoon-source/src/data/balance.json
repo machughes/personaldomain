@@ -5,16 +5,16 @@
     "creditScore": 680,
     "reputation": 30,
     "year": 2027,
-    "month": 1,
+    "season": 1,
     "propertyTypeId": "duplex",
     "neighborhoodId": "eastgate",
     "propertyCondition": 65,
     "unitBedrooms": [2, 2],
     "tenantArchetypeIds": ["quiet_professional", "ghost"],
-    "leaseMonths": [7, 13],
+    "leaseTurns": [3, 5],
     "mortgage": {
       "downPaymentFraction": 0.2,
-      "termMonths": 360
+      "termYears": 30
     }
   },
   "limits": {
@@ -22,26 +22,31 @@
     "statMax": 100,
     "creditScoreMin": 300,
     "creditScoreMax": 850,
-    "historyMonths": 24,
+    "historyTurns": 24,
     "tenantMemorySize": 10
   },
   "economy": {
     "mortgageInterestRateAnnual": 0.065,
     "propertyTaxRateAnnual": 0.012,
-    "insuranceRateAnnual": 0.004
+    "appreciationRateAnnual": 0.04
+  },
+  "tax": {
+    "lateFeeFraction": 0.1,
+    "warnTurnsAhead": 2
+  },
+  "purchase": {
+    "downPaymentFraction": 0.1,
+    "termYears": 30
   },
   "property": {
-    "streetNumber": {
-      "min": 2,
-      "max": 980
-    }
+    "streetNumber": { "min": 2, "max": 980 }
   },
   "tenants": {
     "startingMood": 70
   },
   "lease": {
-    "defaultMonths": 12,
-    "teaserMonths": 2
+    "defaultTurns": 4,
+    "teaserTurns": 1
   },
   "mortgage": {
     "progressMilestones": [1, 2.5, 5, 10, 25, 50, 75, 100]

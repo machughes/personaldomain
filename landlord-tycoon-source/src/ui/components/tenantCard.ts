@@ -11,21 +11,23 @@ export function renderUnitCard(state: GameState, unit: Unit, data: GameData): HT
     'div',
     'unit-head',
     el('strong', '', unit.label),
-    el('span', 'muted', `${unit.bedrooms} bed · ${formatMoney(unit.rent)}/mo`),
+    el('span', 'muted', `${unit.bedrooms} bed · ${formatMoney(unit.rent)}/season`),
   );
   if (!tenant) return el('article', 'unit-card vacant', head, el('p', 'muted', 'Vacant'));
+  const card = (...children: Parameters<typeof el>[2][]) => {
+    const node = el('article', 'unit-card', ...children);
+    node.dataset.unitCard = unit.id;
+    return node;
+  };
 
   const archetype = data.archetypes.find((a) => a.id === tenant.archetypeId);
-  const monthsLeft = unit.leaseEndsMonth === null ? null : unit.leaseEndsMonth - state.month;
-  const lease =
-    monthsLeft === null ? 'Month to month' : monthsLeft <= 1 ? 'Lease up for renewal this month' : `Lease: ${monthsLeft} months left`;
+  const left = unit.leaseEndsTurn === null ? null : unit.leaseEndsTurn - state.turn;
+  const lease = left === null ? 'No lease' : left <= 1 ? 'Lease up for renewal this season' : `Lease: ${left} seasons left`;
 
   const avatar = el('div', `avatar avatar-${avatarSlot(tenant.name)}`, initials(tenant.name));
   avatar.setAttribute('aria-hidden', 'true');
 
-  return el(
-    'article',
-    'unit-card',
+  return card(
     head,
     el(
       'div',

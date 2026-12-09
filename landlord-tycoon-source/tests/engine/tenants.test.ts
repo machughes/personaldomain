@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Rng, seedToState } from '../../src/engine/rng';
-import { generateTenant, initials } from '../../src/engine/tenants';
+import { generateTenant, initials, pickArchetype } from '../../src/engine/tenants';
 import { data } from './fixtures';
 
 describe('generateTenant', () => {
@@ -8,7 +8,7 @@ describe('generateTenant', () => {
     const rng = new Rng(seedToState(1));
     for (const archetype of data.archetypes) {
       for (let i = 0; i < 100; i++) {
-        const t = generateTenant(rng, data, { id: 't', archetypeId: archetype.id, moveInMonth: 0 });
+        const t = generateTenant(rng, data, { id: 't', archetypeId: archetype.id, moveInTurn: 0 });
         for (const trait of data.traits) {
           const range = archetype.traits[trait.id]!;
           expect(t.traits[trait.id]).toBeGreaterThanOrEqual(range.min);
@@ -23,14 +23,14 @@ describe('generateTenant', () => {
   });
 
   it('is deterministic for an RNG state', () => {
-    const spec = { id: 't1', archetypeId: 'quiet_professional', moveInMonth: 0 };
+    const spec = { id: 't1', archetypeId: 'quiet_professional', moveInTurn: 0 };
     const a = generateTenant(new Rng(seedToState(9)), data, spec);
     const b = generateTenant(new Rng(seedToState(9)), data, spec);
     expect(a).toEqual(b);
   });
 
   it('avoids last names already in use, until the pool runs out', () => {
-    const spec = { id: 't', archetypeId: 'ghost', moveInMonth: 0 };
+    const spec = { id: 't', archetypeId: 'ghost', moveInTurn: 0 };
     const first = generateTenant(new Rng(seedToState(4)), data, spec);
     const second = generateTenant(new Rng(seedToState(4)), data, { ...spec, usedNames: [first.name] });
     expect(second.name.split(' ').at(-1)).not.toBe(first.name.split(' ').at(-1));
@@ -39,7 +39,16 @@ describe('generateTenant', () => {
   });
 
   it('throws for an unknown archetype', () => {
-    expect(() => generateTenant(new Rng(1), data, { id: 't', archetypeId: 'nope', moveInMonth: 0 })).toThrow();
+    expect(() => generateTenant(new Rng(1), data, { id: 't', archetypeId: 'nope', moveInTurn: 0 })).toThrow();
+  });
+});
+
+describe('pickArchetype', () => {
+  it('only picks archetypes allowed in the tier, deterministically', () => {
+    const allowed = data.archetypes.filter((a) => a.tiers.includes(2)).map((a) => a.id);
+    const rng = new Rng(seedToState(3));
+    for (let i = 0; i < 100; i++) expect(allowed).toContain(pickArchetype(rng, data, 2, 'eastgate'));
+    expect(pickArchetype(new Rng(seedToState(5)), data, 2, 'eastgate')).toBe(pickArchetype(new Rng(seedToState(5)), data, 2, 'eastgate'));
   });
 });
 

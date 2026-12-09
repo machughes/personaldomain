@@ -4,14 +4,14 @@ import type { ReportLineKind, TraitId } from './dataTypes';
 
 export interface GameDate {
   year: number;
-  month: number; // 1-12
+  season: number; // 1-based index into seasons.json (1 = Spring)
 }
 
 export interface GameState {
   version: number; // save format version
   seed: number; // RNG seed
   rngState: number; // current RNG position
-  month: number; // turns elapsed
+  turn: number; // turns (seasons) elapsed
   date: GameDate;
   player: {
     name: string;
@@ -22,13 +22,15 @@ export interface GameState {
     unlockedTiers: number[];
   };
   properties: Property[];
+  market: Listing[]; // properties for sale
   tenants: Record<string, Tenant>; // keyed by tenant id
   applicants: Applicant[];
   inbox: InboxItem[]; // pending decisions
   activeEvents: ActiveEvent[];
   evictions: EvictionCase[];
-  history: MonthlyReport[]; // last balance.limits.historyMonths months, oldest first
+  history: TurnReport[]; // last balance.limits.historyTurns reports, oldest first
   stats: { totalEarned: number; evictions: number; renewals: number };
+  counters: { property: number; tenant: number; loan: number; listing: number }; // for deterministic ids
 }
 
 export interface Property {
@@ -51,7 +53,7 @@ export interface Unit {
   rent: number;
   tenantId: string | null;
   listed: boolean;
-  leaseEndsMonth: number | null; // turn number the lease runs out at
+  leaseEndsTurn: number | null; // turn number the lease runs out at
 }
 
 export interface Tenant {
@@ -61,36 +63,48 @@ export interface Tenant {
   traits: Record<TraitId, number>; // 0-100
   revealedTraits: TraitId[];
   mood: number;
-  income: number; // monthly
-  monthsLate: number;
+  income: number; // per turn (season)
+  turnsLate: number;
   memory: TenantMemory[]; // last balance.limits.tenantMemorySize interactions
-  moveInMonth: number;
+  moveInTurn: number;
 }
 
-/** A mortgage or other loan. */
+/** A mortgage or other loan. Payments are made once per turn (season). */
 export interface Loan {
   id: string;
   kind: 'mortgage';
   propertyId: string | null;
   principal: number; // original amount
   balance: number; // still owed
-  annualRate: number;
-  termMonths: number;
-  monthlyPayment: number;
+  ratePerTurn: number; // annual rate divided by turns per year
+  termTurns: number;
+  paymentPerTurn: number;
   milestoneReached: number; // highest balance.mortgage.progressMilestones percent already announced
 }
 
-/** One line of a monthly report. Positive amounts are money in, negative are money out. */
+/** A property for sale. Tenants are generated when it is bought. */
+export interface Listing {
+  id: string;
+  typeId: string; // -> properties.json
+  name: string;
+  location: string; // -> neighborhoods.json id
+  price: number;
+  units: { label: string; bedrooms: number; rent: number }[];
+  listedTurn: number;
+}
+
+/** One line of a turn report. Positive amounts are money in, negative are money out. */
 export interface ReportLine {
   kind: ReportLineKind;
   label: string;
   amount: number;
 }
 
-/** One month's results, cash-flow based: net is exactly the change in cash from the resolution. */
-export interface MonthlyReport {
-  month: number; // the turn number that was resolved
-  date: GameDate; // the calendar month that was resolved
+/** One turn's results, cash-flow based: net is exactly the change in cash from the resolution. */
+export interface TurnReport {
+  turn: number; // the turn number that was resolved
+  date: GameDate; // the season that was resolved
+  yearEnd: boolean; // true when this was the last season of the year (tax and appreciation)
   lines: ReportLine[];
   income: number;
   expenses: number; // positive number
@@ -98,7 +112,8 @@ export interface MonthlyReport {
   cashAfter: number;
   headline: string;
   notes: string[];
-  teaser: string[]; // what's coming next month
+  banner: string | null; // a big moment, such as a tier unlocking
+  teaser: string[]; // what's coming next turn
 }
 
 // --- Types the plan names but does not use yet. Minimal shapes now;
@@ -106,7 +121,7 @@ export interface MonthlyReport {
 
 /** A remembered landlord action. Extended in Milestone 4. */
 export interface TenantMemory {
-  month: number;
+  turn: number;
   kind: string;
   text: string;
   moodDelta: number;
@@ -117,7 +132,7 @@ export interface Applicant {
   id: string;
   unitId: string;
   tenant: Tenant;
-  arrivedMonth: number;
+  arrivedTurn: number;
 }
 
 /** Something in the inbox. Extended in Milestones 4–5. */
@@ -127,7 +142,7 @@ export interface InboxItem {
   title: string;
   text: string;
   required: boolean;
-  createdMonth: number;
+  createdTurn: number;
   eventInstanceId: string | null;
 }
 
@@ -139,15 +154,15 @@ export interface ActiveEvent {
   unitId: string | null;
   tenantId: string | null;
   textIndex: number; // which text variant was rolled
-  createdMonth: number;
+  createdTurn: number;
 }
 
-/** A multi-month eviction. Extended in Milestone 6. */
+/** A multi-season eviction. Extended in Milestone 6. */
 export interface EvictionCase {
   id: string;
   tenantId: string;
   unitId: string;
   step: string;
-  startedMonth: number;
-  stepStartedMonth: number;
+  startedTurn: number;
+  stepStartedTurn: number;
 }

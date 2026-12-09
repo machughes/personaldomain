@@ -1,4 +1,4 @@
-// Persistent status bar: date, cash, last month's net, reputation, End Month.
+// Persistent status bar: season, cash, last season's net, reputation, End Season.
 import { formatMoney } from '../../engine/text';
 import type { GameState } from '../../engine/types';
 import type { Controller } from '../app';
@@ -13,16 +13,18 @@ export function renderTopBar(state: GameState, controller: Controller): HTMLElem
   const netClass = !last ? '' : last.net >= 0 ? 'positive' : 'negative';
   const netText = last ? `${last.net >= 0 ? '+' : ''}${formatMoney(last.net)}` : '—';
 
-  const end = button('End Month', 'primary end-month', () => controller.endMonth());
-  end.dataset.action = 'end-month';
+  const end = button('End Season', 'primary end-month', () => controller.endTurn());
+  end.dataset.action = 'end-turn';
 
   const cash = stat('Cash', formatMoney(state.player.cash), state.player.cash < 0 ? 'negative' : '');
   cash.dataset.testid = 'cash';
+  const season = stat('Season', formatDate(state.date, controller.data));
+  season.dataset.testid = 'season';
 
   return el(
     'header',
     'top-bar',
-    el('div', 'stats', stat('Month', formatDate(state.date)), cash, stat('Last month', netText, netClass), stat('Reputation', String(state.player.reputation))),
+    el('div', 'stats', season, cash, stat('Last season', netText, netClass), stat('Reputation', String(state.player.reputation))),
     end,
   );
 }

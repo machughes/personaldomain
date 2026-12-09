@@ -14,8 +14,10 @@ describe('createNewGame', () => {
   it('takes starting values from balance.json', () => {
     const s = createNewGame(data, { seed: 1 });
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.month).toBe(0);
-    expect(s.date).toEqual({ year: start.year, month: start.month });
+    expect(s.turn).toBe(0);
+    expect(s.date).toEqual({ year: start.year, season: start.season });
+    expect(s.market).toEqual([]);
+    expect(s.counters).toEqual({ property: 1, tenant: 2, loan: 1, listing: 0 });
     expect(s.player.cash).toBe(start.cash);
     expect(s.player.creditScore).toBe(start.creditScore);
     expect(s.player.reputation).toBe(start.reputation);
@@ -40,7 +42,7 @@ describe('createNewGame', () => {
     expect(p.purchasePrice).toBe(p.currentValue);
     expect(p.units.map((u) => u.label)).toEqual(['Unit A', 'Unit B']);
     expect(p.units.map((u) => u.bedrooms)).toEqual(start.unitBedrooms);
-    expect(p.units.map((u) => u.leaseEndsMonth)).toEqual(start.leaseMonths);
+    expect(p.units.map((u) => u.leaseEndsTurn)).toEqual(start.leaseTurns);
   });
 
   it('has one starting tenant per unit, from the starting archetypes', () => {
@@ -71,20 +73,20 @@ describe('createNewGame', () => {
     expect(loan.propertyId).toBe(p.id);
     expect(loan.principal).toBeCloseTo(principal, 2);
     expect(loan.balance).toBe(loan.principal);
-    expect(loan.termMonths).toBe(start.mortgage.termMonths);
-    expect(loan.monthlyPayment).toBe(mortgagePayment(principal, data.balance.economy.mortgageInterestRateAnnual, start.mortgage.termMonths));
+    expect(loan.termTurns).toBe(start.mortgage.termYears * data.seasons.length);
+    expect(loan.paymentPerTurn).toBe(mortgagePayment(loan.principal, loan.ratePerTurn, loan.termTurns));
   });
 
-  it('the starting duplex makes money each month, but not much', () => {
+  it('the starting duplex makes money each season, and still covers the yearly tax', () => {
     const s = createNewGame(data, { seed: 1 });
     const p = s.properties[0]!;
     const rent = p.units.reduce((sum, u) => sum + u.rent, 0);
-    const { propertyTaxRateAnnual, insuranceRateAnnual } = data.balance.economy;
-    const upkeep = data.properties.find((t) => t.id === p.typeId)!.upkeepPerUnitMonthly * p.units.length;
-    const costs = s.player.loans[0]!.monthlyPayment + (p.currentValue * (propertyTaxRateAnnual + insuranceRateAnnual)) / 12 + upkeep;
-    const net = rent - costs;
+    const maintenance = data.properties.find((t) => t.id === p.typeId)!.maintenancePerUnit * p.units.length;
+    const net = rent - s.player.loans[0]!.paymentPerTurn - maintenance;
     expect(net).toBeGreaterThan(0);
-    expect(net).toBeLessThan(rent * 0.25);
+    expect(net).toBeLessThan(rent * 0.4);
+    const tax = p.currentValue * data.balance.economy.propertyTaxRateAnnual;
+    expect(net * data.seasons.length).toBeGreaterThan(tax);
   });
 
   it('records the seed and advances the RNG past the rolls it used', () => {
