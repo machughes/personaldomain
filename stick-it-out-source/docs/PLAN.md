@@ -269,3 +269,26 @@ Build one at a time, stop after each, and wait for approval.
     - No firings in any career.
     - Ranks: Diner Manager day 47, Executive day 115, Head Bartender and Head of Security about day 95 (they were 45–60). Night workers have less spare energy for training.
     - Gig income is about $10,000 a year for diner and office bots. Gigs now open right after a day shift. Simulate's gig line used to print the whole run's total as "a year"; it now divides by the years played.
+- **Dec 10, 2026: fights, karma and the dealer path (Milestone 7).** Mac chose one PR for the whole milestone, Vic Rentmore as a full rival, and the losing rules as planned.
+  - **Fights** (`fights.json`, `fights.ts`, `fightEnd.ts`):
+    - Pick a fight at The Rusty Spoon (−2 karma). You get a regular about your size, from Darts Dave up to The Accountant.
+    - Each round you punch, block or run. Punches scale with Strength and have some luck. A block takes 35% of their hit and may counter. Running works more often the stronger you are than them.
+    - Win: their cash, Strength XP and a win on your record. A huge finishing punch sometimes costs karma ("too far").
+    - Lose: they take 15% of your cash (up to $80), the clinic bills you $90, three hours pass and you wake at Health 25. Past bedtime you wake up at home the next morning.
+    - Below Health 30 you can't work a shift or pick a fight. Sleep, the diner meal (+15) or a new first-aid kit at Hal's ($25, +40) fixes it.
+    - Bouncer events: walking out the guy who's "on the list" and diving into the pool-cue brawl now start real fights.
+  - **Karma:** shop prices are up to 10% cheaper at +100 karma and up to 10% dearer at −100. Nickels won't deal to anyone above +40.
+  - **Dealer path** (`dealing.json`, `dealing.ts`), cartoon-style:
+    - Nickels in Crooked Alley (new, bottom right) sells from 6pm: Giggle Beans ($20), Moon Taffy ($60) and Zoom Gum ($150). You carry 10.
+    - Sell at Lakeside Bench, Fountain Square or the Bus Plaza phone booth. Each spot likes some products more, and each morning every price moves up to ±25%. The spot panel shows today's prices with 🔥 and 🧊.
+    - Selling sells the whole stack. Each sale costs 2 karma and adds heat (2, 5 or 10 per unit). Heat cools by 6 a night.
+    - Every sale risks a bust (0.4% per point of heat): a fine of $50 + $4 per heat, the stash confiscated, and a night in jail at 60+ heat. About 1 sale in 14 turns into a mugging, a street fight that takes your stash if you lose.
+    - The first version paid about $70,000 a year in simulate, far more than any job. Smaller margins (about $6 profit per point of heat) and slower cooling bring a nightly dealer to about $4,000–25,000 a year (busts 3–11 times in two years), depending on how much evening the day job leaves. Karma ends between −15 and −70.
+  - **Vic Rentmore** (`vic.ts`):
+    - He shows up when you buy your first house.
+    - On the 1st of each month he has a 15% chance to buy each listed house you don't own. A 🎩 marks it, it's off the market for 20 days, then he sells it at +20% ("VIC +20%" on the sign).
+    - Challenge him at the bar at Strength 12. Beat him ($250, big Strength XP) and he skips the next month's buying; you can rematch him 10 days later.
+  - **Goals:** "Win a bar fight", "Win 10 fights" and "Knock out Vic Rentmore" (22 goals in all).
+  - **Map:** four new spots on free lots: the alley, the lakeside bench, the fountain at the top of Main Street, and the red phone booth by the bus station. Each has its own art and a light at night.
+  - **HUD:** 🎒 what you're carrying, 🚨 heat, and 🤕 when you're too hurt to work.
+  - Saves moved to version 6.

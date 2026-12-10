@@ -9,6 +9,7 @@ import { ownedInSlot } from '../engine/items';
 import { jobSection } from './jobPanel';
 import { homeStuff, shopSection } from './shopPanel';
 import { propertySection } from './propertyPanel';
+import { streetSection } from './streetPanel';
 import { actionButton, duration, escapeHtml } from './widgets';
 import type { GameState } from '../engine/types';
 
@@ -57,6 +58,7 @@ export function renderPlacePanel(
   if (place.open) el.append(...jobSection(place.id, state, data, run));
   if (place.open) actions.append(...shopSection(place.id, state, data, run));
   if (place.open) actions.append(...propertySection(place.id, state, data, run));
+  if (place.open) actions.append(...streetSection(place.id, state, data, run));
   const locked: HTMLElement[] = [];
   const riding = ownedInSlot(state, data, 'vehicle') !== undefined;
   for (const a of place.open ? activitiesAt(data, place.id) : []) {
@@ -65,6 +67,7 @@ export function renderPlacePanel(
     const money = a.cash < 0 ? `$${-a.cash}` : a.cash > 0 ? `earn $${a.cash}` : 'free';
     const energy = a.energy > 0 ? `−${a.energy} energy` : a.energy < 0 ? `+${-a.energy} energy` : '';
     const xp = STAT_IDS.filter((s) => a.gains[s]).map((s) => `+${a.gains[s]} ${data.messages.statNames[s]} XP`);
+    if (a.gains.health) xp.push(`+${a.gains.health} health`);
     const missing = missingList(state, data, a.requires, a.needsItem);
     const lock = missing.length > 0 ? `🔒 needs ${missing.join(' · ')}` : '';
     const coffee = a.coffee ? (riding ? '☕ faster on foot (not on wheels)' : '☕ faster walking today') : '';

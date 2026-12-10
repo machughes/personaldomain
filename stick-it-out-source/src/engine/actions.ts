@@ -12,6 +12,8 @@ import { message } from './text';
 import type { ActionResult, GameState } from './types';
 import { checkGoals } from './goals';
 import { chooseEventOption } from './workEvents';
+import { challengeVic, fightMove, startBarFight, type FightMove } from './fights';
+import { buyStash, sellStash } from './dealing';
 
 export type Action =
   | { type: 'activity'; id: string }
@@ -25,10 +27,16 @@ export type Action =
   | { type: 'buyProperty'; property: string }
   | { type: 'collectRent'; property: string }
   | { type: 'renovate'; property: string }
-  | { type: 'hireManager' };
+  | { type: 'hireManager' }
+  | { type: 'barFight' }
+  | { type: 'challengeVic' }
+  | { type: 'fight'; move: FightMove }
+  | { type: 'buyStash'; product: string; qty: number }
+  | { type: 'sellStash'; product: string };
 
 export function act(state: GameState, data: GameData, action: Action): ActionResult {
   if (state.pendingEvent && action.type !== 'choose') return { ok: false, error: message(data, 'eventPending') };
+  if (state.fight && action.type !== 'fight') return { ok: false, error: message(data, 'inFight') };
   const result = dispatch(state, data, action);
   if (!result.ok) return result;
   const peakCash = Math.max(result.state.peakCash, result.state.cash);
@@ -62,5 +70,15 @@ function dispatch(state: GameState, data: GameData, action: Action): ActionResul
       return renovate(state, data, action.property);
     case 'hireManager':
       return hireManager(state, data);
+    case 'barFight':
+      return startBarFight(state, data);
+    case 'challengeVic':
+      return challengeVic(state, data);
+    case 'fight':
+      return fightMove(state, data, action.move);
+    case 'buyStash':
+      return buyStash(state, data, action.product, action.qty);
+    case 'sellStash':
+      return sellStash(state, data, action.product);
   }
 }

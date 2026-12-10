@@ -3,133 +3,262 @@
     "id": "first_job",
     "title": "Get a job",
     "hint": "Dot's Diner hires anyone with a pulse.",
-    "check": { "type": "hired" },
-    "reward": { "cash": 20 }
+    "check": {
+      "type": "hired"
+    },
+    "reward": {
+      "cash": 20
+    }
   },
   {
     "id": "first_hundred",
     "title": "Hold $100",
     "hint": "Work a few shifts and don't spend it all on latte art.",
-    "check": { "type": "cash", "amount": 100 },
-    "reward": { "charm": 15 }
+    "check": {
+      "type": "cash",
+      "amount": 100
+    },
+    "reward": {
+      "charm": 15
+    }
   },
   {
     "id": "book_smart",
     "title": "Reach Smarts 3",
     "hint": "The library is free, and so is the air conditioning.",
-    "check": { "type": "stat", "stat": "smarts", "level": 3 },
-    "reward": { "cash": 25 }
+    "check": {
+      "type": "stat",
+      "stat": "smarts",
+      "level": 3
+    },
+    "reward": {
+      "cash": 25
+    }
   },
   {
     "id": "first_promotion",
     "title": "Get promoted",
     "hint": "Show up, work hard, meet the next rank's requirements.",
-    "check": { "type": "rank", "rank": 1 },
-    "reward": { "cash": 50 }
+    "check": {
+      "type": "rank",
+      "rank": 1
+    },
+    "reward": {
+      "cash": 50
+    }
   },
   {
     "id": "wheels",
     "title": "Get some wheels",
     "hint": "Spoke & Pedal sells skateboards. Your feet will thank you.",
-    "check": { "type": "slot", "slot": "vehicle" },
-    "reward": { "strength": 20 }
+    "check": {
+      "type": "slot",
+      "slot": "vehicle"
+    },
+    "reward": {
+      "strength": 20
+    }
+  },
+  {
+    "id": "first_fight",
+    "title": "Win a bar fight",
+    "hint": "The Rusty Spoon always has someone looking for trouble. Some Strength helps.",
+    "check": {
+      "type": "fightsWon",
+      "count": 1
+    },
+    "reward": {
+      "strength": 25
+    }
   },
   {
     "id": "decorate",
     "title": "Furnish your room",
     "hint": "Hal's Home Goods has gear that trains you while you sleep.",
-    "check": { "type": "homeGear", "count": 1 },
-    "reward": { "cash": 40 }
+    "check": {
+      "type": "homeGear",
+      "count": 1
+    },
+    "reward": {
+      "cash": 40
+    }
   },
   {
     "id": "side_hustle",
     "title": "Finish a side gig",
     "hint": "Get a laptop and some Smarts, then check your inbox after work.",
-    "check": { "type": "gig" },
-    "reward": { "smarts": 30 }
+    "check": {
+      "type": "gig"
+    },
+    "reward": {
+      "smarts": 30
+    }
   },
   {
     "id": "four_figures",
     "title": "Hold $1,000",
     "hint": "Something about real estate starts to look interesting.",
-    "check": { "type": "cash", "amount": 1000 },
-    "reward": { "cash": 100 }
+    "check": {
+      "type": "cash",
+      "amount": 1000
+    },
+    "reward": {
+      "cash": 100
+    }
   },
   {
     "id": "fully_geared",
     "title": "Gear for all three skills",
     "hint": "One piece of home gear each for Strength, Smarts and Charm.",
-    "check": { "type": "homeGear", "count": 3 },
-    "reward": { "cash": 150 }
+    "check": {
+      "type": "homeGear",
+      "count": 3
+    },
+    "reward": {
+      "cash": 150
+    }
   },
   {
     "id": "landlord",
     "title": "Buy a house",
     "hint": "Keys & Co. Realty lists houses once you've had enough cash.",
-    "check": { "type": "properties", "count": 1 },
-    "reward": { "cash": 200 }
+    "check": {
+      "type": "properties",
+      "count": 1
+    },
+    "reward": {
+      "cash": 200
+    }
   },
   {
     "id": "top_job",
     "title": "Reach the top of a career",
     "hint": "Every ladder has a top rung. Climb one.",
-    "check": { "type": "topRank" },
-    "reward": { "cash": 250 }
+    "check": {
+      "type": "topRank"
+    },
+    "reward": {
+      "cash": 250
+    }
   },
   {
     "id": "expert",
     "title": "Reach 15 in any skill",
     "hint": "Performance pay rewards being better than the job asks.",
-    "check": { "type": "anyStat", "level": 15 },
-    "reward": { "cash": 150 }
+    "check": {
+      "type": "anyStat",
+      "level": 15
+    },
+    "reward": {
+      "cash": 150
+    }
+  },
+  {
+    "id": "brawler",
+    "title": "Win 10 fights",
+    "hint": "Bar brawls, sore losers at work, muggers on the street: they all count.",
+    "check": {
+      "type": "fightsWon",
+      "count": 10
+    },
+    "reward": {
+      "cash": 200
+    }
   },
   {
     "id": "hands_off",
     "title": "Hire a property manager",
     "hint": "Marge at the realty office collects rent so you don't have to.",
-    "check": { "type": "manager" },
-    "reward": { "charm": 40 }
+    "check": {
+      "type": "manager"
+    },
+    "reward": {
+      "charm": 40
+    }
   },
   {
     "id": "three_houses",
     "title": "Own three houses",
     "hint": "One house is a hobby. Three is a portfolio.",
-    "check": { "type": "properties", "count": 3 },
-    "reward": { "cash": 500 }
+    "check": {
+      "type": "properties",
+      "count": 3
+    },
+    "reward": {
+      "cash": 500
+    }
+  },
+  {
+    "id": "beat_vic",
+    "title": "Knock out Vic Rentmore",
+    "hint": "He hangs around the bar once you own a house. Bring Strength 12 and a plan.",
+    "check": {
+      "type": "vicBeaten",
+      "count": 1
+    },
+    "reward": {
+      "cash": 500,
+      "karma": 5
+    }
   },
   {
     "id": "fixer_upper",
     "title": "Renovate three houses",
     "hint": "New paint, new cabinets, new rent.",
-    "check": { "type": "renovated", "count": 3 },
-    "reward": { "cash": 500 }
+    "check": {
+      "type": "renovated",
+      "count": 3
+    },
+    "reward": {
+      "cash": 500
+    }
   },
   {
     "id": "well_rounded",
     "title": "Reach 20 in every skill",
     "hint": "Strong, smart and charming. Your mom would be proud.",
-    "check": { "type": "allStats", "level": 20 },
-    "reward": { "cash": 1000 }
+    "check": {
+      "type": "allStats",
+      "level": 20
+    },
+    "reward": {
+      "cash": 1000
+    }
   },
   {
     "id": "whole_block",
     "title": "Own all six houses",
     "hint": "Brickton's newest real estate mogul.",
-    "check": { "type": "properties", "count": 6 },
-    "reward": { "cash": 2000 }
+    "check": {
+      "type": "properties",
+      "count": 6
+    },
+    "reward": {
+      "cash": 2000
+    }
   },
   {
     "id": "worth_25k",
     "title": "Net worth $25,000",
     "hint": "Cash plus what your houses are worth.",
-    "check": { "type": "netWorth", "amount": 25000 },
-    "reward": { "cash": 1000 }
+    "check": {
+      "type": "netWorth",
+      "amount": 25000
+    },
+    "reward": {
+      "cash": 1000
+    }
   },
   {
     "id": "worth_100k",
     "title": "Net worth $100,000",
     "hint": "Rumor has it there's a world beyond Brickton.",
-    "check": { "type": "netWorth", "amount": 100000 },
-    "reward": { "cash": 5000 }
+    "check": {
+      "type": "netWorth",
+      "amount": 100000
+    },
+    "reward": {
+      "cash": 5000
+    }
   }
 ]

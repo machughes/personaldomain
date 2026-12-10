@@ -8,6 +8,7 @@ import { findItem } from './items';
 import { findProperty } from './properties';
 import { isWalkable } from './town';
 import { SAVE_VERSION, type GameState } from './types';
+import { checkStreet } from './saveStreet';
 import { Checker, type Obj } from './validateSchema';
 import { findWorkEvent } from './workEvents';
 
@@ -37,6 +38,11 @@ const MIGRATIONS: Record<number, (state: Obj) => Obj> = {
   3: (s) => ({ ...s, doneToday: [] }),
   // Goals: none done yet. Ones already met are marked (and paid) after the next action.
   4: (s) => ({ ...s, goals: [] }),
+  // Fights, the dealer path and Vic.
+  5: (s) => ({
+    ...s, fight: null, fightsWon: 0, heat: 0, stash: {}, market: {},
+    vic: { active: false, houses: {}, beaten: 0, lastFight: -1 },
+  }),
 };
 
 export function serializeSave(state: GameState, savedAt: number): string {
@@ -83,6 +89,7 @@ export function checkState(s: Obj, data: GameData): string[] {
   c.onlyKeys(s, '', [
     'version', 'playerName', 'rngState', 'day', 'minute', 'x', 'y', 'cash', 'stats', 'xp', 'karma',
     'energy', 'maxEnergy', 'health', 'maxHealth', 'job', 'pendingEvent', 'owned', 'coffeeCups', 'gigDay', 'doneToday', 'goals', 'properties', 'manager', 'peakCash',
+    'fight', 'fightsWon', 'heat', 'stash', 'market', 'vic',
   ], 'field');
   const int = { integer: true };
   c.num(s.version, 'version', { min: SAVE_VERSION, max: SAVE_VERSION, integer: true });
@@ -158,5 +165,6 @@ export function checkState(s: Obj, data: GameData): string[] {
     c.num(h.mailbox, `properties.${id}.mailbox`, { min: 0, integer: true });
     c.bool(h.renovated, `properties.${id}.renovated`);
   }
+  checkStreet(c, s, data);
   return c.errors;
 }

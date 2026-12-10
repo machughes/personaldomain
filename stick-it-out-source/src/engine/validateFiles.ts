@@ -2,13 +2,14 @@
 import { MESSAGE_KEYS, MOVE_MODES, NAMED_STATS, STAT_IDS } from './dataTypes';
 import { quarterMinutes } from './validateItems';
 import { validatePropertyBalance } from './validateProperties';
+import { validateStreetBalance } from './validateStreet';
 import { Checker, itemLabel, type Obj } from './validateSchema';
 
 export function validateBalance(raw: unknown): string[] {
   const c = new Checker('balance.json');
   const root = c.obj(raw, '');
   if (!root) return c.errors;
-  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut', 'skills', 'jobs', 'coffee', 'shopping', 'gigs', 'properties'], 'section');
+  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut', 'skills', 'jobs', 'coffee', 'shopping', 'gigs', 'properties', 'fights', 'health', 'dealing', 'vic', 'karmaPrices'], 'section');
 
   const karma = c.range(root.karma, 'karma', { integer: true });
 
@@ -94,6 +95,7 @@ export function validateBalance(raw: unknown): string[] {
   const gigs = c.obj(root.gigs, 'gigs');
   if (gigs) c.num(gigs.startHour, 'gigs.startHour', { min: 0, max: 30, integer: true });
   validatePropertyBalance(c, root.properties);
+  validateStreetBalance(c, root);
   return c.errors;
 }
 

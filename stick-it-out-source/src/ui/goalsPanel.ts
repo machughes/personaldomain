@@ -1,4 +1,4 @@
-// The goals ledger: a HUD chip with the next goal, and a dialog listing the
+// The goals ledger: a dialog (opened from the player overview) listing the
 // next few goals (later ones stay a mystery) and the ones already done.
 import { STAT_IDS, type Effects, type GameData, type Goal } from '../engine/dataTypes';
 import { activeGoals, goalStatus } from '../engine/goals';
@@ -15,15 +15,6 @@ export function rewardText(reward: Effects, data: GameData): string {
   for (const s of STAT_IDS) if (reward[s]) parts.push(`+${reward[s]} ${data.messages.statNames[s]} XP`);
   if (reward.karma) parts.push(`${reward.karma > 0 ? '+' : ''}${reward.karma} Karma`);
   return parts.join(', ');
-}
-
-/** The HUD chip: the first unfinished goal and its progress. */
-export function goalChip(state: GameState, data: GameData): string {
-  const next = activeGoals(state, data, 1)[0];
-  if (!next) return '<button type="button" class="hud-goal" data-k="goal">🏆 All goals done</button>';
-  const status = goalStatus(state, data, next.check);
-  const progress = status.progress ? ` · ${status.progress}` : '';
-  return `<button type="button" class="hud-goal" data-k="goal" title="Goals">🎯 ${escapeHtml(next.title)}${progress}</button>`;
 }
 
 export function renderGoals(el: HTMLElement, open: boolean, state: GameState, data: GameData, close: () => void): void {

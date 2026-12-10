@@ -60,6 +60,8 @@ export function shiftBlocker(state: GameState, data: GameData, career: Career): 
   if (where) return where;
   if (state.job?.career !== career.id) return message(data, 'notHired');
   if (state.job.lastShiftDay === state.day) return message(data, 'shiftDone');
+  const minHealth = data.balance.health.workMin;
+  if (state.health < minHealth) return message(data, 'tooHurtToWork', { health: state.health, min: minHealth });
   if (state.minute < career.startHour * 60) {
     return message(data, 'shiftNotYet', { time: formatClock(career.startHour * 60) });
   }

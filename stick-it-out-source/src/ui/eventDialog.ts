@@ -30,6 +30,12 @@ export function renderEventDialog(el: HTMLElement, state: GameState, data: GameD
       tag.textContent = missing.length > 0 ? ` 🔒 needs ${missing.join(' · ')}` : ` ✓ ${check}`;
       b.append(tag);
     }
+    if (choice.fight) {
+      const tag = document.createElement('small');
+      tag.className = 'check';
+      tag.textContent = ' ⚔️ starts a fight';
+      b.append(tag);
+    }
     b.disabled = missing.length > 0;
     b.addEventListener('click', () => run({ type: 'choose', index }));
     choices.append(b);

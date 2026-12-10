@@ -12,6 +12,8 @@ import type { Point } from '../../engine/dataTypes';
 
 const MIN_TILE = 28;
 const MAX_TILE = 36;
+/** Largest tile when the map fills a phone screen. */
+const FILL_MAX_TILE = 48;
 const MIN_HEIGHT = 260;
 /** Share of the window height the map may use: more on desktop, less on phones (room for the pad). */
 const HEIGHT_SHARE = { wide: 0.75, narrow: 0.55 };
@@ -153,10 +155,26 @@ export class TownView {
     this.frame = requestAnimationFrame(tick);
   }
 
+  /** Phones: the map fills the whole screen; the camera follows you. */
+  private resizeToFill(width: number, height: number): void {
+    const town = this.data.town;
+    this.tile = Math.min(FILL_MAX_TILE, Math.max(MIN_TILE, Math.ceil(width / town.width), Math.ceil(height / town.height)));
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.width = Math.min(width, town.width * this.tile);
+    this.height = Math.min(height, town.height * this.tile);
+    this.canvas.style.width = `${this.width}px`;
+    this.canvas.style.height = `${this.height}px`;
+    this.canvas.width = Math.round(this.width * this.dpr);
+    this.canvas.height = Math.round(this.height * this.dpr);
+    this.map = drawMap(town, this.data.places, this.tile * this.dpr);
+    this.draw();
+  }
+
   private resize(): void {
     const town = this.data.town;
     const width = this.container.clientWidth;
     if (width === 0) return;
+    if (this.container.closest('.fullscreen')) return this.resizeToFill(width, this.container.clientHeight);
     const share = width < NARROW ? HEIGHT_SHARE.narrow : HEIGHT_SHARE.wide;
     const maxHeight = Math.max(MIN_HEIGHT, Math.round(window.innerHeight * share));
     // Fit the whole town when there's room; otherwise the camera follows you.
@@ -173,11 +191,21 @@ export class TownView {
     this.draw();
   }
 
+  /** Pixels covered by overlays at the top and bottom of the canvas (phones). */
+  private insets = { top: 0, bottom: 0 };
+
+  setInsets(top: number, bottom: number): void {
+    this.insets = { top, bottom };
+    this.draw();
+  }
+
   /** Top-left of the camera in CSS pixels, centered on the figure and kept inside the map. */
   private camera(pos: { x: number; y: number }): { x: number; y: number } {
     const town = this.data.town;
     const cx = (pos.x + 0.5) * this.tile - this.width / 2;
-    const cy = (pos.y + 0.5) * this.tile - this.height / 2;
+    // Center in the part of the screen the overlays (HUD above, pad below) leave visible.
+    const { top, bottom } = this.insets;
+    const cy = (pos.y + 0.5) * this.tile - (top + (this.height - top - bottom) / 2);
     return {
       x: Math.max(0, Math.min(cx, town.width * this.tile - this.width)),
       y: Math.max(0, Math.min(cy, town.height * this.tile - this.height)),

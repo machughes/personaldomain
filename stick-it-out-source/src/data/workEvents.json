@@ -112,11 +112,11 @@
       },
       {
         "label": "Walk him out",
-        "text": "He doesn't go quietly. Neither does your shoulder.",
+        "text": "He doesn't go quietly.",
         "effects": {
-          "strength": 12,
-          "health": -10
-        }
+          "promotionProgress": 1
+        },
+        "fight": "list_guy"
       },
       {
         "label": "Call it in and wait",
@@ -524,12 +524,11 @@
       },
       {
         "label": "Dive in",
-        "text": "You win, technically. Your ribs disagree.",
+        "text": "You wade in. One of them turns on you instead.",
         "effects": {
-          "strength": 10,
-          "health": -20,
           "promotionProgress": 1
-        }
+        },
+        "fight": "pool_brawler"
       },
       {
         "label": "Wait it out",

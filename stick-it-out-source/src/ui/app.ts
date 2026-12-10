@@ -9,6 +9,8 @@ import { moveCost } from '../engine/travel';
 import { renderHud } from './hud';
 import { bindKeyboard, buildDpad } from './input';
 import { renderEventDialog } from './eventDialog';
+import { renderFightDialog } from './fightDialog';
+import { renderPlayer } from './playerPanel';
 import { formatDate } from '../engine/calendar';
 import { celebrationFor, showCelebration } from './celebrate';
 import { showNightfall } from './nightfall';
@@ -21,6 +23,7 @@ import { rewardsBetween } from './rewards';
 import { renderGoals } from './goalsPanel';
 import { goalNotes, levelUpNote, showNote } from './notes';
 import { TownView } from './town/view';
+import { setupLayout } from './layout';
 
 /** Cosmetic pacing: real milliseconds per step, from the game minutes a tile costs (walking 3 min ≈ 225ms). */
 const stepMs = (minutesPerTile: number): number => Math.max(50, Math.round(75 * minutesPerTile));
@@ -39,12 +42,15 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   let shiftHeld = false;
   let panelPlace: string | null = null;
   let log: { text: string; fresh: boolean }[] = [];
-  let goalsOpen = false;
+  /** The open sheet over the map: the player overview or the goals list. */
+  let sheet: 'player' | 'goals' | null = null;
 
   root.innerHTML = `
     <div class="game">
-      <header class="hud"></header>
-      <p class="latest" aria-live="polite"></p>
+      <div class="top">
+        <header class="hud"></header>
+        <p class="latest" aria-live="polite"></p>
+      </div>
       <div class="play">
         <div class="stage">
           <div class="toasts" aria-live="polite"></div>
@@ -70,22 +76,11 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   const latestEl = root.querySelector<HTMLElement>('.latest')!;
   const side = root.querySelector<HTMLElement>('.side')!;
   const game = root.querySelector<HTMLElement>('.game')!;
-  // Wide screens: the panel and log sit beside the map instead of over it.
-  const wide = window.matchMedia('(min-width: 1000px)');
-  const layout = (): void => {
-    if (wide.matches) side.append(panel, logEl);
-    else {
-      stage.append(panel);
-      game.append(logEl);
-    }
-  };
-  wide.addEventListener('change', layout);
-  layout();
   const toastsEl = root.querySelector<HTMLElement>('.toasts')!;
   const goalsEl = root.querySelector<HTMLElement>('.goals')!;
   hud.addEventListener('click', (e) => {
-    if (!(e.target as HTMLElement).closest('.hud-goal')) return;
-    goalsOpen = !goalsOpen;
+    if (!(e.target as HTMLElement).closest('.hud-me')) return;
+    sheet = sheet === 'player' ? null : 'player';
     render();
   });
 
@@ -95,6 +90,8 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   stage.prepend(view.canvas);
   view.place(state.x, state.y, ride());
   controls.prepend(buildDpad(setDirection));
+  const parts = { game, top: root.querySelector<HTMLElement>('.top')!, controls, stage, side, panel, log: logEl };
+  setupLayout(parts, (top, bottom) => view.setInsets(top, bottom));
 
   const mode = (): MoveMode => (sprintToggle || shiftHeld ? 'sprint' : 'walk');
 
@@ -128,11 +125,17 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   function render(): void {
     renderHud(hud, state, data);
     renderPlacePanel(panel, panelPlace, state, data, run, closePanel);
-    renderEventDialog(eventEl, state, data, run);
-    renderGoals(goalsEl, goalsOpen, state, data, () => {
-      goalsOpen = false;
+    if (!renderFightDialog(eventEl, state, data, run)) renderEventDialog(eventEl, state, data, run);
+    const closeSheet = (): void => {
+      sheet = null;
       render();
-    });
+    };
+    if (sheet === 'player') {
+      renderPlayer(goalsEl, state, data, log.map((l) => l.text), closeSheet, () => {
+        sheet = 'goals';
+        render();
+      });
+    } else renderGoals(goalsEl, sheet === 'goals', state, data, closeSheet);
     sprintButton.setAttribute('aria-pressed', String(sprintToggle));
     view.setRide(ride());
     view.setTime(state.minute);
@@ -275,7 +278,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      goalsOpen = false;
+      sheet = null;
       closePanel();
     }
   });

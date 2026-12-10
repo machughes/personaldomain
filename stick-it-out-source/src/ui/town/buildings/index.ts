@@ -4,6 +4,7 @@ import type { Building, Place } from '../../../engine/dataTypes';
 import { bank, busStation, home, library, office } from './civic';
 import { house } from './houses';
 import { type Frame, type Light, desaturate, door, flatRoof, makeFrame, rect, shadow, signBoard, windowRow } from './kit';
+import { alley, bench, fountain, phoneBooth } from './street';
 import { bar, bikeShop, cafe, diner, electronics, gym, homeGoods, realty } from './shops';
 
 export type { Light } from './kit';
@@ -28,6 +29,10 @@ const STYLES: Record<string, Style> = {
   electronics: { draw: electronics },
   bike_shop: { draw: bikeShop },
   office: { draw: office, depth: 1.3 },
+  alley: { draw: alley },
+  lakeside: { draw: bench },
+  fountain: { draw: fountain },
+  bus_plaza: { draw: phoneBooth },
 };
 
 /** Fallback for places without a style: flat roof, windows, a sign. */

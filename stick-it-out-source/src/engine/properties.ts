@@ -16,9 +16,16 @@ export function propertyName(data: GameData, id: string): string {
   return data.places.find((p) => p.id === id)?.name ?? id;
 }
 
-/** On the market: your cash has at some point reached its listAt. */
-export function isListed(state: GameState, property: Property): boolean {
-  return state.peakCash >= property.listAt;
+/** On the market: your cash has at some point reached its listAt, and Vic isn't sitting on it. */
+export function isListed(state: GameState, data: GameData, property: Property): boolean {
+  if (state.peakCash < property.listAt) return false;
+  const vicDay = state.vic.houses[property.id];
+  return vicDay === undefined || state.day - vicDay >= data.balance.vic.resaleDays;
+}
+
+/** The asking price: Vic resells at a markup. */
+export function propertyPrice(state: GameState, data: GameData, property: Property): number {
+  return state.vic.houses[property.id] === undefined ? property.price : Math.round(property.price * data.balance.vic.markup);
 }
 
 /** Monthly rent, including a renovation. */
@@ -35,10 +42,13 @@ export function buyPropertyBlocker(state: GameState, data: GameData, property: P
     const where = placeBlocker(state, data, property.id);
     if (where) return where;
   }
-  if (!isListed(state, property)) return message(data, 'propertyNotListed', { name });
-  if (state.cash < property.price) {
-    return message(data, 'needCash', { amount: money(property.price), cash: money(state.cash) });
+  const vicDay = state.vic.houses[property.id];
+  if (vicDay !== undefined && !isListed(state, data, property)) {
+    return message(data, 'vicHolding', { name, days: data.balance.vic.resaleDays - (state.day - vicDay) });
   }
+  if (!isListed(state, data, property)) return message(data, 'propertyNotListed', { name });
+  const price = propertyPrice(state, data, property);
+  if (state.cash < price) return message(data, 'needCash', { amount: money(price), cash: money(state.cash) });
   return effortBlocker(state, data, data.balance.properties.buyMinutes, 0);
 }
 
@@ -48,15 +58,22 @@ export function buyProperty(state: GameState, data: GameData, id: string): Actio
   const blocker = buyPropertyBlocker(state, data, property);
   if (blocker) return { ok: false, error: blocker };
   const holding: Holding = { mailbox: 0, renovated: false };
+  const price = propertyPrice(state, data, property);
+  const { [id]: _fromVic, ...vicHouses } = state.vic.houses;
+  const messages = [message(data, 'propertyBought', { name: propertyName(data, id), amount: money(price) })];
+  if (_fromVic !== undefined) messages.push(message(data, 'boughtFromVic'));
+  // Your first house gets you noticed by Vic Rentmore.
+  if (!state.vic.active) messages.push(message(data, 'vicArrives'));
   return {
     ok: true,
     state: {
       ...state,
-      cash: state.cash - property.price,
+      vic: { ...state.vic, active: true, houses: vicHouses },
+      cash: state.cash - price,
       minute: state.minute + data.balance.properties.buyMinutes,
       properties: { ...state.properties, [id]: holding },
     },
-    messages: [message(data, 'propertyBought', { name: propertyName(data, id), amount: money(property.price) })],
+    messages,
   };
 }
 

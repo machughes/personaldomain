@@ -7,6 +7,9 @@ import type { GameData } from './dataTypes';
 import { applyEffects } from './effects';
 import { overnightXp } from './items';
 import { payRent } from './properties';
+import { overnightStreet } from './dealing';
+import { Rng } from './rng';
+import { vicBuys } from './vic';
 import { message, money } from './text';
 import { doorOf, placeAtDoor } from './town';
 import type { ActionResult, GameState } from './types';
@@ -27,10 +30,15 @@ export function sleep(state: GameState, data: GameData): ActionResult {
 /** Bedtime came while you were out: lose some cash, wake up at home, groggy. */
 export function passOut(state: GameState, data: GameData, messages: string[]): ActionResult {
   const lost = Math.min(Math.max(0, state.cash), data.balance.passOut.cashLost);
-  const home = doorOf(data.town, HOME) ?? data.town.start;
   const notes = [...messages, message(data, 'passedOut', { time: formatClock(state.minute) })];
   if (lost > 0) notes.push(message(data, 'passOutRobbed', { amount: money(lost) }));
-  return startNextDay({ ...state, cash: state.cash - lost, x: home.x, y: home.y }, data, notes, true);
+  return wakeAtHome({ ...state, cash: state.cash - lost }, data, notes);
+}
+
+/** The day ended somewhere other than your bed: wake up at home next morning. */
+export function wakeAtHome(state: GameState, data: GameData, notes: string[]): ActionResult {
+  const home = doorOf(data.town, HOME) ?? data.town.start;
+  return startNextDay({ ...state, x: home.x, y: home.y }, data, notes, true);
 }
 
 function startNextDay(state: GameState, data: GameData, before: string[], passedOut: boolean): ActionResult {
@@ -66,5 +74,13 @@ function startNextDay(state: GameState, data: GameData, before: string[], passed
     next = rent.state;
     messages.push(...rent.messages);
   }
+  const rng = new Rng(next.rngState);
+  next = overnightStreet(next, data, rng);
+  if (date.dayOfMonth === 1) {
+    const vic = vicBuys(next, data, rng);
+    next = vic.state;
+    messages.push(...vic.messages);
+  }
+  next = { ...next, rngState: rng.getState() };
   return { ok: true, state: next, messages };
 }

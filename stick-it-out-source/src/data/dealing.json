@@ -1,0 +1,55 @@
+{
+  "contact": "alley",
+  "products": [
+    {
+      "id": "giggle_beans",
+      "name": "Giggle Beans",
+      "blurb": "Jelly beans that make people laugh at nothing for an hour. Allegedly.",
+      "cost": 20,
+      "street": 32,
+      "heat": 2
+    },
+    {
+      "id": "moon_taffy",
+      "name": "Moon Taffy",
+      "blurb": "Glows faintly. Tastes like a Tuesday on the moon.",
+      "cost": 60,
+      "street": 90,
+      "heat": 5
+    },
+    {
+      "id": "zoom_gum",
+      "name": "Zoom Gum",
+      "blurb": "Chew it and you suddenly need to reorganize the garage. Twice.",
+      "cost": 150,
+      "street": 220,
+      "heat": 10
+    }
+  ],
+  "spots": [
+    {
+      "place": "lakeside",
+      "bias": {
+        "giggle_beans": 1.25,
+        "moon_taffy": 0.9,
+        "zoom_gum": 0.8
+      }
+    },
+    {
+      "place": "fountain",
+      "bias": {
+        "giggle_beans": 0.8,
+        "moon_taffy": 1.1,
+        "zoom_gum": 1.3
+      }
+    },
+    {
+      "place": "bus_plaza",
+      "bias": {
+        "giggle_beans": 1.0,
+        "moon_taffy": 1.25,
+        "zoom_gum": 0.95
+      }
+    }
+  ]
+}
