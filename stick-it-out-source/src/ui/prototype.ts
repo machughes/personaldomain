@@ -46,7 +46,7 @@ export function mountPrototype(root: HTMLElement, data: GameData): void {
       </div>
       <div class="places"></div>
       <ul class="log">${log.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>
-      <p class="bedtime">Bed by ${formatClock(clock.dayEndHour * 60)}. Room rent: $${money(home.rentPerSeason)} each season.</p>`;
+      <p class="bedtime">Bed by ${formatClock(clock.dayEndHour * 60)}. Room rent: $${money(home.rentPerMonth)} each month.</p>`;
 
     const places = root.querySelector<HTMLDivElement>('.places');
     if (!places) return;

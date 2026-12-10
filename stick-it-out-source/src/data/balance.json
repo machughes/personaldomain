@@ -15,11 +15,14 @@
     "lateSleepEnergy": 0.75
   },
   "calendar": {
-    "seasons": ["Spring", "Summer", "Fall", "Winter"],
-    "daysPerSeason": 28
+    "months": [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ],
+    "daysPerMonth": 10
   },
   "home": {
-    "rentPerSeason": 120,
+    "rentPerMonth": 50,
     "healthPerSleep": 20
   },
   "karma": {

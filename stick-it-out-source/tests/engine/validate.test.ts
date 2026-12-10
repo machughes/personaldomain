@@ -32,7 +32,7 @@ describe('validateGameData', () => {
   });
 
   it('rejects an empty calendar', () => {
-    expect(errorsAfter((r) => (r.balance.calendar.seasons = []))).toContain('calendar.seasons');
+    expect(errorsAfter((r) => (r.balance.calendar.months = []))).toContain('calendar.months');
   });
 
   it('checks activities: place references, stat names and duplicate ids', () => {

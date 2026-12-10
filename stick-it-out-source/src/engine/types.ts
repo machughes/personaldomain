@@ -8,7 +8,7 @@ export interface GameState {
   playerName: string;
   /** Seeded RNG position; see rng.ts. */
   rngState: number;
-  /** Days since the game began; day 0 is the first day of the first season. */
+  /** Days since the game began; day 0 is the first day of the first month. */
   day: number;
   /** Minutes past midnight of the current day. Can pass 1440 after midnight (1:00am is 1500). */
   minute: number;

@@ -38,14 +38,14 @@ export function validateBalance(raw: unknown): string[] {
 
   const cal = c.obj(root.calendar, 'calendar');
   if (cal) {
-    const seasons = c.arr(cal.seasons, 'calendar.seasons', 1);
-    seasons?.forEach((s, i) => c.str(s, `calendar.seasons[${i}]`));
-    c.num(cal.daysPerSeason, 'calendar.daysPerSeason', { min: 1, integer: true });
+    const months = c.arr(cal.months, 'calendar.months', 1);
+    months?.forEach((s, i) => c.str(s, `calendar.months[${i}]`));
+    c.num(cal.daysPerMonth, 'calendar.daysPerMonth', { min: 1, integer: true });
   }
 
   const home = c.obj(root.home, 'home');
   if (home) {
-    c.num(home.rentPerSeason, 'home.rentPerSeason', { min: 0, integer: true });
+    c.num(home.rentPerMonth, 'home.rentPerMonth', { min: 0, integer: true });
     c.num(home.healthPerSleep, 'home.healthPerSleep', { min: 0, integer: true });
   }
   return c.errors;

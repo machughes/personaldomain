@@ -1,36 +1,36 @@
-// Dates and clock times. A year is calendar.seasons.length seasons of
-// calendar.daysPerSeason days; never assume 4 or 28.
+// Dates and clock times. A year is calendar.months.length months of
+// calendar.daysPerMonth days; never assume 12 or 10.
 import type { Balance } from './dataTypes';
 
 export interface GameDate {
   /** 1-based. */
   year: number;
-  seasonIndex: number;
-  season: string;
-  /** 1-based day within the season. */
-  dayOfSeason: number;
+  monthIndex: number;
+  month: string;
+  /** 1-based day within the month. */
+  dayOfMonth: number;
 }
 
 export function daysPerYear(cal: Balance['calendar']): number {
-  return cal.seasons.length * cal.daysPerSeason;
+  return cal.months.length * cal.daysPerMonth;
 }
 
 export function dateOf(day: number, cal: Balance['calendar']): GameDate {
   const year = Math.floor(day / daysPerYear(cal)) + 1;
   const inYear = day % daysPerYear(cal);
-  const seasonIndex = Math.floor(inYear / cal.daysPerSeason);
+  const monthIndex = Math.floor(inYear / cal.daysPerMonth);
   return {
     year,
-    seasonIndex,
-    season: cal.seasons[seasonIndex] ?? '?',
-    dayOfSeason: (inYear % cal.daysPerSeason) + 1,
+    monthIndex,
+    month: cal.months[monthIndex] ?? '?',
+    dayOfMonth: (inYear % cal.daysPerMonth) + 1,
   };
 }
 
 /** "Spring 3, Year 1" */
 export function formatDate(day: number, cal: Balance['calendar']): string {
   const d = dateOf(day, cal);
-  return `${d.season} ${d.dayOfSeason}, Year ${d.year}`;
+  return `${d.month} ${d.dayOfMonth}, Year ${d.year}`;
 }
 
 /** Minutes past midnight → "6:00am", "12:30pm", "1:15am" (1515 wraps past midnight). */

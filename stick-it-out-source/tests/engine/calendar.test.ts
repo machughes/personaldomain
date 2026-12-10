@@ -5,17 +5,19 @@ import { data } from './fixtures';
 const cal = data.balance.calendar;
 
 describe('calendar', () => {
-  it('has 4 seasons of 28 days', () => {
-    expect(cal.seasons).toEqual(['Spring', 'Summer', 'Fall', 'Winter']);
-    expect(daysPerYear(cal)).toBe(112);
+  it('has 12 months of 10 days', () => {
+    expect(cal.months).toHaveLength(12);
+    expect(cal.months[0]).toBe('January');
+    expect(cal.daysPerMonth).toBe(10);
+    expect(daysPerYear(cal)).toBe(120);
   });
 
   it('turns day numbers into dates', () => {
-    expect(formatDate(0, cal)).toBe('Spring 1, Year 1');
-    expect(formatDate(27, cal)).toBe('Spring 28, Year 1');
-    expect(formatDate(28, cal)).toBe('Summer 1, Year 1');
-    expect(formatDate(111, cal)).toBe('Winter 28, Year 1');
-    expect(dateOf(112, cal)).toEqual({ year: 2, seasonIndex: 0, season: 'Spring', dayOfSeason: 1 });
+    expect(formatDate(0, cal)).toBe('January 1, Year 1');
+    expect(formatDate(9, cal)).toBe('January 10, Year 1');
+    expect(formatDate(10, cal)).toBe('February 1, Year 1');
+    expect(formatDate(119, cal)).toBe('December 10, Year 1');
+    expect(dateOf(120, cal)).toEqual({ year: 2, monthIndex: 0, month: 'January', dayOfMonth: 1 });
   });
 
   it('formats clock times, including past midnight', () => {

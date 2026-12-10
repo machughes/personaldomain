@@ -16,8 +16,8 @@ export interface Balance {
     /** Share of max energy restored after a late night (0–1). */
     lateSleepEnergy: number;
   };
-  calendar: { seasons: string[]; daysPerSeason: number };
-  home: { rentPerSeason: number; healthPerSleep: number };
+  calendar: { months: string[]; daysPerMonth: number };
+  home: { rentPerMonth: number; healthPerSleep: number };
   karma: { min: number; max: number };
 }
 
@@ -45,7 +45,7 @@ export interface Activity {
 /** Every message key the engine uses; validate.ts checks each one exists. */
 export const MESSAGE_KEYS = [
   'gain', 'loss', 'paid', 'spent',
-  'sleepWell', 'sleepLate', 'newSeason', 'newYear', 'rentPaid', 'rentShort',
+  'sleepWell', 'sleepLate', 'newMonth', 'newYear', 'rentPaid', 'rentShort',
   'unknownActivity', 'needStat', 'needCash', 'tooTired', 'tooLate',
 ] as const;
 export type MessageKey = (typeof MESSAGE_KEYS)[number];
