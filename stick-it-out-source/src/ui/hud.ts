@@ -7,6 +7,7 @@ import { money } from '../engine/text';
 import { moveCost } from '../engine/travel';
 import { timeOfDayIcon } from './town/lighting';
 import { propertyChip } from './propertyPanel';
+import { goalChip } from './goalsPanel';
 import type { GameState } from '../engine/types';
 
 export function renderHud(el: HTMLElement, state: GameState, data: GameData): void {
@@ -34,7 +35,8 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
       <span title="${names.karma}">☯ ${state.karma}</span>
       <span class="hud-job">👔 ${rank ? rank.title : 'Unemployed'}</span>
       ${propertyChip(state)}
-    </div>`;
+    </div>
+    <div class="hud-row">${goalChip(state, data)}</div>`;
 }
 
 /** Little badges for today's coffee and the vehicle you ride. */

@@ -5,7 +5,10 @@ import { doorOf } from '../../src/engine/town';
 import type { ActionResult } from '../../src/engine/types';
 import { loadGameData } from '../../src/engine/validate';
 
-export const data: GameData = loadGameData();
+/** All the real data, goals included. */
+export const fullData: GameData = loadGameData();
+/** The real data without goals, so goal rewards don't muddle other tests' numbers. */
+export const data: GameData = { ...fullData, goals: [] };
 
 /** A deep copy of the raw data files, for tests that break them on purpose. */
 export function rawCopy(): Record<string, any> {

@@ -1,7 +1,7 @@
 // The game state. Plain JSON, so it saves and loads as is (see save.ts).
 import type { Stats } from './dataTypes';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface GameState {
   version: number;
@@ -39,6 +39,8 @@ export interface GameState {
   gigDay: number;
   /** Once-a-day activities already done today (reset each morning). */
   doneToday: string[];
+  /** Ids of goals already done, in the order they were done. */
+  goals: string[];
   /** Properties you own, by property id. */
   properties: Record<string, Holding>;
   /** True once you've hired the property manager. */

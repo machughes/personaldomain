@@ -3,6 +3,7 @@
 import type { GameData, WorkEvent } from './dataTypes';
 import { applyWorkEffects } from './promotion';
 import type { Rng } from './rng';
+import { needsText } from './requirements';
 import { message } from './text';
 import type { ActionResult, GameState } from './types';
 
@@ -31,6 +32,8 @@ export function chooseEventOption(state: GameState, data: GameData, index: numbe
   const event = state.pendingEvent ? findWorkEvent(data, state.pendingEvent) : undefined;
   const choice = event?.choices?.[index];
   if (!event || !choice) return { ok: false, error: message(data, 'unknownChoice') };
+  const need = needsText(state, data, choice.requires);
+  if (need) return { ok: false, error: message(data, 'needStat', { need }) };
   const result = applyWorkEffects({ ...state, pendingEvent: null }, data, choice.effects);
   return { ok: true, state: result.state, messages: [choice.text, ...result.messages] };
 }

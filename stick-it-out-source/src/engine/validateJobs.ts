@@ -7,6 +7,7 @@ export function validateCareers(
   placeIds: ReadonlySet<string>,
   careerIds: Set<string>,
   itemIds: ReadonlySet<string>,
+  dayEndMinute = 26 * 60,
 ): string[] {
   const c = new Checker('careers.json');
   const list = c.arr(raw, '', 1);
@@ -16,12 +17,18 @@ export function validateCareers(
     const path = itemLabel(item, i);
     const o = c.obj(item, path);
     if (!o) return;
-    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'tipsPerCharm', 'needsItem', 'shiftText', 'ranks'], 'field');
+    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'tipsPerCharm', 'startHour', 'lateHour', 'needsItem', 'shiftText', 'ranks'], 'field');
     c.oneOf(o.place, `${path}.place`, [...placeIds], 'place');
     c.str(o.name, `${path}.name`);
     c.str(o.shiftText, `${path}.shiftText`);
     c.num(o.minutes, `${path}.minutes`, { min: 30, max: 16 * 60, integer: true });
     c.num(o.energy, `${path}.energy`, { min: 0, integer: true });
+    const startHour = c.num(o.startHour, `${path}.startHour`, { min: 0, max: 26, integer: true });
+    const lateHour = c.num(o.lateHour, `${path}.lateHour`, { min: 0, max: 26, integer: true });
+    if (startHour !== null && lateHour !== null && lateHour < startHour) c.fail(`${path}.lateHour`, 'is before startHour');
+    if (lateHour !== null && typeof o.minutes === 'number' && lateHour * 60 + o.minutes > dayEndMinute) {
+      c.fail(`${path}.lateHour`, 'a shift started then would run past the end of the day');
+    }
     if (o.needsItem !== undefined) c.oneOf(o.needsItem, `${path}.needsItem`, [...itemIds], 'item');
     if (o.tipsPerCharm !== undefined) c.num(o.tipsPerCharm, `${path}.tipsPerCharm`, { min: 0 });
     const ranks = c.arr(o.ranks, `${path}.ranks`, 1) ?? [];
@@ -69,12 +76,19 @@ export function validateWorkEvents(raw: unknown, careerIds: ReadonlySet<string>)
     if (o.effects !== undefined) workEffects(c, o.effects, `${path}.effects`);
     if (o.choices !== undefined) {
       const choices = c.arr(o.choices, `${path}.choices`, 2, 4);
+      if (choices && choices.every((ch) => (ch as Obj | null)?.requires !== undefined)) {
+        c.fail(`${path}.choices`, 'needs at least one choice without a skill check');
+      }
       choices?.forEach((ch, j) => {
         const cp = `${path}.choices[${j}]`;
         const choice = c.obj(ch, cp);
         if (!choice) return;
-        c.onlyKeys(choice, cp, ['label', 'text', 'effects'], 'field');
+        c.onlyKeys(choice, cp, ['label', 'text', 'effects', 'requires'], 'field');
         c.str(choice.label, `${cp}.label`);
+        if (choice.requires !== undefined) {
+          const req = c.obj(choice.requires, `${cp}.requires`);
+          if (req) statNumbers(c, req, `${cp}.requires`, STAT_IDS, 1);
+        }
         c.str(choice.text, `${cp}.text`);
         workEffects(c, choice.effects, `${cp}.effects`);
       });

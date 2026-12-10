@@ -1,7 +1,8 @@
 // Jobs: apply at a place, work shifts for pay, climb the ranks.
 // One job at a time; applying somewhere else means quitting.
 import { effortBlocker, placeBlocker } from './blockers';
-import { currentRank, findCareer, shiftPay } from './careers';
+import { currentRank, findCareer, isLate, shiftPay } from './careers';
+import { formatClock } from './calendar';
 import type { Career, GameData } from './dataTypes';
 import { applyEffects } from './effects';
 import { needsText } from './requirements';
@@ -59,9 +60,32 @@ export function shiftBlocker(state: GameState, data: GameData, career: Career): 
   if (where) return where;
   if (state.job?.career !== career.id) return message(data, 'notHired');
   if (state.job.lastShiftDay === state.day) return message(data, 'shiftDone');
+  if (state.minute < career.startHour * 60) {
+    return message(data, 'shiftNotYet', { time: formatClock(career.startHour * 60) });
+  }
   const item = itemBlocker(state, data, career.needsItem);
   if (item) return item;
   return effortBlocker(state, data, career.minutes, career.energy);
+}
+
+/** Why you can't wait here for your shift to start, or null. */
+export function waitBlocker(state: GameState, data: GameData): string | null {
+  const career = state.job ? findCareer(data, state.job.career) : undefined;
+  if (!career) return message(data, 'notHired');
+  const where = placeBlocker(state, data, career.place);
+  if (where) return where;
+  if (state.job!.lastShiftDay === state.day) return message(data, 'shiftDone');
+  if (state.minute >= career.startHour * 60) return message(data, 'noNeedToWait');
+  return null;
+}
+
+/** Hang around at work until the shift can start. Saves pacing back and forth. */
+export function waitForShift(state: GameState, data: GameData): ActionResult {
+  const blocker = waitBlocker(state, data);
+  if (blocker) return { ok: false, error: blocker };
+  const career = findCareer(data, state.job!.career)!;
+  const minute = career.startHour * 60;
+  return { ok: true, state: { ...state, minute }, messages: [message(data, 'waitedForShift', { time: formatClock(minute) })] };
 }
 
 export function workShift(state: GameState, data: GameData): ActionResult {
@@ -73,8 +97,9 @@ export function workShift(state: GameState, data: GameData): ActionResult {
   if (blocker) return { ok: false, error: blocker };
 
   const rng = new Rng(state.rngState);
-  const pay = shiftPay(rank, job);
+  const pay = shiftPay(rank, job, state.stats, data);
   const tips = career.tipsPerCharm ? rollTips(rng, data, career.tipsPerCharm * state.stats.charm) : 0;
+  const late = isLate(career, state.minute);
   const messages = [career.shiftText, message(data, 'paycheck', { amount: money(pay) })];
   if (tips > 0) messages.push(message(data, 'tips', { amount: money(tips) }));
 
@@ -83,7 +108,7 @@ export function workShift(state: GameState, data: GameData): ActionResult {
     minute: state.minute + career.minutes,
     energy: Math.max(0, state.energy - career.energy),
     cash: state.cash + pay + tips,
-    job: countShift(job, state.day, data, messages),
+    job: late ? lateShift(job, state, career.lateHour, data, messages) : countShift(job, state.day, data, messages),
   };
   // On-the-job experience comes before the promotion check, so a level-up can earn it.
   const trained = applyEffects(next, data, rank.xp);
@@ -111,10 +136,18 @@ function countShift(job: Job, day: number, data: GameData, messages: string[]): 
   return next;
 }
 
+/** Clocking in late: the shift counts, but it's a warning and no clean streak. */
+function lateShift(job: Job, state: GameState, lateHour: number, data: GameData, messages: string[]): Job {
+  const warnings = job.warnings + 1;
+  messages.push(message(data, 'lateForShift', { time: formatClock(state.minute), due: formatClock(lateHour * 60) }));
+  messages.push(message(data, 'warning', { count: warnings, max: data.balance.jobs.maxWarnings }));
+  return { ...job, shiftsAtRank: job.shiftsAtRank + 1, totalShifts: job.totalShifts + 1, lastShiftDay: state.day, warnings, cleanShifts: 0 };
+}
+
 function rollTips(rng: Rng, data: GameData, base: number): number {
   const v = data.balance.jobs.tipsVariance;
   return Math.max(0, Math.round(base * rng.range(1 - v, 1 + v)));
 }
 
 
-export { careersAt, currentRank, findCareer, shiftPay } from './careers';
+export { careersAt, currentRank, findCareer, isLate, performanceBonus, shiftPay } from './careers';

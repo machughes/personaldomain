@@ -18,14 +18,20 @@ const quiet = withEvents(0);
 
 function hired(career: string, place: string, extra: Partial<GameState> = {}): GameState {
   const s = { ...at(newGame(), place), ...extra };
-  return ok(applyForJob(s, quiet, career)).state;
+  const job = ok(applyForJob(s, quiet, career)).state;
+  return { ...job, minute: Math.max(job.minute, startOf(job)) };
+}
+
+/** The first minute this job's shift can start. */
+function startOf(s: GameState): number {
+  return (data.careers.find((c) => c.id === s.job?.career)?.startHour ?? 6) * 60;
 }
 
 /** Works shifts, sleeping in between so energy and time never run out. */
 function workShifts(s: GameState, d: GameData, count: number): { state: GameState; messages: string[] } {
   const messages: string[] = [];
   for (let i = 0; i < count; i++) {
-    const r = ok(workShift({ ...s, energy: s.maxEnergy, minute: 6 * 60, day: s.day + 1 }, d));
+    const r = ok(workShift({ ...s, energy: s.maxEnergy, minute: startOf(s), day: s.day + 1 }, d));
     s = r.state;
     messages.push(...r.messages);
   }
@@ -223,9 +229,53 @@ describe('work events', () => {
     expect(all.at(-1)).toContain("You're fired");
   });
 
+  it('locks a skill-check choice until you have the level', () => {
+    const check: WorkEvent = {
+      ...choice,
+      choices: [
+        { label: 'Clever', text: 'Smart move.', effects: { cash: 50 }, requires: { smarts: 5 } },
+        { label: 'Plain', text: 'Fine.', effects: {} },
+      ],
+    };
+    const d = withEvents(1, [check]);
+    const s = ok(workShift(hired('diner', 'diner'), d)).state;
+    expect(act(s, d, { type: 'choose', index: 0 })).toEqual({ ok: false, error: 'You need Smarts 1/5 for this.' });
+    const smart = { ...s, stats: { ...s.stats, smarts: 5 } };
+    expect(ok(act(smart, d, { type: 'choose', index: 0 })).state.cash).toBe(smart.cash + 50);
+  });
+
   it('only rolls events for your career', () => {
     const d = withEvents(1, [choice]);
     const s = hired('bouncer', 'bar', { stats: { strength: 4, smarts: 1, charm: 1 } });
     expect(ok(workShift(s, d)).state.pendingEvent).toBeNull();
+  });
+});
+
+describe('shift start times', () => {
+  it('waits for the start hour, and a late start is a warning', () => {
+    const s = hired('diner', 'diner');
+    expect(workShift({ ...s, minute: 5 * 60 }, quiet)).toEqual({ ok: false, error: "Your shift can't start until 6:00am." });
+    const onTime = ok(workShift({ ...s, minute: 8 * 60 }, quiet));
+    expect(onTime.state.job?.warnings).toBe(0);
+    const late = ok(workShift({ ...s, minute: 8 * 60 + 15 }, quiet));
+    expect(late.state.job?.warnings).toBe(1);
+    expect(late.state.job?.shiftsAtRank).toBe(1);
+    expect(late.messages).toContain('You clock in at 8:15am. You were due by 8:00am.');
+  });
+
+  it('night jobs start in the evening', () => {
+    const s = hired('bartender', 'bar', { stats: { strength: 1, smarts: 1, charm: 2 } });
+    expect(s.minute).toBe(16 * 60);
+    expect(ok(workShift(s, quiet)).state.minute).toBe(24 * 60);
+  });
+});
+
+describe('performance pay', () => {
+  it('pays more for stat levels above what the rank asks, up to the cap', () => {
+    const base = hired('bartender', 'bar', { stats: { strength: 1, smarts: 1, charm: 2 } });
+    const pay = (charm: number): number => ok(workShift({ ...base, stats: { ...base.stats, charm }, rngState: 7 }, { ...quiet, careers: quiet.careers.map((c) => ({ ...c, tipsPerCharm: 0 })) })).state.cash - base.cash;
+    expect(pay(2)).toBe(30);
+    expect(pay(12)).toBe(33); // 10 levels above Charm 2: +10%
+    expect(pay(200)).toBe(48); // capped at +60%
   });
 });

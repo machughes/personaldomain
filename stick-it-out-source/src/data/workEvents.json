@@ -30,15 +30,6 @@
     }
   },
   {
-    "id": "late_slip",
-    "careers": [],
-    "weight": 1,
-    "text": "You show up four minutes late with a coffee stain shaped like a frowning face. Your boss writes it down.",
-    "effects": {
-      "warning": 1
-    }
-  },
-  {
     "id": "grease_fire",
     "careers": [
       "diner"
@@ -51,7 +42,18 @@
         "text": "Foam everywhere, fire gone. Dot calls you a hero, then makes you clean the foam.",
         "effects": {
           "promotionProgress": 2,
-          "energy": -10
+          "energy": -15
+        }
+      },
+      {
+        "label": "Smother it with a lid",
+        "text": "One calm move and the fire is gone. Dot squints at you like you might be a wizard.",
+        "effects": {
+          "promotionProgress": 3,
+          "smarts": 10
+        },
+        "requires": {
+          "smarts": 6
         }
       },
       {
@@ -73,15 +75,16 @@
     "choices": [
       {
         "label": "Listen to all of it",
-        "text": "Forty minutes later, Gus tips you $25 and you know a lot about boats.",
+        "text": "Forty minutes about his ex-wife's boat. He tips like he means it.",
         "effects": {
           "cash": 25,
-          "charm": 12
+          "charm": 12,
+          "energy": -15
         }
       },
       {
         "label": "Pretend you hear the phone",
-        "text": "There is no phone. Gus knows there is no phone.",
+        "text": "You escape to the back. He tells the next bartender instead.",
         "effects": {
           "karma": -1
         }
@@ -98,17 +101,28 @@
     "choices": [
       {
         "label": "Talk him down",
-        "text": "You say something calm and reasonable. He leaves, mostly confused.",
+        "text": "A few calm words and he's hugging you and apologizing to the doorframe.",
         "effects": {
-          "charm": 12
+          "charm": 12,
+          "promotionProgress": 1
+        },
+        "requires": {
+          "charm": 6
         }
       },
       {
         "label": "Walk him out",
-        "text": "You walk him to the curb. He's heavier than he looks.",
+        "text": "He doesn't go quietly. Neither does your shoulder.",
         "effects": {
           "strength": 12,
           "health": -10
+        }
+      },
+      {
+        "label": "Call it in and wait",
+        "text": "The cops take twenty minutes. The owner notices how long you stood there.",
+        "effects": {
+          "warning": 1
         }
       }
     ]
@@ -146,16 +160,19 @@
     "choices": [
       {
         "label": "Fix it",
-        "text": "Two minutes with a paperclip. You are now the printer person. Forever.",
+        "text": "Three trays, two paper clips and one jammed photo of someone's cat later, it works.",
         "effects": {
           "smarts": 12,
-          "promotionProgress": 1
+          "promotionProgress": 1,
+          "energy": -10
         }
       },
       {
         "label": "Back away slowly",
-        "text": "Nobody saw. Probably.",
-        "effects": {}
+        "text": "Somebody else's problem. You enjoy a long, guilt-free coffee.",
+        "effects": {
+          "energy": 10
+        }
       }
     ]
   },
@@ -169,7 +186,7 @@
     "choices": [
       {
         "label": "Volunteer",
-        "text": "You wing it with confidence. The VP says \"interesting\" in a good way.",
+        "text": "You wing it with confidence and a laser pointer. People clap, mostly on purpose.",
         "effects": {
           "charm": 12,
           "promotionProgress": 3,
@@ -177,9 +194,23 @@
         }
       },
       {
+        "label": "Nail it with real numbers",
+        "text": "You walk in with charts that answer questions nobody had asked yet.",
+        "effects": {
+          "smarts": 15,
+          "promotionProgress": 4,
+          "energy": -15
+        },
+        "requires": {
+          "smarts": 12
+        }
+      },
+      {
         "label": "Stay quiet",
-        "text": "Kevin volunteers. Kevin is unbearable for a week.",
-        "effects": {}
+        "text": "Kevin presents. Kevin is terrible. You get to go home on time.",
+        "effects": {
+          "energy": 10
+        }
       }
     ]
   },
@@ -191,7 +222,7 @@
     "choices": [
       {
         "label": "Stay late",
-        "text": "Your feet hate you. Your wallet doesn't.",
+        "text": "Three extra hours. Your feet file a formal complaint.",
         "effects": {
           "cash": 35,
           "energy": -20,
@@ -201,8 +232,551 @@
       {
         "label": "Go home",
         "text": "You leave on time. Your boss sighs loudly enough to hear from the parking lot.",
+        "effects": {
+          "energy": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "food_critic",
+    "careers": [
+      "diner"
+    ],
+    "weight": 2,
+    "text": "A man in a beret photographs every bite and writes in a tiny notebook.",
+    "choices": [
+      {
+        "label": "Plate it like art",
+        "text": "You arrange the hash browns into a swan. The notebook fills up fast.",
+        "effects": {
+          "promotionProgress": 3,
+          "smarts": 12
+        },
+        "requires": {
+          "smarts": 8
+        }
+      },
+      {
+        "label": "Extra butter on everything",
+        "text": "He gives you two thumbs up and a heart attack warning.",
+        "effects": {
+          "cash": 20,
+          "charm": 6
+        }
+      },
+      {
+        "label": "Just cook",
+        "text": "He writes \"fine.\" in very small letters.",
         "effects": {}
       }
     ]
+  },
+  {
+    "id": "dine_and_dash",
+    "careers": [
+      "diner"
+    ],
+    "weight": 2,
+    "text": "A table of four bolts out the door without paying.",
+    "choices": [
+      {
+        "label": "Chase them down",
+        "text": "You catch them at the bus stop. They pay, plus a tip out of sheer surprise.",
+        "effects": {
+          "strength": 15,
+          "promotionProgress": 2,
+          "energy": -15
+        },
+        "requires": {
+          "strength": 8
+        }
+      },
+      {
+        "label": "Cover it yourself",
+        "text": "Dot sees you put the money in the register. She doesn't say anything, but she sees.",
+        "effects": {
+          "cash": -25,
+          "karma": 3,
+          "promotionProgress": 1
+        }
+      },
+      {
+        "label": "Shrug",
+        "text": "Dot does the math out loud, twice.",
+        "effects": {
+          "karma": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "dots_birthday",
+    "careers": [
+      "diner"
+    ],
+    "weight": 1,
+    "text": "It's Dot's birthday. She hands everyone pie and a crisp bill and dares anyone to sing.",
+    "effects": {
+      "cash": 15,
+      "energy": 10
+    }
+  },
+  {
+    "id": "health_inspector",
+    "careers": [
+      "diner"
+    ],
+    "weight": 2,
+    "text": "The health inspector walks in with a clipboard and a flashlight.",
+    "choices": [
+      {
+        "label": "Scrub everything, fast",
+        "text": "You clean surfaces that haven't seen daylight since 1987. Passed.",
+        "effects": {
+          "energy": -20,
+          "promotionProgress": 2
+        }
+      },
+      {
+        "label": "Distract him with small talk",
+        "text": "Twenty minutes about his fantasy football team. He forgets to check the freezer.",
+        "effects": {
+          "charm": 12,
+          "promotionProgress": 1
+        },
+        "requires": {
+          "charm": 6
+        }
+      },
+      {
+        "label": "Hope for the best",
+        "text": "He finds the freezer. Dot finds you.",
+        "effects": {
+          "warning": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "bachelor_party",
+    "careers": [
+      "bartender"
+    ],
+    "weight": 2,
+    "text": "A bachelor party of twelve orders forty shots and asks for \"your strongest thing.\"",
+    "choices": [
+      {
+        "label": "Keep up the pace",
+        "text": "You pour until your wrist goes numb. They tip like millionaires.",
+        "effects": {
+          "cash": 60,
+          "energy": -25
+        }
+      },
+      {
+        "label": "Water them down",
+        "text": "They don't notice. You do.",
+        "effects": {
+          "cash": 30,
+          "karma": -3
+        }
+      },
+      {
+        "label": "Cut them off, charmingly",
+        "text": "Somehow they thank you and leave happy, and the groom even calls his mom.",
+        "effects": {
+          "charm": 20,
+          "karma": 2,
+          "cash": 20
+        },
+        "requires": {
+          "charm": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "signature_cocktail",
+    "careers": [
+      "bartender"
+    ],
+    "weight": 1,
+    "text": "The owner wants a new signature cocktail for the menu. By Friday.",
+    "choices": [
+      {
+        "label": "Invent one",
+        "text": "The Rusty Nailbiter: bitter, sweet, a little bit smoky. It sells out.",
+        "effects": {
+          "raise": 0.1,
+          "smarts": 10
+        },
+        "requires": {
+          "smarts": 6
+        }
+      },
+      {
+        "label": "Rename an old one",
+        "text": "A margarita with a new hat. The owner squints but allows it.",
+        "effects": {
+          "charm": 6
+        }
+      },
+      {
+        "label": "Say you're busy",
+        "text": "The owner asks the barback instead. The barback is thrilled.",
+        "effects": {}
+      }
+    ]
+  },
+  {
+    "id": "fake_id",
+    "careers": [
+      "bouncer"
+    ],
+    "weight": 3,
+    "text": "A kid hands you an ID that says he's 42 years old and from \"Canda.\"",
+    "choices": [
+      {
+        "label": "Turn him away",
+        "text": "He leaves muttering about his rights as a Canadian.",
+        "effects": {
+          "promotionProgress": 1
+        }
+      },
+      {
+        "label": "Spot the whole ring",
+        "text": "You notice six IDs with the same photo. The owner is very impressed.",
+        "effects": {
+          "smarts": 12,
+          "promotionProgress": 3
+        },
+        "requires": {
+          "smarts": 5
+        }
+      },
+      {
+        "label": "Let him in for $20",
+        "text": "Easy money until the owner checks the cameras.",
+        "effects": {
+          "cash": 20,
+          "karma": -4,
+          "warning": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "weatherman",
+    "careers": [
+      "bouncer"
+    ],
+    "weight": 2,
+    "text": "Brickton's local weatherman demands to skip the line. \"Do you know who I am?\"",
+    "choices": [
+      {
+        "label": "Make him wait",
+        "text": "Everyone in line cheers. The weatherman forecasts your doom.",
+        "effects": {
+          "karma": 2,
+          "strength": 5
+        }
+      },
+      {
+        "label": "Wave him in",
+        "text": "He slips you a twenty and a forecast: sunny.",
+        "effects": {
+          "cash": 20
+        }
+      },
+      {
+        "label": "Charm him into waiting happily",
+        "text": "He waits, takes selfies with the line and promises you a shout-out on air.",
+        "effects": {
+          "charm": 15,
+          "cash": 20,
+          "karma": 1
+        },
+        "requires": {
+          "charm": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "pool_table_brawl",
+    "careers": [
+      "bouncer"
+    ],
+    "weight": 2,
+    "text": "Two guys start swinging pool cues at each other near the back.",
+    "choices": [
+      {
+        "label": "Break it up cleanly",
+        "text": "One hand on each collar. It's over before the next song starts.",
+        "effects": {
+          "strength": 20,
+          "promotionProgress": 2
+        },
+        "requires": {
+          "strength": 10
+        }
+      },
+      {
+        "label": "Dive in",
+        "text": "You win, technically. Your ribs disagree.",
+        "effects": {
+          "strength": 10,
+          "health": -20,
+          "promotionProgress": 1
+        }
+      },
+      {
+        "label": "Wait it out",
+        "text": "They tire themselves out. The owner tallies the broken cues.",
+        "effects": {
+          "warning": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "kevin_credit",
+    "careers": [
+      "office"
+    ],
+    "weight": 2,
+    "text": "Kevin from accounting presents your spreadsheet in the big meeting. As his.",
+    "choices": [
+      {
+        "label": "Call him out, smoothly",
+        "text": "You ask one innocent question about cell F17 that only the author could answer.",
+        "effects": {
+          "charm": 12,
+          "promotionProgress": 3
+        },
+        "requires": {
+          "charm": 10
+        }
+      },
+      {
+        "label": "Email the boss the timestamps",
+        "text": "Cold, clear, effective. Kevin stops saying good morning.",
+        "effects": {
+          "smarts": 8,
+          "promotionProgress": 2,
+          "karma": -1
+        }
+      },
+      {
+        "label": "Let it go",
+        "text": "Kevin buys you a muffin out of guilt. It's a good muffin.",
+        "effects": {
+          "karma": 2,
+          "energy": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "spreadsheet_crash",
+    "careers": [
+      "office"
+    ],
+    "weight": 2,
+    "text": "The quarterly spreadsheet crashes an hour before the deadline. Everyone looks at each other.",
+    "choices": [
+      {
+        "label": "Rebuild it from memory",
+        "text": "You type like a movie hacker. It's done with four minutes to spare.",
+        "effects": {
+          "smarts": 20,
+          "raise": 0.1,
+          "energy": -20
+        },
+        "requires": {
+          "smarts": 12
+        }
+      },
+      {
+        "label": "Order pizza and rally the team",
+        "text": "Morale up, deadline missed by only a little. Nobody minds.",
+        "effects": {
+          "cash": -30,
+          "charm": 12,
+          "promotionProgress": 1
+        }
+      },
+      {
+        "label": "Blame IT",
+        "text": "IT knows. IT always knows.",
+        "effects": {
+          "karma": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "layoff_list",
+    "careers": [
+      "office"
+    ],
+    "weight": 1,
+    "text": "Your boss asks you, quietly, to suggest one name for the layoff list.",
+    "choices": [
+      {
+        "label": "Name Kevin",
+        "text": "Kevin is gone by lunch. Your boss gives you a long, approving look.",
+        "effects": {
+          "promotionProgress": 3,
+          "karma": -6
+        }
+      },
+      {
+        "label": "Refuse",
+        "text": "\"Noted,\" says your boss, and writes something down.",
+        "effects": {
+          "karma": 5,
+          "warning": 1
+        }
+      },
+      {
+        "label": "Pitch cutting the vending machine budget",
+        "text": "You save the whole team with a slideshow about snack spending.",
+        "effects": {
+          "charm": 20,
+          "smarts": 10,
+          "karma": 3
+        },
+        "requires": {
+          "charm": 14,
+          "smarts": 14
+        }
+      }
+    ]
+  },
+  {
+    "id": "trust_falls",
+    "careers": [
+      "office"
+    ],
+    "weight": 2,
+    "text": "HR announces a mandatory team-building afternoon. There will be trust falls.",
+    "choices": [
+      {
+        "label": "Catch everyone",
+        "text": "You catch eleven coworkers, including the CFO. People trust you now.",
+        "effects": {
+          "strength": 8,
+          "charm": 10,
+          "energy": -15
+        }
+      },
+      {
+        "label": "Hide in the supply closet",
+        "text": "Two blissful hours with the printer paper. Someone notices.",
+        "effects": {
+          "energy": 15,
+          "karma": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "mentor",
+    "careers": [],
+    "weight": 2,
+    "text": "A coworker who has been here forever offers to show you the ropes after hours.",
+    "choices": [
+      {
+        "label": "Stay and learn",
+        "text": "Three hours of secrets nobody wrote down. Worth it.",
+        "effects": {
+          "energy": -15,
+          "promotionProgress": 2,
+          "smarts": 6
+        }
+      },
+      {
+        "label": "Thanks, another time",
+        "text": "They shrug. \"Offer stands.\"",
+        "effects": {}
+      }
+    ]
+  },
+  {
+    "id": "moving_day",
+    "careers": [],
+    "weight": 1,
+    "text": "A coworker needs help carrying a couch up five flights of stairs. Tonight.",
+    "choices": [
+      {
+        "label": "Help out",
+        "text": "The couch fights back but loses. They owe you forever.",
+        "effects": {
+          "strength": 12,
+          "energy": -20,
+          "karma": 3
+        }
+      },
+      {
+        "label": "Fake a cough",
+        "text": "Very convincing. Maybe too convincing: they bring you soup.",
+        "effects": {
+          "karma": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "motivational_speaker",
+    "careers": [],
+    "weight": 1,
+    "text": "Management hires a motivational speaker named Chad who says \"synergy\" eleven times.",
+    "choices": [
+      {
+        "label": "Take real notes",
+        "text": "Buried in the buzzwords, there's one good idea. You find it.",
+        "effects": {
+          "smarts": 6,
+          "charm": 6
+        }
+      },
+      {
+        "label": "Sleep with your eyes open",
+        "text": "A skill you didn't know you had. Very refreshing.",
+        "effects": {
+          "energy": 15
+        }
+      }
+    ]
+  },
+  {
+    "id": "catering_leftovers",
+    "careers": [],
+    "weight": 2,
+    "text": "Someone ordered way too much catering. You eat like royalty on the way out.",
+    "effects": {
+      "energy": 15,
+      "health": 5
+    }
+  },
+  {
+    "id": "found_twenty",
+    "careers": [],
+    "weight": 1,
+    "text": "You find a twenty under the staff-room couch. Nobody claims it all week.",
+    "effects": {
+      "cash": 20
+    }
+  },
+  {
+    "id": "rough_day",
+    "careers": [],
+    "weight": 2,
+    "text": "Everything that could go wrong did. You drag yourself out the door.",
+    "effects": {
+      "energy": -15
+    }
   }
 ]

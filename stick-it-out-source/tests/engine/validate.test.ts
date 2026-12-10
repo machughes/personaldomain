@@ -102,10 +102,24 @@ describe('validateGameData', () => {
     const errors = errorsAfter((r) => {
       r.workEvents[0].careers = ['astronaut'];
       r.workEvents[1].effects = { luck: 3 };
-      r.workEvents[4].effects = { cash: 1 };
+      r.workEvents[3].effects = { cash: 1 };
     });
     expect(errors).toContain('unknown career "astronaut"');
     expect(errors).toContain('unknown effect "luck"');
     expect(errors).toContain('grease_fire: needs either "effects" or "choices", not both');
+  });
+
+  it('needs one choice without a skill check, and checks goals', () => {
+    const errors = errorsAfter((r) => {
+      const fire = r.workEvents.find((e: { id: string }) => e.id === 'grease_fire');
+      for (const c of fire.choices) c.requires = { smarts: 2 };
+      r.goals[0].check = { type: 'fly' };
+      r.goals[1].reward = { luck: 1 };
+      r.goals[2].check = { type: 'stat', stat: 'magic', level: 3 };
+    });
+    expect(errors).toContain('needs at least one choice without a skill check');
+    expect(errors).toContain('goals.json › first_job.check.type');
+    expect(errors).toContain('unknown effect "luck"');
+    expect(errors).toContain('goals.json › book_smart.check.stat');
   });
 });

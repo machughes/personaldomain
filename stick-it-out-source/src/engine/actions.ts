@@ -4,12 +4,13 @@ import { doActivity } from './activities';
 import type { GameData, MoveMode } from './dataTypes';
 import { buyItem } from './items';
 import { buyProperty, collectRent, hireManager, renovate } from './properties';
-import { applyForJob, workShift } from './jobs';
+import { applyForJob, waitForShift, workShift } from './jobs';
 import { move } from './move';
 import { sleep } from './sleep';
 import type { Direction } from './town';
 import { message } from './text';
 import type { ActionResult, GameState } from './types';
+import { checkGoals } from './goals';
 import { chooseEventOption } from './workEvents';
 
 export type Action =
@@ -18,6 +19,7 @@ export type Action =
   | { type: 'move'; dir: Direction; mode?: MoveMode }
   | { type: 'apply'; career: string }
   | { type: 'work' }
+  | { type: 'waitForShift' }
   | { type: 'choose'; index: number }
   | { type: 'buy'; item: string }
   | { type: 'buyProperty'; property: string }
@@ -28,8 +30,10 @@ export type Action =
 export function act(state: GameState, data: GameData, action: Action): ActionResult {
   if (state.pendingEvent && action.type !== 'choose') return { ok: false, error: message(data, 'eventPending') };
   const result = dispatch(state, data, action);
-  if (!result.ok || result.state.cash <= result.state.peakCash) return result;
-  return { ...result, state: { ...result.state, peakCash: result.state.cash } };
+  if (!result.ok) return result;
+  const peakCash = Math.max(result.state.peakCash, result.state.cash);
+  const goals = checkGoals({ ...result.state, peakCash }, data);
+  return { ...result, state: goals.state, messages: [...result.messages, ...goals.messages] };
 }
 
 function dispatch(state: GameState, data: GameData, action: Action): ActionResult {
@@ -44,6 +48,8 @@ function dispatch(state: GameState, data: GameData, action: Action): ActionResul
       return applyForJob(state, data, action.career);
     case 'work':
       return workShift(state, data);
+    case 'waitForShift':
+      return waitForShift(state, data);
     case 'choose':
       return chooseEventOption(state, data, action.index);
     case 'buy':

@@ -57,7 +57,9 @@
     "maxWarnings": 3,
     "shiftsToClearWarning": 6,
     "eventChance": 0.3,
-    "tipsVariance": 0.5
+    "tipsVariance": 0.5,
+    "performancePerLevel": 0.01,
+    "performanceCap": 0.6
   },
   "skills": {
     "xpBase": 20,

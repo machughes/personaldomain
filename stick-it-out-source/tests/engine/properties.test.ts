@@ -99,6 +99,6 @@ describe('saves from before properties', () => {
     delete v2.manager;
     delete v2.peakCash;
     const r = parseSave(JSON.stringify({ format: SAVE_FORMAT, version: 2, savedAt: 0, state: v2 }), data);
-    expect(r.ok && r.state).toMatchObject({ properties: {}, manager: false, peakCash: 900, version: 4 });
+    expect(r.ok && r.state).toMatchObject({ properties: {}, manager: false, peakCash: 900, version: 5 });
   });
 });

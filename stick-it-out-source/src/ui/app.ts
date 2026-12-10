@@ -17,7 +17,9 @@ import { propertyMarks } from './town/marks';
 import { renderPlacePanel } from './placePanel';
 import { writeSave } from './storage';
 import { escapeHtml } from './widgets';
-import { rewardsBetween, STAT_ICONS, type LevelUp } from './rewards';
+import { rewardsBetween } from './rewards';
+import { renderGoals } from './goalsPanel';
+import { goalNotes, levelUpNote, showNote } from './notes';
 import { TownView } from './town/view';
 
 /** Cosmetic pacing: real milliseconds per step, from the game minutes a tile costs (walking 3 min ≈ 225ms). */
@@ -37,6 +39,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   let shiftHeld = false;
   let panelPlace: string | null = null;
   let log: { text: string; fresh: boolean }[] = [];
+  let goalsOpen = false;
 
   root.innerHTML = `
     <div class="game">
@@ -47,6 +50,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
           <div class="toasts" aria-live="polite"></div>
           <section class="panel" hidden aria-live="polite"></section>
           <section class="event" hidden role="dialog" aria-modal="true" aria-label="Work event"></section>
+          <section class="goals" hidden role="dialog" aria-label="Goals"></section>
         </div>
         <aside class="side"></aside>
       </div>
@@ -78,6 +82,12 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   wide.addEventListener('change', layout);
   layout();
   const toastsEl = root.querySelector<HTMLElement>('.toasts')!;
+  const goalsEl = root.querySelector<HTMLElement>('.goals')!;
+  hud.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('.hud-goal')) return;
+    goalsOpen = !goalsOpen;
+    render();
+  });
 
   const ride = (): string | undefined => moveCost(state, data, 'walk').vehicle?.id;
 
@@ -105,22 +115,8 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
       const chip = hud.querySelector<HTMLElement>(`[data-k="${key}"]`);
       if (chip) restartAnimation(chip, 'flash');
     }
-    for (const up of r.levelUps) toast(levelUpHtml(up));
-  }
-
-  function levelUpHtml(up: LevelUp): string {
-    const name = escapeHtml(data.messages.statNames[up.stat]);
-    const opens = up.opens.length > 0 ? `<small>Unlocked: ${escapeHtml(up.opens.join(', '))}</small>` : '';
-    return `<b>${STAT_ICONS[up.stat]} ${name} is now level ${up.level}!</b>${opens}`;
-  }
-
-  function toast(html: string): void {
-    const el = document.createElement('div');
-    el.className = 'toast';
-    el.innerHTML = html;
-    toastsEl.append(el);
-    window.setTimeout(() => el.classList.add('gone'), 3200);
-    window.setTimeout(() => el.parentNode?.removeChild(el), 3700);
+    for (const up of r.levelUps) showNote(toastsEl, levelUpNote(up, data));
+    for (const html of goalNotes(before, state, data)) showNote(toastsEl, html, 'goal');
   }
 
   function save(): void {
@@ -133,6 +129,10 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     renderHud(hud, state, data);
     renderPlacePanel(panel, panelPlace, state, data, run, closePanel);
     renderEventDialog(eventEl, state, data, run);
+    renderGoals(goalsEl, goalsOpen, state, data, () => {
+      goalsOpen = false;
+      render();
+    });
     sprintButton.setAttribute('aria-pressed', String(sprintToggle));
     view.setRide(ride());
     view.setTime(state.minute);
@@ -274,7 +274,10 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     onInteract: openPanelHere,
   });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closePanel();
+    if (e.key === 'Escape') {
+      goalsOpen = false;
+      closePanel();
+    }
   });
   sprintButton.addEventListener('click', () => {
     sprintToggle = !sprintToggle;

@@ -35,6 +35,7 @@ export function createNewGame(data: GameData, options: NewGameOptions): GameStat
     coffeeCups: 0,
     gigDay: -1,
     doneToday: [],
+    goals: [],
     properties: {},
     manager: false,
     peakCash: start.cash,
