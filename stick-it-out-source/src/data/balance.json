@@ -11,7 +11,19 @@
   "clock": {
     "dayStartHour": 6,
     "dayEndHour": 26,
-    "daysPerMonth": 30
+    "lateNightHour": 24,
+    "lateSleepEnergy": 0.75
+  },
+  "calendar": {
+    "months": [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ],
+    "daysPerMonth": 10
+  },
+  "home": {
+    "rentPerMonth": 50,
+    "healthPerSleep": 20
   },
   "karma": {
     "min": -100,

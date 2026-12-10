@@ -1,0 +1,29 @@
+// Creating a new game. GameState types live in types.ts.
+import type { GameData } from './dataTypes';
+import { seedToState } from './rng';
+import { SAVE_VERSION, type GameState } from './types';
+
+export type { ActionResult, GameState } from './types';
+
+export interface NewGameOptions {
+  seed: number;
+  playerName: string;
+}
+
+export function createNewGame(data: GameData, options: NewGameOptions): GameState {
+  const { start, clock } = data.balance;
+  return {
+    version: SAVE_VERSION,
+    playerName: options.playerName.trim() || 'Stick',
+    rngState: seedToState(options.seed),
+    day: 0,
+    minute: clock.dayStartHour * 60,
+    cash: start.cash,
+    stats: { strength: start.strength, smarts: start.smarts, charm: start.charm },
+    karma: start.karma,
+    energy: start.maxEnergy,
+    maxEnergy: start.maxEnergy,
+    health: start.maxHealth,
+    maxHealth: start.maxHealth,
+  };
+}

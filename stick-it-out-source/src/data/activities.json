@@ -1,0 +1,52 @@
+[
+  {
+    "id": "gym_workout",
+    "place": "gym",
+    "name": "Lift weights",
+    "minutes": 120,
+    "energy": 25,
+    "cash": -15,
+    "gains": { "strength": 1 },
+    "doneText": "You lift things up and put them down. Your arms feel like noodles, but stronger noodles."
+  },
+  {
+    "id": "library_study",
+    "place": "library",
+    "name": "Study",
+    "minutes": 180,
+    "energy": 20,
+    "cash": 0,
+    "gains": { "smarts": 1 },
+    "doneText": "Three hours with a textbook. Some of it even stayed in."
+  },
+  {
+    "id": "bar_drink",
+    "place": "bar",
+    "name": "Buy a round and chat",
+    "minutes": 60,
+    "energy": 10,
+    "cash": -8,
+    "gains": { "charm": 1 },
+    "doneText": "You tell a story. Two people laugh. One of them on purpose."
+  },
+  {
+    "id": "diner_dishes",
+    "place": "diner",
+    "name": "Wash dishes for cash",
+    "minutes": 240,
+    "energy": 30,
+    "cash": 40,
+    "gains": {},
+    "doneText": "Four hours of plates. Dot hands you two twenties and a free pickle."
+  },
+  {
+    "id": "home_nap",
+    "place": "home",
+    "name": "Take a nap",
+    "minutes": 120,
+    "energy": -25,
+    "cash": 0,
+    "gains": {},
+    "doneText": "You wake up with a mattress print on your face, feeling better."
+  }
+]

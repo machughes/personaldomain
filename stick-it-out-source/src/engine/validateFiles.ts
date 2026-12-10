@@ -1,0 +1,121 @@
+// One validator per data file. Each returns path-labelled errors.
+import { MESSAGE_KEYS, NAMED_STATS, STAT_IDS } from './dataTypes';
+import { Checker, itemLabel, type Obj } from './validateSchema';
+
+export function validateBalance(raw: unknown): string[] {
+  const c = new Checker('balance.json');
+  const root = c.obj(raw, '');
+  if (!root) return c.errors;
+  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma'], 'section');
+
+  const karma = c.range(root.karma, 'karma', { integer: true });
+
+  const start = c.obj(root.start, 'start');
+  if (start) {
+    c.num(start.cash, 'start.cash', { min: 0, integer: true });
+    for (const stat of STAT_IDS) c.num(start[stat], `start.${stat}`, { min: 0, integer: true });
+    c.num(start.maxEnergy, 'start.maxEnergy', { min: 1, integer: true });
+    c.num(start.maxHealth, 'start.maxHealth', { min: 1, integer: true });
+    const k = c.num(start.karma, 'start.karma', { integer: true });
+    if (k !== null && karma && (k < karma.min || k > karma.max)) {
+      c.fail('start.karma', `${k} is outside karma.min–karma.max`);
+    }
+  }
+
+  const clock = c.obj(root.clock, 'clock');
+  if (clock) {
+    const from = c.num(clock.dayStartHour, 'clock.dayStartHour', { min: 0, max: 23, integer: true });
+    const to = c.num(clock.dayEndHour, 'clock.dayEndHour', { min: 1, max: 30, integer: true });
+    const late = c.num(clock.lateNightHour, 'clock.lateNightHour', { min: 0, max: 30, integer: true });
+    if (from !== null && to !== null && to <= from) {
+      c.fail('clock', 'dayEndHour must be after dayStartHour (hours past midnight count up: 2am is 26)');
+    }
+    if (from !== null && to !== null && late !== null && (late <= from || late > to)) {
+      c.fail('clock.lateNightHour', 'must fall after dayStartHour and no later than dayEndHour');
+    }
+    c.num(clock.lateSleepEnergy, 'clock.lateSleepEnergy', { min: 0, max: 1 });
+  }
+
+  const cal = c.obj(root.calendar, 'calendar');
+  if (cal) {
+    const months = c.arr(cal.months, 'calendar.months', 1);
+    months?.forEach((s, i) => c.str(s, `calendar.months[${i}]`));
+    c.num(cal.daysPerMonth, 'calendar.daysPerMonth', { min: 1, integer: true });
+  }
+
+  const home = c.obj(root.home, 'home');
+  if (home) {
+    c.num(home.rentPerMonth, 'home.rentPerMonth', { min: 0, integer: true });
+    c.num(home.healthPerSleep, 'home.healthPerSleep', { min: 0, integer: true });
+  }
+  return c.errors;
+}
+
+export function validateMessages(raw: unknown): string[] {
+  const c = new Checker('messages.json');
+  const root = c.obj(raw, '');
+  if (!root) return c.errors;
+  c.onlyKeys(root, '', ['statNames', 'text'], 'section');
+  const names = c.obj(root.statNames, 'statNames');
+  if (names) {
+    c.onlyKeys(names, 'statNames', NAMED_STATS, 'stat');
+    for (const stat of NAMED_STATS) c.str(names[stat], `statNames.${stat}`);
+  }
+  const text = c.obj(root.text, 'text');
+  if (text) {
+    c.onlyKeys(text, 'text', MESSAGE_KEYS, 'message');
+    for (const key of MESSAGE_KEYS) c.str(text[key], `text.${key}`);
+  }
+  return c.errors;
+}
+
+/** Also fills placeIds with the ids found, for reference checks. */
+export function validatePlaces(raw: unknown, placeIds: Set<string>): string[] {
+  const c = new Checker('places.json');
+  const list = c.arr(raw, '', 1);
+  if (!list) return c.errors;
+  for (const id of c.ids(list)) placeIds.add(id);
+  list.forEach((item, i) => {
+    const path = itemLabel(item, i);
+    const o = c.obj(item, path);
+    if (!o) return;
+    c.onlyKeys(o, path, ['id', 'name', 'blurb'], 'field');
+    c.str(o.name, `${path}.name`);
+    c.str(o.blurb, `${path}.blurb`);
+  });
+  return c.errors;
+}
+
+
+export function validateActivities(raw: unknown, placeIds: ReadonlySet<string>): string[] {
+  const c = new Checker('activities.json');
+  const list = c.arr(raw, '', 1);
+  if (!list) return c.errors;
+  c.ids(list);
+  list.forEach((item, i) => {
+    const path = itemLabel(item, i);
+    const o = c.obj(item, path);
+    if (!o) return;
+    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'cash', 'gains', 'requires', 'doneText'], 'field');
+    c.oneOf(o.place, `${path}.place`, [...placeIds], 'place');
+    c.str(o.name, `${path}.name`);
+    c.str(o.doneText, `${path}.doneText`);
+    c.num(o.minutes, `${path}.minutes`, { min: 1, max: 20 * 60, integer: true });
+    c.num(o.energy, `${path}.energy`, { integer: true });
+    c.num(o.cash, `${path}.cash`, { integer: true });
+    const gains = c.obj(o.gains, `${path}.gains`);
+    if (gains) checkNumbers(c, gains, `${path}.gains`, NAMED_STATS);
+    if (o.requires !== undefined) {
+      const req = c.obj(o.requires, `${path}.requires`);
+      if (req) checkNumbers(c, req, `${path}.requires`, STAT_IDS, 0);
+    }
+  });
+  return c.errors;
+}
+
+function checkNumbers(c: Checker, o: Obj, path: string, keys: readonly string[], min?: number): void {
+  c.onlyKeys(o, path, keys, 'stat');
+  for (const [key, v] of Object.entries(o)) {
+    c.num(v, `${path}.${key}`, min === undefined ? { integer: true } : { min, integer: true });
+  }
+}

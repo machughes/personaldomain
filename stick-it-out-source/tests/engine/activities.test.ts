@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { act } from '../../src/engine/actions';
+import { activitiesAt, activityBlocker, doActivity, findActivity } from '../../src/engine/activities';
+import { data, newGame, ok, withActivity } from './fixtures';
+
+describe('doActivity', () => {
+  it('spends time, energy and cash, and raises the stat', () => {
+    const s = newGame();
+    const { state, messages } = ok(doActivity(s, data, 'gym_workout'));
+    expect(state.minute).toBe(s.minute + 120);
+    expect(state.energy).toBe(s.energy - 25);
+    expect(state.cash).toBe(s.cash - 15);
+    expect(state.stats.strength).toBe(s.stats.strength + 1);
+    expect(messages).toContain('+1 Strength');
+    expect(messages).toContain('-$15');
+  });
+
+  it('pays for work', () => {
+    const s = newGame();
+    const { state, messages } = ok(doActivity(s, data, 'diner_dishes'));
+    expect(state.cash).toBe(s.cash + 40);
+    expect(messages).toContain('+$40');
+  });
+
+  it('does not change the state it was given', () => {
+    const s = newGame();
+    const before = JSON.stringify(s);
+    doActivity(s, data, 'gym_workout');
+    expect(JSON.stringify(s)).toBe(before);
+  });
+
+  it('refuses unknown activities', () => {
+    expect(doActivity(newGame(), data, 'fly')).toEqual({ ok: false, error: "You can't do that here." });
+  });
+
+  it('refuses when you cannot afford it', () => {
+    const r = doActivity({ ...newGame(), cash: 10 }, data, 'gym_workout');
+    expect(r).toEqual({ ok: false, error: 'That costs $15. You have $10.' });
+  });
+
+  it('refuses when you are too tired, but a nap still works', () => {
+    const tired = { ...newGame(), energy: 5 };
+    expect(doActivity(tired, data, 'gym_workout').ok).toBe(false);
+    const { state } = ok(doActivity(tired, data, 'home_nap'));
+    expect(state.energy).toBe(30);
+  });
+
+  it('caps restored energy at the maximum', () => {
+    const { state } = ok(doActivity(newGame(), data, 'home_nap'));
+    expect(state.energy).toBe(state.maxEnergy);
+  });
+
+  it('refuses when there is not enough time before 2am', () => {
+    const late = { ...newGame(), minute: 25 * 60 };
+    const r = doActivity(late, data, 'diner_dishes');
+    expect(r).toEqual({ ok: false, error: 'Not enough time left today. You have to be in bed by 2:00am.' });
+    expect(doActivity(late, data, 'bar_drink').ok).toBe(true);
+  });
+
+  it('checks stat requirements and keeps karma in range', () => {
+    const d = withActivity({
+      id: 'charity_gala',
+      place: 'bar',
+      name: 'Host a charity night',
+      minutes: 60,
+      energy: 10,
+      cash: 0,
+      gains: { karma: 500 },
+      requires: { charm: 5 },
+      doneText: 'Everyone feels great about themselves.',
+    });
+    const s = newGame();
+    expect(doActivity(s, d, 'charity_gala')).toEqual({ ok: false, error: 'You need 5 Charm for this.' });
+    const { state } = ok(doActivity({ ...s, stats: { ...s.stats, charm: 5 } }, d, 'charity_gala'));
+    expect(state.karma).toBe(data.balance.karma.max);
+  });
+
+  it('lists activities by place and explains blockers', () => {
+    expect(activitiesAt(data, 'gym').map((a) => a.id)).toEqual(['gym_workout']);
+    const gym = findActivity(data, 'gym_workout')!;
+    expect(activityBlocker(newGame(), data, gym)).toBeNull();
+  });
+});
+
+describe('a full day', () => {
+  it('fits a workout, study, a shift and a drink between 6am and 2am', () => {
+    let s = newGame();
+    for (const id of ['diner_dishes', 'gym_workout', 'library_study', 'bar_drink']) s = ok(doActivity(s, data, id)).state;
+    expect(s.minute).toBe(6 * 60 + 240 + 120 + 180 + 60);
+    expect(s.energy).toBe(100 - 30 - 25 - 20 - 10);
+    expect(s.cash).toBe(50 + 40 - 15 - 8);
+    expect(s.stats).toEqual({ strength: 2, smarts: 2, charm: 2 });
+  });
+});
+
+describe('act', () => {
+  it('routes activities and sleep', () => {
+    const s = newGame();
+    expect(ok(act(s, data, { type: 'activity', id: 'bar_drink' })).state.stats.charm).toBe(2);
+    expect(ok(act(s, data, { type: 'sleep' })).state.day).toBe(1);
+  });
+});

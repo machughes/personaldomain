@@ -1,0 +1,7 @@
+[
+  { "id": "home", "name": "Your room", "blurb": "A mattress, a lamp and a window that faces a wall." },
+  { "id": "gym", "name": "Iron Pete's Gym", "blurb": "Smells like rubber mats and ambition." },
+  { "id": "library", "name": "Brickton Public Library", "blurb": "Free books, free air conditioning, strict shushing." },
+  { "id": "bar", "name": "The Rusty Spoon", "blurb": "Sticky floors, loud jukebox, louder regulars." },
+  { "id": "diner", "name": "Dot's Diner", "blurb": "Open all day. Always hiring. Never asks questions." }
+]

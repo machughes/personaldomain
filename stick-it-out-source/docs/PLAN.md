@@ -29,7 +29,7 @@ Stats have no hard cap. Each job rank and item says which stats it needs.
 ## Time
 - A day runs from 6am to 2am. Actions cost hours and energy, walking costs minutes per tile, and going to sleep ends the day. Staying out until 2am sends you home exhausted.
 - **Time never moves on its own:** there is no wall clock and no idle timer.
-- A month is 30 days. Your room rent is due monthly, and property rent piles up monthly.
+- **Calendar:** 12 months of 10 days each, so a year is 120 days. Room rent is due on the first morning of each month, and property rent piles up each month.
 
 ## Town and movement
 - A **top-down tile map** drawn on a canvas, with simple flat shapes and a stick-figure walk cycle.
@@ -117,4 +117,5 @@ Build one at a time, stop after each, and wait for approval.
 8. **Endgame:** car, yacht, travel to other cities, the race event, the goals list.
 
 ## Design changes
-(Dated entries go here when the design changes during development.)
+- **Dec 10, 2026: shorter calendar.** Mac asked for faster-moving time. Months are now 10 days, 12 to a year (120 days), instead of 30-day months; a brief 4 × 28-day season version was dropped the same day. Rent (yours and your properties') settles monthly. Month names and length live in `balance.json` (`calendar`); room rent is $50 a month.
+- **Dec 10, 2026: Milestone 1 text prototype.** Until the town is walkable, the page shows a button-per-activity prototype so the day loop can be tried. Milestone 2 replaces it.
