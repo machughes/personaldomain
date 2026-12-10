@@ -6,6 +6,7 @@ import { validateGoals } from './validateGoals';
 import { validateItems } from './validateItems';
 import { validateProperties } from './validateProperties';
 import { validateTown } from './validateTown';
+import { validateDealing, validateOpponents } from './validateStreet';
 import { validateActivities, validateBalance, validateMessages, validatePlaces } from './validateFiles';
 
 /** All errors across all files; empty means the data is good. */
@@ -24,11 +25,14 @@ export function validateGameData(raw: Record<string, unknown>): string[] {
   const dayEnd = (raw.balance as { clock?: { dayEndHour?: unknown } } | undefined)?.clock?.dayEndHour;
   const dayEndMinute = typeof dayEnd === 'number' ? dayEnd * 60 : undefined;
   errors.push(...validateCareers(raw.careers, placeIds, careerIds, itemIds, dayEndMinute));
-  errors.push(...validateWorkEvents(raw.workEvents, careerIds));
+  const opponentIds = new Set(Array.isArray(raw.opponents) ? raw.opponents.map((o) => String((o as { id?: unknown }).id)) : []);
+  errors.push(...validateWorkEvents(raw.workEvents, careerIds, opponentIds));
   const town = raw.town as { buildings?: { place?: unknown }[] } | undefined;
   const buildingPlaces = new Set((town?.buildings ?? []).map((b) => String(b.place)));
   errors.push(...validateProperties(raw.properties, placeIds, buildingPlaces));
   errors.push(...validateGoals(raw.goals));
+  errors.push(...validateOpponents(raw.opponents));
+  errors.push(...validateDealing(raw.dealing, placeIds));
   return errors;
 }
 

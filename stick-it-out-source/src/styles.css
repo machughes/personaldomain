@@ -487,6 +487,17 @@ h1 {
 
 /* Skill checks on work event choices */
 .event .check { display: block; font-size: 0.8rem; font-weight: 600; }
+.hud-street { font-weight: 600; }
+.hud-street.hot { color: #b3261e; }
+.fight-card { display: grid; gap: 0.6rem; }
+.fight-bars { display: grid; gap: 0.4rem; }
+.fight-side { display: grid; grid-template-columns: minmax(4.5rem, 7rem) 1fr auto; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+.fight-side .meter-bar { width: auto; height: 0.7rem; }
+.fight-side.you .meter-bar > span { background: #2e8b57; }
+.fight-side.them .meter-bar > span { background: #c0392b; }
+.fight-log { min-height: 3.2rem; font-size: 0.92rem; }
+.fight-log p { margin: 0.15rem 0; }
+.fight-moves .action small { display: block; font-weight: 400; font-size: 0.78rem; opacity: 0.8; }
 .event .check.passed { color: #2e7d4f; }
 .event .check.locked { color: var(--muted); }
 .event button:disabled { opacity: 0.6; cursor: not-allowed; }

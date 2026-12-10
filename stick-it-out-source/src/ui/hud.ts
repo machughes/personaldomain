@@ -9,6 +9,7 @@ import { timeOfDayIcon } from './town/lighting';
 import { propertyChip } from './propertyPanel';
 import { goalChip } from './goalsPanel';
 import type { GameState } from '../engine/types';
+import { carrying } from '../engine/dealing';
 
 export function renderHud(el: HTMLElement, state: GameState, data: GameData): void {
   const { calendar, clock } = data.balance;
@@ -35,8 +36,22 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
       <span title="${names.karma}">☯ ${state.karma}</span>
       <span class="hud-job">👔 ${rank ? rank.title : 'Unemployed'}</span>
       ${propertyChip(state)}
+      ${streetChips(state, data)}
     </div>
     <div class="hud-row">${goalChip(state, data)}</div>`;
+}
+
+/** Heat and stash, only once you're in that line of work; a hurt warning when you can't work. */
+function streetChips(state: GameState, data: GameData): string {
+  const out: string[] = [];
+  const n = carrying(state);
+  if (n > 0) out.push(`<span class="hud-street" data-k="stash" title="What you're carrying">🎒 ${n}/${data.balance.dealing.carry}</span>`);
+  if (state.heat > 0) {
+    const hot = state.heat >= data.balance.dealing.jailHeat ? ' hot' : '';
+    out.push(`<span class="hud-street${hot}" data-k="heat" title="Police heat: cools off ${data.balance.dealing.heatDecay} a night">🚨 ${state.heat}</span>`);
+  }
+  if (state.health < data.balance.health.workMin) out.push('<span class="hud-street hot" title="Too hurt to work: sleep, eat, or first aid">🤕 hurt</span>');
+  return out.join('');
 }
 
 /** Little badges for today's coffee and the vehicle you ride. */

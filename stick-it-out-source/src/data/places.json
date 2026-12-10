@@ -150,5 +150,37 @@
     "color": "#8fa6bf",
     "open": true,
     "blurb": "A small apartment block with a doorman named Gus. Gus comes with it."
+  },
+  {
+    "id": "alley",
+    "name": "Crooked Alley",
+    "sign": "Alley",
+    "color": "#4a4458",
+    "open": true,
+    "blurb": "A man called Nickels leans on a dumpster like he owns it. He might."
+  },
+  {
+    "id": "lakeside",
+    "name": "Lakeside Bench",
+    "sign": "Bench",
+    "color": "#6f8f5a",
+    "open": true,
+    "blurb": "Ducks, joggers and a bench where people meet people they shouldn't."
+  },
+  {
+    "id": "fountain",
+    "name": "Fountain Square",
+    "sign": "Fountain",
+    "color": "#8fb7c9",
+    "open": true,
+    "blurb": "Uptown's fancy fountain. The coins in it are mostly from nervous people."
+  },
+  {
+    "id": "bus_plaza",
+    "name": "Bus Plaza Phone Booth",
+    "sign": "Phone",
+    "color": "#c0392b",
+    "open": true,
+    "blurb": "The last phone booth in Brickton. Nobody has called it in years. People still answer."
   }
 ]

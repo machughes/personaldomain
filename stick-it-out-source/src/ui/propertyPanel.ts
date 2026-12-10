@@ -3,7 +3,7 @@
 import type { Action } from '../engine/actions';
 import type { GameData, Property } from '../engine/dataTypes';
 import {
-  buyPropertyBlocker, collectBlocker, findProperty, isListed, managerBlocker, propertyName, REALTY,
+  buyPropertyBlocker, collectBlocker, findProperty, isListed, managerBlocker, propertyName, propertyPrice, REALTY,
   renovateBlocker, rentOf,
 } from '../engine/properties';
 import { money } from '../engine/text';
@@ -29,12 +29,13 @@ function house(property: Property, state: GameState, data: GameData, run: Run): 
   const id = property.id;
   const holding = state.properties[id];
   if (!holding) {
-    if (!isListed(state, property)) return [note('Not for sale right now. Someone lives here, probably.')];
-    const buy = actionButton(`Buy for $${money(property.price)}`, saleDetail(property), buyPropertyBlocker(state, data, property), () =>
+    const vic = vicNote(property, state, data);
+    if (!isListed(state, data, property)) return [note(vic ?? 'Not for sale right now. Someone lives here, probably.')];
+    const buy = actionButton(`Buy for $${money(propertyPrice(state, data, property))}`, saleDetail(property), buyPropertyBlocker(state, data, property), () =>
       run({ type: 'buyProperty', property: id }),
     );
     buy.classList.add('primary');
-    return [note('🪧 For sale.'), buy];
+    return [note(vic ?? '🪧 For sale.'), buy];
   }
   const rent = rentOf(property, holding);
   const out: HTMLElement[] = [note(`🔑 Yours · $${money(rent)} a month in rent${state.manager ? ' · managed by Marge' : ''}`)];
@@ -55,6 +56,15 @@ function house(property: Property, state: GameState, data: GameData, run: Run): 
     out.push(note('✨ Renovated.'));
   }
   return out;
+}
+
+/** Vic is sitting on it, or reselling it at a markup. */
+function vicNote(property: Property, state: GameState, data: GameData): string | null {
+  const day = state.vic.houses[property.id];
+  if (day === undefined) return null;
+  const left = data.balance.vic.resaleDays - (state.day - day);
+  if (left > 0) return `🎩 Vic Rentmore snapped this up. He'll flip it in ${left} day${left === 1 ? '' : 's'}, for more.`;
+  return `🎩 Vic Rentmore is flipping this one at $${money(propertyPrice(state, data, property))}. Up ${Math.round((data.balance.vic.markup - 1) * 100)}%.`;
 }
 
 /** "$110/month · pays for itself in about 16 months" */
@@ -80,12 +90,13 @@ function realty(state: GameState, data: GameData, run: Run): HTMLElement[] {
     if (holding) {
       out.push(actionButton(name, `🔑 yours · 📬 $${money(holding.mailbox)} in the mailbox`, 'Already yours', () => {}));
       out.at(-1)!.classList.add('owned');
-    } else if (!isListed(state, property)) {
-      out.push(actionButton(name, `🔒 listed once you've had $${money(property.listAt)}`, 'Not on the market yet', () =>
+    } else if (!isListed(state, data, property)) {
+      const vic = vicNote(property, state, data);
+      out.push(actionButton(name, vic ?? `🔒 listed once you've had $${money(property.listAt)}`, 'Not on the market yet', () =>
         run({ type: 'buyProperty', property: property.id }),
       ));
     } else {
-      out.push(actionButton(`Buy ${name}: $${money(property.price)}`, saleDetail(property), buyPropertyBlocker(state, data, property), () =>
+      out.push(actionButton(`Buy ${name}: $${money(propertyPrice(state, data, property))}`, vicNote(property, state, data) ?? saleDetail(property), buyPropertyBlocker(state, data, property), () =>
         run({ type: 'buyProperty', property: property.id }),
       ));
     }

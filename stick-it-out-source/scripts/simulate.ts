@@ -8,19 +8,22 @@ import { minutesLeft } from '../src/engine/calendar';
 import type { Career, StatId } from '../src/engine/dataTypes';
 import { missingStat } from '../src/engine/effects';
 import { needsText } from '../src/engine/requirements';
-import { buyBlocker, findItem, hasItem } from '../src/engine/items';
+import { buyBlocker, findItem, hasItem, itemPrice } from '../src/engine/items';
 import { applyBlocker, findCareer, shiftBlocker } from '../src/engine/jobs';
 import { moveCost } from '../src/engine/travel';
-import { buyPropertyBlocker, collectBlocker, isListed, managerBlocker, renovateBlocker, rentOf } from '../src/engine/properties';
+import { buyPropertyBlocker, collectBlocker, isListed, managerBlocker, propertyPrice, renovateBlocker, rentOf } from '../src/engine/properties';
 import { HOME } from '../src/engine/sleep';
 import { createNewGame } from '../src/engine/state';
-import { doorOf, findPath, type Direction } from '../src/engine/town';
+import { doorOf, findPath } from '../src/engine/town';
 import type { GameState } from '../src/engine/types';
 import { loadGameData } from '../src/engine/validate';
+import { dealingStep } from './simDealer';
+import { directionTo, median, numberArg } from './simUtil';
 
 const data = loadGameData();
 const games = numberArg('--games', 200);
 const days = numberArg('--days', 120);
+const dealer = process.argv.includes('--dealer');
 
 /** Training options per stat, best first: [activity, place]. */
 const TRAINING: Record<StatId, string[]> = {
@@ -54,6 +57,9 @@ interface GameStats {
   rentCash: number;
   propertyDays: number[];
   gigCash: number;
+  dealCash: number;
+  busts: number;
+  fightsLost: number;
   bought: string[];
   shifts: number;
   final: GameState;
@@ -62,7 +68,7 @@ interface GameStats {
 function playGame(seed: number, target: Career): GameStats {
   let s = createNewGame(data, { seed, playerName: 'Bot' });
   const out: GameStats = {
-    rankDays: [], firstJobDay: -1, cashAt: {}, everInDebt: false, passOuts: 0, firings: 0, rentCash: 0, propertyDays: [], gigCash: 0, bought: [], shifts: 0, final: s,
+    rankDays: [], firstJobDay: -1, cashAt: {}, everInDebt: false, passOuts: 0, firings: 0, rentCash: 0, propertyDays: [], gigCash: 0, dealCash: 0, busts: 0, fightsLost: 0, bought: [], shifts: 0, final: s,
   };
   const run = (action: Action): boolean => {
     const before = s;
@@ -70,6 +76,12 @@ function playGame(seed: number, target: Career): GameStats {
     if (!r.ok) return false;
     s = r.state;
     if (s.pendingEvent) s = mustAct(s, { type: 'choose', index: firstChoice(s) });
+    if (action.type === 'buyStash' || action.type === 'sellStash') out.dealCash += s.cash - before.cash;
+    if (action.type === 'sellStash' && Object.keys(s.stash).length === 0 && s.heat <= data.balance.dealing.heatAfterBust && before.heat > s.heat) out.busts++;
+    // Fights: the bot just swings until it's over.
+    const won = s.fightsWon;
+    for (let i = 0; i < 100 && s.fight; i++) s = mustAct(s, { type: 'fight', move: 'punch' });
+    if (s.fightsWon === won && s.health === data.balance.fights.wakeHealth && before.health !== s.health) out.fightsLost++;
     if (before.job && !s.job) out.firings++;
     if (action.type === 'move' && s.day !== before.day) out.passOuts++;
     if (action.type === 'work') out.shifts++;
@@ -149,6 +161,11 @@ function nextStep(s: GameState, target: Career, fits: Fits): { place: string; ac
   if (wantTarget && canJoinTarget && fits(target.place, data.balance.jobs.interviewMinutes, 0)) {
     if (applyBlocker(at(s, target.place), data, target) === null) return { place: target.place, action: { type: 'apply', career: target.id } };
   }
+  // Too hurt to work: patch up at the store.
+  if (s.health < data.balance.health.workMin && fits('store', 15, 0)) {
+    const aid = findActivity(data, 'store_first_aid')!;
+    if (activityBlocker(at(s, 'store'), data, aid) === null) return { place: 'store', action: { type: 'activity', id: aid.id } };
+  }
   const buy = shopping(s, target, fits) ?? landlord(s, fits);
   if (buy) return buy;
   if (!s.job && fits(diner.place, data.balance.jobs.interviewMinutes, 0)) {
@@ -159,6 +176,8 @@ function nextStep(s: GameState, target: Career, fits: Fits): { place: string; ac
     return { place: job.place, action: { type: 'work' } };
   }
   const early = job && s.job!.lastShiftDay !== s.day && s.minute < job.startHour * 60;
+  const deal = dealer && !early ? dealingStep(s, data, fits, at, RESERVE) : null;
+  if (deal) return deal;
   // An evening gig on the side, if there's a computer and time; nap at home until gigs open.
   const opens = data.balance.gigs.startHour * 60;
   for (const id of GIGS) {
@@ -203,7 +222,7 @@ function shopping(s: GameState, target: Career, fits: Fits): { place: string; ac
   wanted.push(...VEHICLES, ...EXTRAS);
   for (const id of wanted) {
     const item = findItem(data, id)!;
-    if (hasItem(s, data, id) || s.cash - item.price < SHOPPING_RESERVE) continue;
+    if (hasItem(s, data, id) || s.cash - itemPrice(s, data, item) < SHOPPING_RESERVE) continue;
     if (fits(item.place, data.balance.shopping.buyMinutes, 0) && buyBlocker(at(s, item.place), data, item) === null) {
       return { place: item.place, action: { type: 'buy', item: id } };
     }
@@ -230,7 +249,7 @@ function landlord(s: GameState, fits: Fits): { place: string; action: Action } |
     }
   }
   for (const p of data.properties) {
-    if (!s.properties[p.id] && isListed(s, p) && spare >= p.price && fits('realty', data.balance.properties.buyMinutes, 0) && buyPropertyBlocker(at(s, 'realty'), data, p) === null) {
+    if (!s.properties[p.id] && isListed(s, data, p) && spare >= propertyPrice(s, data, p) && fits('realty', data.balance.properties.buyMinutes, 0) && buyPropertyBlocker(at(s, 'realty'), data, p) === null) {
       return { place: 'realty', action: { type: 'buyProperty', property: p.id } };
     }
   }
@@ -257,28 +276,10 @@ function mustAct(s: GameState, action: Action): GameState {
   return r.state;
 }
 
-function directionTo(from: { x: number; y: number }, to: { x: number; y: number }): Direction {
-  if (to.x > from.x) return 'right';
-  if (to.x < from.x) return 'left';
-  return to.y > from.y ? 'down' : 'up';
-}
-
-function numberArg(flag: string, fallback: number): number {
-  const i = process.argv.indexOf(flag);
-  const v = i >= 0 ? Number(process.argv[i + 1]) : NaN;
-  return Number.isFinite(v) && v > 0 ? Math.floor(v) : fallback;
-}
-
-function median(values: number[]): number {
-  if (values.length === 0) return NaN;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)]!;
-}
-
 const pct = (n: number): string => `${Math.round((n / games) * 100)}%`;
 const fmt = (n: number): string => (Number.isNaN(n) ? '—' : Math.round(n).toLocaleString('en-US'));
 
-console.log(`Simulating ${games} games × ${days} days per career (bot keeps $${RESERVE} for rent).\n`);
+console.log(`Simulating ${games} games × ${days} days per career (bot keeps $${RESERVE} for rent)${dealer ? ', dealing after work' : ''}.\n`);
 for (const career of data.careers) {
   const results = Array.from({ length: games }, (_, i) => playGame(i + 1, career));
   console.log(`== ${career.name} ==`);
@@ -304,5 +305,10 @@ for (const career of data.careers) {
   console.log(`  Property bought    1st day ${nth(1)} · 2nd day ${nth(2)} · 4th day ${nth(4)} · 6th day ${nth(6)}`);
   const years = days / (data.balance.calendar.daysPerMonth * data.balance.calendar.months.length);
   console.log(`  Gig income         median $${fmt(median(results.map((r) => r.gigCash / years)))} a year`);
+  console.log(
+    `  Street             fights won ${fmt(median(finals.map((f) => f.fightsWon)))} · lost ${fmt(median(results.map((r) => r.fightsLost)))}` +
+      (dealer ? ` · dealing $${fmt(median(results.map((r) => r.dealCash / years)))} a year · busts ${fmt(median(results.map((r) => r.busts)))} · karma ${fmt(median(finals.map((f) => f.karma)))}` : '') +
+      ` · Vic owns ${fmt(median(finals.map((f) => Object.keys(f.vic.houses).length)))}`,
+  );
   console.log(`  Bought             ${data.items.map((i) => `${i.id} ${owned(i.id)}`).filter((t) => !t.endsWith(' 0%')).join(' · ') || 'nothing'}\n`);
 }

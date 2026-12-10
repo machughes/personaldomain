@@ -1,3 +1,4 @@
+import type { Dealing, DealingBalance, FightBalance, HealthBalance, Opponent, VicBalance } from './streetTypes';
 // Shapes of the JSON files in src/data/, after validation.
 
 export const STAT_IDS = ['strength', 'smarts', 'charm'] as const;
@@ -53,6 +54,12 @@ export interface Balance {
     /** One manager for all your properties: a signing fee, then a cut of every rent day. */
     manager: { fee: number; cut: number; hireMinutes: number };
   };
+  fights: FightBalance;
+  health: HealthBalance;
+  dealing: DealingBalance;
+  vic: VicBalance;
+  /** Shop prices move with karma: ±this share at the karma extremes, scaled in between. */
+  karmaPrices: number;
 }
 
 export const MOVE_MODES = ['walk', 'sprint'] as const;
@@ -178,9 +185,11 @@ export type GoalCheck =
   | { type: 'gig' }
   | { type: 'properties'; count: number }
   | { type: 'renovated'; count: number }
-  | { type: 'manager' };
+  | { type: 'manager' }
+  | { type: 'fightsWon'; count: number }
+  | { type: 'vicBeaten'; count: number };
 export const GOAL_TYPES = [
-  'hired', 'cash', 'netWorth', 'stat', 'anyStat', 'allStats', 'rank', 'topRank', 'slot', 'homeGear', 'gig', 'properties', 'renovated', 'manager',
+  'hired', 'cash', 'netWorth', 'stat', 'anyStat', 'allStats', 'rank', 'topRank', 'slot', 'homeGear', 'gig', 'properties', 'renovated', 'manager', 'fightsWon', 'vicBeaten',
 ] as const;
 
 export interface Goal {
@@ -252,6 +261,8 @@ export interface WorkChoice {
   effects: WorkEffects;
   /** A skill check: the choice is locked unless you have these levels. */
   requires?: Partial<Stats>;
+  /** Picking it starts a fight with this opponent. */
+  fight?: string;
 }
 
 export interface WorkEvent {
@@ -266,23 +277,8 @@ export interface WorkEvent {
   choices?: WorkChoice[];
 }
 
-/** Every message key the engine uses; validate.ts checks each one exists. */
-export const MESSAGE_KEYS = [
-  'gain', 'loss', 'paid', 'spent',
-  'sleepWell', 'sleepLate', 'wakeAfterPassOut', 'newMonth', 'newYear', 'rentPaid', 'rentShort',
-  'unknownActivity', 'needStat', 'needCash', 'tooTired', 'tooLate',
-  'notHere', 'closed', 'mustBeHome', 'blocked', 'tooTiredToSprint', 'gettingLate', 'passedOut', 'passOutRobbed',
-  'arrival',
-  'welcomeBack',
-  'hired', 'quit', 'alreadyHired', 'notHired', 'needForJob', 'paycheck', 'tips', 'promoted', 'promotionNudge',
-  'warning', 'fired', 'raise', 'promotionProgress', 'shiftNotYet', 'lateForShift', 'noNeedToWait', 'waitedForShift', 'goalDone', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
-  'xpGain', 'levelUp',
-  'needItem', 'tooJittery', 'buzzed', 'bought', 'replaced', 'alreadyOwn', 'unknownItem', 'gearTrains',
-  'gigTooEarly', 'doneToday', 'gigDone',
-  'propertyBought', 'propertyOwned', 'propertyNotListed', 'notYourProperty', 'mailboxEmpty', 'rentCollected',
-  'renovated', 'alreadyRenovated', 'managerHired', 'managerAlready', 'needProperty', 'rentToMailboxes', 'rentFromManager',
-] as const;
-export type MessageKey = (typeof MESSAGE_KEYS)[number];
+export { MESSAGE_KEYS, type MessageKey } from './messageKeys';
+import type { MessageKey } from './messageKeys';
 
 /** Stats and other meters that show up in "+1 Strength" lines. */
 export const NAMED_STATS = [...STAT_IDS, 'karma', 'health'] as const;
@@ -304,6 +300,8 @@ export interface GameData {
   items: Item[];
   properties: Property[];
   goals: Goal[];
+  opponents: Opponent[];
+  dealing: Dealing;
 }
 
 /** Data file names, by key of GameData. */
@@ -318,4 +316,6 @@ export const DATA_FILES: Record<keyof GameData, string> = {
   items: 'items.json',
   properties: 'properties.json',
   goals: 'goals.json',
+  opponents: 'fights.json',
+  dealing: 'dealing.json',
 };

@@ -9,6 +9,7 @@ import { moveCost } from '../engine/travel';
 import { renderHud } from './hud';
 import { bindKeyboard, buildDpad } from './input';
 import { renderEventDialog } from './eventDialog';
+import { renderFightDialog } from './fightDialog';
 import { formatDate } from '../engine/calendar';
 import { celebrationFor, showCelebration } from './celebrate';
 import { showNightfall } from './nightfall';
@@ -128,7 +129,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   function render(): void {
     renderHud(hud, state, data);
     renderPlacePanel(panel, panelPlace, state, data, run, closePanel);
-    renderEventDialog(eventEl, state, data, run);
+    if (!renderFightDialog(eventEl, state, data, run)) renderEventDialog(eventEl, state, data, run);
     renderGoals(goalsEl, goalsOpen, state, data, () => {
       goalsOpen = false;
       render();

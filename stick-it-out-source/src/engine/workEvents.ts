@@ -5,6 +5,7 @@ import { applyWorkEffects } from './promotion';
 import type { Rng } from './rng';
 import { needsText } from './requirements';
 import { message } from './text';
+import { beginFight, findOpponent } from './fights';
 import type { ActionResult, GameState } from './types';
 
 export function findWorkEvent(data: GameData, id: string): WorkEvent | undefined {
@@ -35,5 +36,7 @@ export function chooseEventOption(state: GameState, data: GameData, index: numbe
   const need = needsText(state, data, choice.requires);
   if (need) return { ok: false, error: message(data, 'needStat', { need }) };
   const result = applyWorkEffects({ ...state, pendingEvent: null }, data, choice.effects);
-  return { ok: true, state: result.state, messages: [choice.text, ...result.messages] };
+  const opponent = choice.fight ? findOpponent(data, choice.fight) : undefined;
+  const next = opponent ? beginFight(result.state, opponent, 'work') : result.state;
+  return { ok: true, state: next, messages: [choice.text, ...result.messages, ...(opponent ? [opponent.intro] : [])] };
 }

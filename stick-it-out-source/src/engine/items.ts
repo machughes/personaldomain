@@ -39,6 +39,13 @@ export function itemBlocker(state: GameState, data: GameData, needs: string | un
   return message(data, 'needItem', { item: item ? itemName(item) : needs });
 }
 
+/** Shopkeepers like nice people: good karma knocks up to balance.karmaPrices off, bad karma adds it. */
+export function itemPrice(state: GameState, data: GameData, item: Item): number {
+  const { karma, karmaPrices } = data.balance;
+  const lean = state.karma >= 0 ? state.karma / karma.max : -state.karma / karma.min;
+  return Math.max(1, Math.round(item.price * (1 - lean * karmaPrices)));
+}
+
 export function buyBlocker(state: GameState, data: GameData, item: Item): string | null {
   const where = placeBlocker(state, data, item.place);
   if (where) return where;
@@ -48,7 +55,8 @@ export function buyBlocker(state: GameState, data: GameData, item: Item): string
   }
   const need = needsText(state, data, item.requires);
   if (need) return message(data, 'needStat', { need });
-  if (state.cash < item.price) return message(data, 'needCash', { amount: money(item.price), cash: money(state.cash) });
+  const price = itemPrice(state, data, item);
+  if (state.cash < price) return message(data, 'needCash', { amount: money(price), cash: money(state.cash) });
   return effortBlocker(state, data, data.balance.shopping.buyMinutes, 0);
 }
 
@@ -59,12 +67,13 @@ export function buyItem(state: GameState, data: GameData, itemId: string): Actio
   if (blocker) return { ok: false, error: blocker };
 
   const old = ownedInSlot(state, data, item.slot);
-  const messages = [message(data, 'bought', { item: itemName(item), amount: money(item.price) })];
+  const price = itemPrice(state, data, item);
+  const messages = [message(data, 'bought', { item: itemName(item), amount: money(price) })];
   if (old) messages.push(message(data, 'replaced', { item: itemName(old) }));
   const bonus = (item.maxEnergy ?? 0) - (old?.maxEnergy ?? 0);
   const next: GameState = {
     ...state,
-    cash: state.cash - item.price,
+    cash: state.cash - price,
     minute: state.minute + data.balance.shopping.buyMinutes,
     owned: [...state.owned.filter((id) => id !== old?.id), item.id],
     maxEnergy: state.maxEnergy + bonus,

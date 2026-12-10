@@ -56,7 +56,7 @@ export function validateCareers(
   return c.errors;
 }
 
-export function validateWorkEvents(raw: unknown, careerIds: ReadonlySet<string>): string[] {
+export function validateWorkEvents(raw: unknown, careerIds: ReadonlySet<string>, opponentIds: ReadonlySet<string> = new Set()): string[] {
   const c = new Checker('workEvents.json');
   const list = c.arr(raw, '', 1);
   if (!list) return c.errors;
@@ -83,7 +83,8 @@ export function validateWorkEvents(raw: unknown, careerIds: ReadonlySet<string>)
         const cp = `${path}.choices[${j}]`;
         const choice = c.obj(ch, cp);
         if (!choice) return;
-        c.onlyKeys(choice, cp, ['label', 'text', 'effects', 'requires'], 'field');
+        c.onlyKeys(choice, cp, ['label', 'text', 'effects', 'requires', 'fight'], 'field');
+        if (choice.fight !== undefined) c.oneOf(choice.fight, `${cp}.fight`, [...opponentIds], 'opponent');
         c.str(choice.label, `${cp}.label`);
         if (choice.requires !== undefined) {
           const req = c.obj(choice.requires, `${cp}.requires`);

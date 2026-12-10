@@ -121,3 +121,16 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - `properties.ts`: buy (at the door or the realty office), collect the mailbox, renovate, hire the manager, and `payRent`, which `sleep.ts` calls on the 1st of each month.
   - `act()` raises `peakCash` after any action that leaves you with more cash.
   - UI: `propertyPanel.ts` (house and realty panels, HUD chip) and `town/marks.ts` (FOR SALE, 🔑 and 📬 over the houses, drawn each frame).
+- Fights (`fights.ts`, `fightEnd.ts`):
+  - `fights.json` lists opponents: where they turn up (`bar`, `street`, or `special` for work events and Vic), the Strength range they suit, and their health, punch power, cash and Strength XP.
+  - `startBarFight` and `challengeVic` start a fight at the bar; a work event choice with `fight` starts one with that opponent; a sale can turn into a street fight (`dealing.ts`). All of them set `GameState.fight`, and `act()` then refuses everything except `{ type: 'fight', move }` (punch, block or run). The fight dialog (`src/ui/fightDialog.ts`) takes over the event pop-up.
+  - Winning pays cash, Strength XP and `fightsWon`; an overkill finishing punch can cost karma. Losing costs a share of your cash, the clinic bill and three hours, and leaves you at `fights.wakeHealth`; past bedtime you wake up at home (`wakeAtHome` in `sleep.ts`). Losing a street fight loses your stash too.
+  - Below `balance.health.workMin` you can't work a shift or start a fight. Sleep, the diner meal or first aid at Hal's fix it.
+- Karma: `itemPrice` in `items.ts` takes up to `balance.karmaPrices` off shop prices for good karma and adds it for bad. Use it, not `item.price`, wherever a price is shown or paid.
+- Dealer path (`dealing.ts`, data in `dealing.json`):
+  - Nickels in Crooked Alley (`dealing.contact`) sells from `balance.dealing.contactHour`, and refuses players whose karma is above `maxKarma`. You carry at most `carry` units.
+  - Spots (Lakeside Bench, Fountain Square, the Bus Plaza phone booth) each have a taste (`bias`) per product. `GameState.market` holds today's multipliers, rolled each morning by `overnightStreet`, which also cools `heat`. A missing multiplier counts as 1.
+  - Selling sells the whole stack of one product, adds its heat, costs karma, then rolls for a bust (`heat × bustPerHeat`: a fine, everything confiscated, and a night in jail at `jailHeat`) or a mugging (a street fight).
+  - Heat per unit, decay per night and the margins set how much dealing pays. `npm run simulate -- --dealer` makes the bots deal after work and reports dealing income, busts and karma.
+- Vic Rentmore (`vic.ts`): `GameState.vic`. He turns up when you buy your first house. On the 1st of each month he may buy each listed house you don't own (`vic.buyChance`); `isListed` hides it for `resaleDays`, then `propertyPrice` sells it at `markup`. Beat him at the bar (Strength `fightLevel`) and he skips buying for a month; `vic.lastFight` is the day you last beat him.
+- Street art (`src/ui/town/buildings/street.ts`): the alley, bench, fountain and phone booth. `streetPanel.ts` adds the bar's fight buttons, the alley's shop and each spot's prices to the place panel. The HUD shows 🎒 stash, 🚨 heat and 🤕 when you're too hurt to work. A 🎩 on the map marks a house Vic is sitting on.

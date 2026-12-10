@@ -58,6 +58,10 @@ export function goalStatus(state: GameState, data: GameData, check: GoalCheck): 
       return count(Object.values(state.properties).filter((h) => h.renovated).length, check.count);
     case 'manager':
       return { done: state.manager };
+    case 'fightsWon':
+      return count(state.fightsWon, check.count);
+    case 'vicBeaten':
+      return count(state.vic.beaten, check.count);
   }
 }
 

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "darts_dave",
+    "name": "Darts Dave",
+    "intro": "Darts Dave says you bumped his elbow. You were across the room.",
+    "strength": 2,
+    "health": 40,
+    "power": 6,
+    "cash": [10, 30],
+    "xp": 15,
+    "where": "bar",
+    "level": [1, 6]
+  },
+  {
+    "id": "mic_drop_marla",
+    "name": "Mic-Drop Marla",
+    "intro": "Marla didn't like your karaoke. She liked it so little she's rolling up her sleeves.",
+    "strength": 5,
+    "health": 55,
+    "power": 8,
+    "cash": [20, 45],
+    "xp": 25,
+    "where": "bar",
+    "level": [3, 10]
+  },
+  {
+    "id": "big_lou",
+    "name": "Big Lou",
+    "intro": "Big Lou is the size of a vending machine and twice as moody.",
+    "strength": 10,
+    "health": 80,
+    "power": 11,
+    "cash": [35, 70],
+    "xp": 45,
+    "where": "bar",
+    "level": [7, 15]
+  },
+  {
+    "id": "tank_top_terry",
+    "name": "Tank Top Terry",
+    "intro": "Tank Top Terry flexes so hard a button flies off a shirt across the room. Not his shirt.",
+    "strength": 16,
+    "health": 110,
+    "power": 14,
+    "cash": [60, 120],
+    "xp": 80,
+    "where": "bar",
+    "level": [12, 25]
+  },
+  {
+    "id": "the_accountant",
+    "name": "The Accountant",
+    "intro": "A quiet man in a cardigan folds his glasses. The regulars back away. They know.",
+    "strength": 24,
+    "health": 150,
+    "power": 18,
+    "cash": [100, 200],
+    "xp": 130,
+    "where": "bar",
+    "level": [20, 999]
+  },
+  {
+    "id": "corner_kid",
+    "name": "A kid in a hoodie",
+    "intro": "A kid in a hoodie decides your stash would look better in his pockets.",
+    "strength": 3,
+    "health": 45,
+    "power": 7,
+    "cash": [15, 40],
+    "xp": 20,
+    "where": "street",
+    "level": [1, 9]
+  },
+  {
+    "id": "rocco",
+    "name": "Rocco the Rival",
+    "intro": "Rocco says this is his corner. He says it with his fists.",
+    "strength": 12,
+    "health": 90,
+    "power": 12,
+    "cash": [50, 100],
+    "xp": 50,
+    "where": "street",
+    "level": [7, 999]
+  },
+  {
+    "id": "list_guy",
+    "name": "The guy who's \"on the list\"",
+    "intro": "He is not on the list. He disagrees, with his fists.",
+    "strength": 4,
+    "health": 50,
+    "power": 8,
+    "cash": [10, 25],
+    "xp": 20,
+    "where": "special",
+    "level": [1, 999]
+  },
+  {
+    "id": "pool_brawler",
+    "name": "A pool-cue brawler",
+    "intro": "He turns around with half a pool cue and a lot of opinions.",
+    "strength": 8,
+    "health": 70,
+    "power": 10,
+    "cash": [0, 20],
+    "xp": 30,
+    "where": "special",
+    "level": [1, 999]
+  },
+  {
+    "id": "vic",
+    "name": "Vic Rentmore",
+    "intro": "Vic Rentmore takes off his gold watch, hands it to a man you've never seen, and cracks his knuckles.",
+    "strength": 15,
+    "health": 140,
+    "power": 15,
+    "cash": [250, 250],
+    "xp": 150,
+    "where": "special",
+    "level": [1, 999]
+  }
+]

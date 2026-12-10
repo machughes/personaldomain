@@ -84,5 +84,55 @@
       "cut": 0.15,
       "hireMinutes": 30
     }
-  }
+  },
+  "fights": {
+    "punchBase": 8,
+    "punchPerStrength": 1.5,
+    "luck": 0.35,
+    "blockTaken": 0.35,
+    "counterChance": 0.35,
+    "runBase": 0.45,
+    "runPerLevel": 0.05,
+    "roundMinutes": 5,
+    "roundEnergy": 4,
+    "loseCashShare": 0.15,
+    "loseCashMax": 80,
+    "clinicBill": 90,
+    "loseMinutes": 180,
+    "wakeHealth": 25,
+    "overkill": 15,
+    "tooFarChance": 0.3,
+    "tooFarKarma": -5,
+    "barKarma": -2,
+    "barMinutes": 20
+  },
+  "health": {
+    "workMin": 30
+  },
+  "dealing": {
+    "carry": 10,
+    "contactHour": 18,
+    "maxKarma": 40,
+    "karmaPerSale": -2,
+    "marketSwing": 0.25,
+    "charmPerLevel": 0.01,
+    "charmCap": 0.2,
+    "heatDecay": 6,
+    "bustPerHeat": 0.004,
+    "fineBase": 50,
+    "finePerHeat": 4,
+    "heatAfterBust": 10,
+    "jailHeat": 60,
+    "muggingChance": 0.07,
+    "sellMinutes": 20,
+    "buyMinutes": 15
+  },
+  "vic": {
+    "buyChance": 0.15,
+    "resaleDays": 20,
+    "markup": 1.2,
+    "fightLevel": 12,
+    "rematchDays": 10
+  },
+  "karmaPrices": 0.1
 }

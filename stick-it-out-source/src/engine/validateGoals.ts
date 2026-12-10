@@ -7,7 +7,7 @@ const CHECK_FIELDS: Record<(typeof GOAL_TYPES)[number], string[]> = {
   hired: [], topRank: [], gig: [], manager: [],
   cash: ['amount'], netWorth: ['amount'],
   stat: ['stat', 'level'], anyStat: ['level'], allStats: ['level'],
-  rank: ['rank'], slot: ['slot'], homeGear: ['count'], properties: ['count'], renovated: ['count'],
+  rank: ['rank'], slot: ['slot'], homeGear: ['count'], properties: ['count'], renovated: ['count'], fightsWon: ['count'], vicBeaten: ['count'],
 };
 
 export function validateGoals(raw: unknown): string[] {

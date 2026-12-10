@@ -1,7 +1,7 @@
 // The game state. Plain JSON, so it saves and loads as is (see save.ts).
 import type { Stats } from './dataTypes';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface GameState {
   version: number;
@@ -47,6 +47,38 @@ export interface GameState {
   manager: boolean;
   /** The most cash you've ever had; houses go on the market as it grows. */
   peakCash: number;
+  /** A fight in progress; everything else waits until it's over. */
+  fight: Fight | null;
+  fightsWon: number;
+  /** Police attention from dealing, 0–100. Cools off each night. */
+  heat: number;
+  /** Product units you're carrying, by product id. */
+  stash: Record<string, number>;
+  /** Today's street price multipliers: spot place id → product id → multiplier. Rolled each morning. */
+  market: Record<string, Record<string, number>>;
+  vic: VicState;
+}
+
+export interface Fight {
+  opponent: string;
+  /** The opponent's health left. */
+  health: number;
+  round: number;
+  /** What started it: a bar brawl, a deal gone wrong, a work event, or Vic. */
+  source: 'bar' | 'street' | 'work' | 'vic';
+  /** What happened last round, shown in the fight dialog. */
+  last: string[];
+}
+
+export interface VicState {
+  /** Vic notices you once you own a house. */
+  active: boolean;
+  /** Houses Vic owns: property id → the day he bought it. */
+  houses: Record<string, number>;
+  /** Times you've beaten him. */
+  beaten: number;
+  /** Day you last beat him; -1 for never. He won't rematch or buy houses for a while after. */
+  lastFight: number;
 }
 
 export interface Holding {

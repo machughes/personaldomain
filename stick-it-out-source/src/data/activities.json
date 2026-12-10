@@ -388,5 +388,17 @@
     },
     "coffee": true,
     "doneText": "You finish the crossword. Most of it. Some of it."
+  },
+  {
+    "id": "store_first_aid",
+    "place": "store",
+    "name": "Buy a first-aid kit and patch up",
+    "minutes": 15,
+    "energy": 0,
+    "cash": -25,
+    "gains": {
+      "health": 40
+    },
+    "doneText": "Bandages, ointment and a lollipop. You feel mostly in one piece."
   }
 ]

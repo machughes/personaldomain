@@ -10,7 +10,9 @@ export interface Mark {
   x: number;
   y: number;
   w: number;
-  kind: 'sale' | 'owned';
+  /** 'vic': Vic Rentmore is sitting on it. A 'sale' he is flipping says so on the sign. */
+  kind: 'sale' | 'owned' | 'vic';
+  label?: string;
   mail: boolean;
 }
 
@@ -21,7 +23,9 @@ export function propertyMarks(state: GameState, data: GameData): Mark[] {
     if (!b) continue;
     const holding = state.properties[property.id];
     if (holding) marks.push({ x: b.x, y: b.y, w: b.w, kind: 'owned', mail: holding.mailbox > 0 && !state.manager });
-    else if (isListed(state, property)) marks.push({ x: b.x, y: b.y, w: b.w, kind: 'sale', mail: false });
+    else if (isListed(state, data, property)) {
+      marks.push({ x: b.x, y: b.y, w: b.w, kind: 'sale', mail: false, label: state.vic.houses[property.id] !== undefined ? `VIC +${Math.round((data.balance.vic.markup - 1) * 100)}%` : undefined });
+    } else if (state.vic.houses[property.id] !== undefined) marks.push({ x: b.x, y: b.y, w: b.w, kind: 'vic', mail: false });
   }
   return marks;
 }
@@ -45,7 +49,10 @@ export function drawMarks(ctx: CanvasRenderingContext2D, marks: Mark[], toScreen
       ctx.stroke();
       ctx.fillStyle = '#b3261e';
       ctx.font = `800 ${Math.round(t * 0.26)}px system-ui, sans-serif`;
-      ctx.fillText('FOR SALE', p.x, p.y - h * 0.3 + h / 2 + 1);
+      ctx.fillText(m.label ?? 'FOR SALE', p.x, p.y - h * 0.3 + h / 2 + 1);
+    } else if (m.kind === 'vic') {
+      ctx.font = `${Math.round(t * 0.5)}px system-ui, sans-serif`;
+      ctx.fillText('🎩', p.x, p.y + t * 0.05);
     } else {
       ctx.font = `${Math.round(t * 0.45)}px system-ui, sans-serif`;
       ctx.fillText('🔑', p.x - (m.mail ? t * 0.3 : 0), p.y + t * 0.05);
