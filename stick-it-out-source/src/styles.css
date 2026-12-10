@@ -208,3 +208,51 @@ h1 {
 .log { list-style: none; padding: 0; margin: 0.25rem 0 0; }
 .log li { padding: 0.35rem 0; border-bottom: 1px dashed #d9d2c3; color: var(--muted); }
 .log li.fresh { color: var(--ink); font-weight: 600; }
+
+/* Jobs in the place panel */
+.job {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+  border: 2px dashed #d9d2c3;
+  border-radius: 10px;
+}
+.job-title { margin: 0; font-weight: 700; }
+.job-progress { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.hud-job { font-weight: 600; }
+
+/* Work events waiting for a choice */
+.event {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.25rem max(1.25rem, calc(50% - 14rem));
+  background: rgba(29, 29, 31, 0.55);
+}
+.event[hidden] { display: none; }
+.event > * { margin: 0; }
+.event-kicker {
+  align-self: flex-start;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 99px;
+}
+.event-text {
+  padding: 0.9rem 1rem;
+  font-size: 1.05rem;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+.event-choices { display: grid; gap: 0.5rem; }
+.event-choices .action { justify-content: center; font-weight: 600; background: #fff; }

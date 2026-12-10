@@ -23,6 +23,18 @@ export interface Balance {
   movement: Record<MoveMode, { minutesPerTile: number; energyPerTile: number }>;
   /** Staying out until bedtime: you wake up at home, minus up to this much cash. */
   passOut: { cashLost: number };
+  jobs: {
+    /** Time it takes to get hired. */
+    interviewMinutes: number;
+    /** Warnings before you're fired. */
+    maxWarnings: number;
+    /** Clean shifts in a row that wipe away one warning. */
+    shiftsToClearWarning: number;
+    /** Chance of a work event after a shift (0–1). */
+    eventChance: number;
+    /** Tips vary by up to this share either way (0–1). */
+    tipsVariance: number;
+  };
 }
 
 export const MOVE_MODES = ['walk', 'sprint'] as const;
@@ -90,6 +102,59 @@ export interface Activity {
   doneText: string;
 }
 
+/** Changes to the player. Stats, karma, health and energy add; cash adds. */
+export type Effects = Partial<Stats> & { karma?: number; health?: number; energy?: number; cash?: number };
+
+/** What a work event can do: Effects plus job changes. */
+export type WorkEffects = Effects & {
+  /** Adds to your pay multiplier: 0.1 is a 10% raise. */
+  raise?: number;
+  /** Counts as this many extra shifts toward promotion. */
+  promotionProgress?: number;
+  warning?: number;
+};
+
+export const EFFECT_KEYS = [...STAT_IDS, 'karma', 'health', 'energy', 'cash'] as const;
+export const WORK_EFFECT_KEYS = [...EFFECT_KEYS, 'raise', 'promotionProgress', 'warning'] as const;
+
+export interface Rank {
+  title: string;
+  pay: number;
+  requires: Partial<Stats>;
+  /** Shifts at this rank before promotion; 0 for the top rank. */
+  shiftsToPromote: number;
+}
+
+export interface Career {
+  id: string;
+  place: string;
+  name: string;
+  minutes: number;
+  energy: number;
+  /** Tips per point of Charm per shift, if this job gets tips. */
+  tipsPerCharm?: number;
+  shiftText: string;
+  ranks: Rank[];
+}
+
+export interface WorkChoice {
+  label: string;
+  text: string;
+  effects: WorkEffects;
+}
+
+export interface WorkEvent {
+  id: string;
+  /** Careers it can happen in; empty means any. */
+  careers: string[];
+  weight: number;
+  text: string;
+  /** Either effects that happen right away... */
+  effects?: WorkEffects;
+  /** ...or choices for the player. */
+  choices?: WorkChoice[];
+}
+
 /** Every message key the engine uses; validate.ts checks each one exists. */
 export const MESSAGE_KEYS = [
   'gain', 'loss', 'paid', 'spent',
@@ -97,6 +162,8 @@ export const MESSAGE_KEYS = [
   'unknownActivity', 'needStat', 'needCash', 'tooTired', 'tooLate',
   'notHere', 'closed', 'mustBeHome', 'blocked', 'tooTiredToSprint', 'gettingLate', 'passedOut', 'passOutRobbed',
   'arrival',
+  'hired', 'quit', 'alreadyHired', 'notHired', 'needForJob', 'paycheck', 'tips', 'promoted', 'promotionNudge',
+  'warning', 'fired', 'raise', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
 ] as const;
 export type MessageKey = (typeof MESSAGE_KEYS)[number];
 
@@ -115,6 +182,8 @@ export interface GameData {
   places: Place[];
   activities: Activity[];
   town: Town;
+  careers: Career[];
+  workEvents: WorkEvent[];
 }
 
 /** Data file names, by key of GameData. */
@@ -124,4 +193,6 @@ export const DATA_FILES: Record<keyof GameData, string> = {
   places: 'places.json',
   activities: 'activities.json',
   town: 'town.json',
+  careers: 'careers.json',
+  workEvents: 'workEvents.json',
 };

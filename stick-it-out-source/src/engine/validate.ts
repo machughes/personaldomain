@@ -1,6 +1,7 @@
 // Validates every data file and hands out typed GameData.
 import { DATA_FILES, type GameData } from './dataTypes';
 import { rawData } from './rawData';
+import { validateCareers, validateWorkEvents } from './validateJobs';
 import { validateTown } from './validateTown';
 import { validateActivities, validateBalance, validateMessages, validatePlaces } from './validateFiles';
 
@@ -14,6 +15,9 @@ export function validateGameData(raw: Record<string, unknown>): string[] {
   ];
   errors.push(...validateActivities(raw.activities, placeIds));
   errors.push(...validateTown(raw.town, placeIds));
+  const careerIds = new Set<string>();
+  errors.push(...validateCareers(raw.careers, placeIds, careerIds));
+  errors.push(...validateWorkEvents(raw.workEvents, careerIds));
   return errors;
 }
 

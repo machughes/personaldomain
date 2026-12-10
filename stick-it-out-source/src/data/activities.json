@@ -6,8 +6,22 @@
     "minutes": 120,
     "energy": 25,
     "cash": -15,
-    "gains": { "strength": 1 },
+    "gains": {
+      "strength": 1
+    },
     "doneText": "You lift things up and put them down. Your arms feel like noodles, but stronger noodles."
+  },
+  {
+    "id": "gym_trainer",
+    "place": "gym",
+    "name": "Session with a trainer",
+    "minutes": 120,
+    "energy": 30,
+    "cash": -35,
+    "gains": {
+      "strength": 2
+    },
+    "doneText": "A trainer named Brick yells encouragement at you for two hours. It works."
   },
   {
     "id": "library_study",
@@ -16,8 +30,22 @@
     "minutes": 180,
     "energy": 20,
     "cash": 0,
-    "gains": { "smarts": 1 },
+    "gains": {
+      "smarts": 1
+    },
     "doneText": "Three hours with a textbook. Some of it even stayed in."
+  },
+  {
+    "id": "library_class",
+    "place": "library",
+    "name": "Take a night class",
+    "minutes": 180,
+    "energy": 25,
+    "cash": -35,
+    "gains": {
+      "smarts": 2
+    },
+    "doneText": "Community college, room 4B. You learn things and also where the good vending machine is."
   },
   {
     "id": "bar_drink",
@@ -26,18 +54,22 @@
     "minutes": 60,
     "energy": 10,
     "cash": -8,
-    "gains": { "charm": 1 },
+    "gains": {
+      "charm": 1
+    },
     "doneText": "You tell a story. Two people laugh. One of them on purpose."
   },
   {
-    "id": "diner_dishes",
-    "place": "diner",
-    "name": "Wash dishes for cash",
-    "minutes": 240,
-    "energy": 30,
-    "cash": 40,
-    "gains": {},
-    "doneText": "Four hours of plates. Dot hands you two twenties and a free pickle."
+    "id": "bar_karaoke",
+    "place": "bar",
+    "name": "Sing karaoke",
+    "minutes": 120,
+    "energy": 20,
+    "cash": -20,
+    "gains": {
+      "charm": 2
+    },
+    "doneText": "You sing a power ballad badly but with total commitment. The room loves it."
   },
   {
     "id": "home_nap",
@@ -48,5 +80,17 @@
     "cash": 0,
     "gains": {},
     "doneText": "You wake up with a mattress print on your face, feeling better."
+  },
+  {
+    "id": "diner_meal",
+    "place": "diner",
+    "name": "Eat a hot meal",
+    "minutes": 30,
+    "energy": -10,
+    "cash": -8,
+    "gains": {
+      "health": 15
+    },
+    "doneText": "Meatloaf, mashed potatoes and coffee that could strip paint. You feel human again."
   }
 ]

@@ -15,11 +15,13 @@ describe('doActivity', () => {
     expect(messages).toContain('-$15');
   });
 
-  it('pays for work', () => {
-    const s = at(newGame(), 'diner');
-    const { state, messages } = ok(doActivity(s, data, 'diner_dishes'));
-    expect(state.cash).toBe(s.cash + 40);
-    expect(messages).toContain('+$40');
+  it('can restore energy and health', () => {
+    const s = { ...at(newGame(), 'diner'), energy: 50, health: 60 };
+    const { state, messages } = ok(doActivity(s, data, 'diner_meal'));
+    expect(state.energy).toBe(60);
+    expect(state.health).toBe(75);
+    expect(state.cash).toBe(s.cash - 8);
+    expect(messages).toContain('+15 Health');
   });
 
   it('does not change the state it was given', () => {
@@ -52,7 +54,7 @@ describe('doActivity', () => {
 
   it('refuses when there is not enough time before 2am', () => {
     const late = { ...newGame(), minute: 25 * 60 };
-    const r = doActivity(at(late, 'diner'), data, 'diner_dishes');
+    const r = doActivity(at(late, 'library'), data, 'library_study');
     expect(r).toEqual({ ok: false, error: 'Not enough time left today. You have to be in bed by 2:00am.' });
     expect(doActivity(at(late, 'bar'), data, 'bar_drink').ok).toBe(true);
   });
@@ -88,21 +90,21 @@ describe('doActivity', () => {
   });
 
   it('lists activities by place and explains blockers', () => {
-    expect(activitiesAt(data, 'gym').map((a) => a.id)).toEqual(['gym_workout']);
+    expect(activitiesAt(data, 'gym').map((a) => a.id)).toEqual(['gym_workout', 'gym_trainer']);
     const gym = findActivity(data, 'gym_workout')!;
     expect(activityBlocker(at(newGame(), 'gym'), data, gym)).toBeNull();
   });
 });
 
 describe('a full day', () => {
-  it('fits a workout, study, a shift and a drink between 6am and 2am', () => {
+  it('fits a workout, study, a drink and karaoke between 6am and 2am', () => {
     let s = newGame();
-    const places = { diner_dishes: 'diner', gym_workout: 'gym', library_study: 'library', bar_drink: 'bar' };
+    const places = { gym_workout: 'gym', library_study: 'library', bar_drink: 'bar', bar_karaoke: 'bar' };
     for (const [id, place] of Object.entries(places)) s = ok(doActivity(at(s, place), data, id)).state;
-    expect(s.minute).toBe(6 * 60 + 240 + 120 + 180 + 60);
-    expect(s.energy).toBe(100 - 30 - 25 - 20 - 10);
-    expect(s.cash).toBe(50 + 40 - 15 - 8);
-    expect(s.stats).toEqual({ strength: 2, smarts: 2, charm: 2 });
+    expect(s.minute).toBe(6 * 60 + 120 + 180 + 60 + 120);
+    expect(s.energy).toBe(100 - 25 - 20 - 10 - 20);
+    expect(s.cash).toBe(50 - 15 - 8 - 20);
+    expect(s.stats).toEqual({ strength: 2, smarts: 2, charm: 4 });
   });
 });
 

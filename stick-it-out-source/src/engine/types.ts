@@ -22,6 +22,27 @@ export interface GameState {
   maxEnergy: number;
   health: number;
   maxHealth: number;
+  job: Job | null;
+  /** A work event waiting for the player to pick a choice. */
+  pendingEvent: string | null;
+}
+
+export interface Job {
+  career: string;
+  /** Index into the career's ranks. */
+  rank: number;
+  /** Shifts (plus bonus progress) since the last promotion. */
+  shiftsAtRank: number;
+  /** Pay multiplier on top of the rank's pay: 0.1 is +10%. */
+  raise: number;
+  warnings: number;
+  /** Shifts since the last warning; enough of them clear one. */
+  cleanShifts: number;
+  /** Day of the last shift worked; one shift per day. */
+  lastShiftDay: number;
+  /** True once the boss has said which stat you're missing for the next rank. */
+  nudged: boolean;
+  totalShifts: number;
 }
 
 export type ActionResult =

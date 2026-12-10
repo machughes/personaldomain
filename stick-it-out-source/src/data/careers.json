@@ -1,0 +1,168 @@
+[
+  {
+    "id": "diner",
+    "place": "diner",
+    "name": "Dot's Diner",
+    "minutes": 240,
+    "energy": 30,
+    "shiftText": "Four hours of grease, plates and Dot yelling orders.",
+    "ranks": [
+      {
+        "title": "Dishwasher",
+        "pay": 40,
+        "requires": {},
+        "shiftsToPromote": 6
+      },
+      {
+        "title": "Line Cook",
+        "pay": 60,
+        "requires": {
+          "strength": 3
+        },
+        "shiftsToPromote": 12
+      },
+      {
+        "title": "Shift Manager",
+        "pay": 90,
+        "requires": {
+          "smarts": 6,
+          "charm": 5
+        },
+        "shiftsToPromote": 20
+      },
+      {
+        "title": "Diner Manager",
+        "pay": 130,
+        "requires": {
+          "smarts": 12,
+          "charm": 10
+        },
+        "shiftsToPromote": 0
+      }
+    ]
+  },
+  {
+    "id": "bartender",
+    "place": "bar",
+    "name": "The Rusty Spoon (bar)",
+    "minutes": 300,
+    "energy": 30,
+    "tipsPerCharm": 4,
+    "shiftText": "Five hours of pouring, nodding and pretending to remember names.",
+    "ranks": [
+      {
+        "title": "Barback",
+        "pay": 30,
+        "requires": {
+          "charm": 2
+        },
+        "shiftsToPromote": 8
+      },
+      {
+        "title": "Bartender",
+        "pay": 45,
+        "requires": {
+          "charm": 8
+        },
+        "shiftsToPromote": 20
+      },
+      {
+        "title": "Head Bartender",
+        "pay": 65,
+        "requires": {
+          "charm": 20
+        },
+        "shiftsToPromote": 0
+      }
+    ]
+  },
+  {
+    "id": "bouncer",
+    "place": "bar",
+    "name": "The Rusty Spoon (door)",
+    "minutes": 360,
+    "energy": 40,
+    "shiftText": "Six hours of standing by the door, arms crossed, looking unimpressed.",
+    "ranks": [
+      {
+        "title": "Doorman",
+        "pay": 55,
+        "requires": {
+          "strength": 4
+        },
+        "shiftsToPromote": 10
+      },
+      {
+        "title": "Bouncer",
+        "pay": 85,
+        "requires": {
+          "strength": 12
+        },
+        "shiftsToPromote": 20
+      },
+      {
+        "title": "Head of Security",
+        "pay": 125,
+        "requires": {
+          "strength": 24,
+          "charm": 8
+        },
+        "shiftsToPromote": 0
+      }
+    ]
+  },
+  {
+    "id": "office",
+    "place": "office",
+    "name": "Cubeworks Inc.",
+    "minutes": 480,
+    "energy": 35,
+    "shiftText": "Eight hours of meetings about meetings. You moved a spreadsheet cell.",
+    "ranks": [
+      {
+        "title": "Intern",
+        "pay": 50,
+        "requires": {
+          "smarts": 3
+        },
+        "shiftsToPromote": 10
+      },
+      {
+        "title": "Assistant",
+        "pay": 85,
+        "requires": {
+          "smarts": 10,
+          "charm": 5
+        },
+        "shiftsToPromote": 18
+      },
+      {
+        "title": "Analyst",
+        "pay": 135,
+        "requires": {
+          "smarts": 20,
+          "charm": 12
+        },
+        "shiftsToPromote": 24
+      },
+      {
+        "title": "Manager",
+        "pay": 200,
+        "requires": {
+          "smarts": 32,
+          "charm": 20
+        },
+        "shiftsToPromote": 30
+      },
+      {
+        "title": "Executive",
+        "pay": 320,
+        "requires": {
+          "smarts": 45,
+          "charm": 30
+        },
+        "shiftsToPromote": 0
+      }
+    ]
+  }
+]

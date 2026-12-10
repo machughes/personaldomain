@@ -6,7 +6,7 @@ export function validateBalance(raw: unknown): string[] {
   const c = new Checker('balance.json');
   const root = c.obj(raw, '');
   if (!root) return c.errors;
-  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut'], 'section');
+  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut', 'jobs'], 'section');
 
   const karma = c.range(root.karma, 'karma', { integer: true });
 
@@ -62,6 +62,15 @@ export function validateBalance(raw: unknown): string[] {
 
   const passOut = c.obj(root.passOut, 'passOut');
   if (passOut) c.num(passOut.cashLost, 'passOut.cashLost', { min: 0, integer: true });
+
+  const jobs = c.obj(root.jobs, 'jobs');
+  if (jobs) {
+    c.num(jobs.interviewMinutes, 'jobs.interviewMinutes', { min: 0, integer: true });
+    c.num(jobs.maxWarnings, 'jobs.maxWarnings', { min: 1, integer: true });
+    c.num(jobs.shiftsToClearWarning, 'jobs.shiftsToClearWarning', { min: 1, integer: true });
+    c.num(jobs.eventChance, 'jobs.eventChance', { min: 0, max: 1 });
+    c.num(jobs.tipsVariance, 'jobs.tipsVariance', { min: 0, max: 1 });
+  }
   return c.errors;
 }
 

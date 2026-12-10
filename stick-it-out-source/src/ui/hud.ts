@@ -1,6 +1,7 @@
 // The top bar: date and time, cash, energy, health and stats.
 import { formatClock, formatDate, minutesLeft } from '../engine/calendar';
 import type { GameData } from '../engine/dataTypes';
+import { currentRank } from '../engine/jobs';
 import { money } from '../engine/text';
 import type { GameState } from '../engine/types';
 
@@ -9,6 +10,7 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
   const cash = state.cash < 0 ? `-$${money(-state.cash)}` : `$${money(state.cash)}`;
   const late = minutesLeft(state.minute, clock) <= (clock.dayEndHour - clock.lateNightHour) * 60;
   const names = data.messages.statNames;
+  const rank = state.job ? currentRank(data, state.job) : undefined;
   el.innerHTML = `
     <div class="hud-row">
       <span class="hud-date">${formatDate(state.day, calendar)}</span>
@@ -24,6 +26,7 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
       <span title="${names.smarts}">📚 ${state.stats.smarts}</span>
       <span title="${names.charm}">😎 ${state.stats.charm}</span>
       <span title="${names.karma}">☯ ${state.karma}</span>
+      <span class="hud-job">👔 ${rank ? rank.title : 'Unemployed'}</span>
     </div>`;
 }
 

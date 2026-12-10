@@ -1,0 +1,185 @@
+// npm run simulate: a bot plays many seeded games for each career path and
+// reports how fast it climbs and how money goes. Options:
+//   --games N   games per career (default 200)
+//   --days N    days per game (default 120, one year)
+import { act, type Action } from '../src/engine/actions';
+import { activityBlocker, findActivity } from '../src/engine/activities';
+import { minutesLeft } from '../src/engine/calendar';
+import type { Career, StatId } from '../src/engine/dataTypes';
+import { missingStat } from '../src/engine/effects';
+import { applyBlocker, findCareer, shiftBlocker } from '../src/engine/jobs';
+import { HOME } from '../src/engine/sleep';
+import { createNewGame } from '../src/engine/state';
+import { doorOf, findPath, type Direction } from '../src/engine/town';
+import type { GameState } from '../src/engine/types';
+import { loadGameData } from '../src/engine/validate';
+
+const data = loadGameData();
+const games = numberArg('--games', 200);
+const days = numberArg('--days', 120);
+
+/** Training options per stat, best first: [activity, place]. */
+const TRAINING: Record<StatId, string[]> = {
+  strength: ['gym_trainer', 'gym_workout'],
+  smarts: ['library_class', 'library_study'],
+  charm: ['bar_karaoke', 'bar_drink'],
+};
+/** Cash the bot keeps for rent before paying to train. */
+const RESERVE = data.balance.home.rentPerMonth + 20;
+
+interface GameStats {
+  rankDays: number[];
+  firstJobDay: number;
+  cashAt: Record<number, number>;
+  everInDebt: boolean;
+  passOuts: number;
+  firings: number;
+  shifts: number;
+  final: GameState;
+}
+
+function playGame(seed: number, target: Career): GameStats {
+  let s = createNewGame(data, { seed, playerName: 'Bot' });
+  const out: GameStats = {
+    rankDays: [], firstJobDay: -1, cashAt: {}, everInDebt: false, passOuts: 0, firings: 0, shifts: 0, final: s,
+  };
+  const run = (action: Action): boolean => {
+    const before = s;
+    const r = act(s, data, action);
+    if (!r.ok) return false;
+    s = r.state;
+    if (s.pendingEvent) s = mustAct(s, { type: 'choose', index: 0 });
+    if (before.job && !s.job) out.firings++;
+    if (action.type === 'move' && s.day !== before.day) out.passOuts++;
+    if (action.type === 'work') out.shifts++;
+    if (s.job?.career === target.id) {
+      if (out.rankDays[s.job.rank] === undefined) out.rankDays[s.job.rank] = s.day;
+    }
+    if (s.job && out.firstJobDay < 0) out.firstJobDay = s.day;
+    if (s.cash < 0) out.everInDebt = true;
+    return true;
+  };
+
+  /** Walks to a place's door; false if the day ran out on the way. */
+  const goTo = (placeId: string): boolean => {
+    const door = doorOf(data.town, placeId)!;
+    const day = s.day;
+    for (const step of findPath(data.town, s, door) ?? []) {
+      if (!run({ type: 'move', dir: directionTo(s, step) })) return false;
+      if (s.day !== day) return false;
+    }
+    return true;
+  };
+  /** Minutes to walk somewhere and then home again. */
+  const roundTrip = (placeId: string): number => {
+    const door = doorOf(data.town, placeId)!;
+    const there = findPath(data.town, s, door)?.length ?? 0;
+    const back = findPath(data.town, door, doorOf(data.town, HOME)!)?.length ?? 0;
+    return (there + back) * data.balance.movement.walk.minutesPerTile;
+  };
+  const fits = (placeId: string, minutes: number, energy: number): boolean =>
+    minutesLeft(s.minute, data.balance.clock) >= roundTrip(placeId) + minutes + 10 && s.energy >= energy;
+
+  while (s.day < days) {
+    const day = s.day;
+    for (let guard = 0; guard < 12 && s.day === day; guard++) {
+      const step = nextStep(s, target, fits);
+      if (!step) break;
+      if (!goTo(step.place) || s.day !== day) break;
+      if (!run(step.action)) break;
+    }
+    if (s.day === day) {
+      goTo(HOME);
+      if (s.day === day) run({ type: 'sleep' });
+    }
+    for (const d of [30, 60, 120]) if (s.day === d) out.cashAt[d] = s.cash;
+  }
+  out.final = s;
+  return out;
+}
+
+type Fits = (placeId: string, minutes: number, energy: number) => boolean;
+
+/** The bot's next move: get hired, work, or train toward the next requirement. */
+function nextStep(s: GameState, target: Career, fits: Fits): { place: string; action: Action } | null {
+  const diner = findCareer(data, 'diner')!;
+  const wantTarget = s.job?.career !== target.id;
+  const canJoinTarget = missingStat(s, target.ranks[0]!.requires) === null;
+
+  if (wantTarget && canJoinTarget && fits(target.place, data.balance.jobs.interviewMinutes, 0)) {
+    if (applyBlocker(at(s, target.place), data, target) === null) return { place: target.place, action: { type: 'apply', career: target.id } };
+  }
+  if (!s.job && fits(diner.place, data.balance.jobs.interviewMinutes, 0)) {
+    return { place: diner.place, action: { type: 'apply', career: diner.id } };
+  }
+  const job = s.job ? findCareer(data, s.job.career)! : null;
+  if (job && fits(job.place, job.minutes, job.energy) && shiftBlocker(at(s, job.place), data, job) === null) {
+    return { place: job.place, action: { type: 'work' } };
+  }
+  // Train whatever stands between you and the next step up.
+  const goal = wantTarget ? target.ranks[0]! : target.ranks[(s.job?.rank ?? 0) + 1];
+  const missing = goal ? missingStat(s, goal.requires) : null;
+  if (!missing) return null;
+  for (const id of TRAINING[missing.stat]) {
+    const a = findActivity(data, id)!;
+    if (a.cash < 0 && s.cash + a.cash < RESERVE) continue;
+    if (fits(a.place, a.minutes, a.energy) && activityBlocker(at(s, a.place), data, a) === null) {
+      return { place: a.place, action: { type: 'activity', id } };
+    }
+  }
+  return null;
+}
+
+function at(s: GameState, placeId: string): GameState {
+  const door = doorOf(data.town, placeId)!;
+  return { ...s, x: door.x, y: door.y };
+}
+
+function mustAct(s: GameState, action: Action): GameState {
+  const r = act(s, data, action);
+  if (!r.ok) throw new Error(r.error);
+  return r.state;
+}
+
+function directionTo(from: { x: number; y: number }, to: { x: number; y: number }): Direction {
+  if (to.x > from.x) return 'right';
+  if (to.x < from.x) return 'left';
+  return to.y > from.y ? 'down' : 'up';
+}
+
+function numberArg(flag: string, fallback: number): number {
+  const i = process.argv.indexOf(flag);
+  const v = i >= 0 ? Number(process.argv[i + 1]) : NaN;
+  return Number.isFinite(v) && v > 0 ? Math.floor(v) : fallback;
+}
+
+function median(values: number[]): number {
+  if (values.length === 0) return NaN;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)]!;
+}
+
+const pct = (n: number): string => `${Math.round((n / games) * 100)}%`;
+const fmt = (n: number): string => (Number.isNaN(n) ? '—' : Math.round(n).toLocaleString('en-US'));
+
+console.log(`Simulating ${games} games × ${days} days per career (bot keeps $${RESERVE} for rent).\n`);
+for (const career of data.careers) {
+  const results = Array.from({ length: games }, (_, i) => playGame(i + 1, career));
+  console.log(`== ${career.name} ==`);
+  career.ranks.forEach((rank, i) => {
+    const reached = results.map((r) => r.rankDays[i]).filter((d): d is number => d !== undefined);
+    console.log(`  ${rank.title.padEnd(18)} reached by ${pct(reached.length).padStart(4)} · median day ${fmt(median(reached))}`);
+  });
+  const cash = (d: number): string => fmt(median(results.map((r) => r.cashAt[d] ?? r.final.cash)));
+  const finals = results.map((r) => r.final);
+  console.log(`  Median cash        day 30 $${cash(30)} · day 60 $${cash(60)} · day 120 $${cash(120)}`);
+  console.log(
+    `  Median stats       💪 ${fmt(median(finals.map((f) => f.stats.strength)))}` +
+      ` · 📚 ${fmt(median(finals.map((f) => f.stats.smarts)))}` +
+      ` · 😎 ${fmt(median(finals.map((f) => f.stats.charm)))}`,
+  );
+  console.log(
+    `  Shifts per game ${fmt(median(results.map((r) => r.shifts)))} · ever in debt ${pct(results.filter((r) => r.everInDebt).length)}` +
+      ` · fired ${pct(results.filter((r) => r.firings > 0).length)} · passed out ${pct(results.filter((r) => r.passOuts > 0).length)}\n`,
+  );
+}

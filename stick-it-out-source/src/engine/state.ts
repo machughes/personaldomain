@@ -27,5 +27,7 @@ export function createNewGame(data: GameData, options: NewGameOptions): GameStat
     maxEnergy: start.maxEnergy,
     health: start.maxHealth,
     maxHealth: start.maxHealth,
+    job: null,
+    pendingEvent: null,
   };
 }

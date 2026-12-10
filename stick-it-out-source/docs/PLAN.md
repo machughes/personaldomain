@@ -125,3 +125,16 @@ Build one at a time, stop after each, and wait for approval.
   - Walking costs 2 minutes a tile. Sprinting costs 1 minute and 1 energy a tile.
   - Activities only work at the place's door, and you can only sleep at home.
   - If 2am arrives while you're out, you pass out: you wake up at home, groggy, minus up to $20.
+- **Dec 10, 2026: Milestone 3 jobs.**
+  - **Jobs:** one job at a time. You apply at the building and work **one shift per day**, which keeps evenings for training and stops money running away.
+  - **Careers:**
+    - Diner: Dishwasher to Diner Manager.
+    - Bar: Barback to Head Bartender, with tips that grow with Charm.
+    - Bar door: Doorman to Head of Security.
+    - Cubeworks Inc., a new office building in the southeast: Intern to Executive.
+  - **Odd jobs:** the dish-washing odd job became the diner's first rank.
+  - **Promotions:** take a number of shifts plus the next rank's stats. The boss tells you once which stat you're missing.
+  - **Work events:** a 30% chance after a shift. Some just happen (tips, raises, a write-up); others ask you to choose.
+  - **Warnings:** 3 gets you fired, and 6 clean shifts wipe one away.
+  - **Paid training:** trainer, night class and karaoke raise a stat by 2 for $20–35.
+  - **Simulate results** (a bot working daily and training every evening): top of the diner, bar and door ladders in about 25–30 days, and Executive in about 60 days. Money builds to $15k–28k a year, since there's nothing to spend it on until Milestone 5. Firings 2–4%.

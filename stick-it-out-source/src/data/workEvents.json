@@ -1,0 +1,208 @@
+[
+  {
+    "id": "big_tip",
+    "careers": [
+      "bartender",
+      "diner"
+    ],
+    "weight": 3,
+    "text": "A customer in a very shiny suit leaves a tip that's bigger than the bill.",
+    "effects": {
+      "cash": 40
+    }
+  },
+  {
+    "id": "boss_notices",
+    "careers": [],
+    "weight": 3,
+    "text": "Your boss walks by, watches you work for a full minute, and nods. That's practically a hug.",
+    "effects": {
+      "promotionProgress": 2
+    }
+  },
+  {
+    "id": "raise",
+    "careers": [],
+    "weight": 2,
+    "text": "\"Keep this up and I'll have to pay you more,\" says your boss. Then, surprisingly, they do.",
+    "effects": {
+      "raise": 0.1
+    }
+  },
+  {
+    "id": "late_slip",
+    "careers": [],
+    "weight": 1,
+    "text": "You show up four minutes late with a coffee stain shaped like a frowning face. Your boss writes it down.",
+    "effects": {
+      "warning": 1
+    }
+  },
+  {
+    "id": "grease_fire",
+    "careers": [
+      "diner"
+    ],
+    "weight": 2,
+    "text": "A pan of fries catches fire. Everyone looks at you.",
+    "choices": [
+      {
+        "label": "Grab the extinguisher",
+        "text": "Foam everywhere, fire gone. Dot calls you a hero, then makes you clean the foam.",
+        "effects": {
+          "promotionProgress": 2,
+          "energy": -10
+        }
+      },
+      {
+        "label": "Yell \"FIRE\" and point",
+        "text": "Someone else handles it. Dot remembers who pointed.",
+        "effects": {
+          "warning": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "regular_story",
+    "careers": [
+      "bartender"
+    ],
+    "weight": 2,
+    "text": "A regular named Gus starts a story about his boat. It has no end in sight.",
+    "choices": [
+      {
+        "label": "Listen to all of it",
+        "text": "Forty minutes later, Gus tips you $25 and you know a lot about boats.",
+        "effects": {
+          "cash": 25,
+          "charm": 1
+        }
+      },
+      {
+        "label": "Pretend you hear the phone",
+        "text": "There is no phone. Gus knows there is no phone.",
+        "effects": {
+          "karma": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "rowdy_guy",
+    "careers": [
+      "bouncer"
+    ],
+    "weight": 3,
+    "text": "A guy in a tank top insists he's \"on the list.\" There is no list.",
+    "choices": [
+      {
+        "label": "Talk him down",
+        "text": "You say something calm and reasonable. He leaves, mostly confused.",
+        "effects": {
+          "charm": 1
+        }
+      },
+      {
+        "label": "Walk him out",
+        "text": "You walk him to the curb. He's heavier than he looks.",
+        "effects": {
+          "strength": 1,
+          "health": -10
+        }
+      }
+    ]
+  },
+  {
+    "id": "found_wallet",
+    "careers": [],
+    "weight": 1,
+    "text": "You find a wallet under a table. There's $60 inside and a photo of someone's cat.",
+    "choices": [
+      {
+        "label": "Turn it in",
+        "text": "The owner sends a thank-you card with a drawing of the cat. You feel great.",
+        "effects": {
+          "karma": 5
+        }
+      },
+      {
+        "label": "Keep the cash",
+        "text": "You pocket $60. The cat in the photo seems to judge you.",
+        "effects": {
+          "cash": 60,
+          "karma": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "printer_jam",
+    "careers": [
+      "office"
+    ],
+    "weight": 3,
+    "text": "The printer jams in front of the whole floor. It's making a noise like a sad goose.",
+    "choices": [
+      {
+        "label": "Fix it",
+        "text": "Two minutes with a paperclip. You are now the printer person. Forever.",
+        "effects": {
+          "smarts": 1,
+          "promotionProgress": 1
+        }
+      },
+      {
+        "label": "Back away slowly",
+        "text": "Nobody saw. Probably.",
+        "effects": {}
+      }
+    ]
+  },
+  {
+    "id": "big_presentation",
+    "careers": [
+      "office"
+    ],
+    "weight": 2,
+    "text": "Your boss is out sick and someone has to present the quarterly numbers.",
+    "choices": [
+      {
+        "label": "Volunteer",
+        "text": "You wing it with confidence. The VP says \"interesting\" in a good way.",
+        "effects": {
+          "charm": 1,
+          "promotionProgress": 3,
+          "energy": -15
+        }
+      },
+      {
+        "label": "Stay quiet",
+        "text": "Kevin volunteers. Kevin is unbearable for a week.",
+        "effects": {}
+      }
+    ]
+  },
+  {
+    "id": "double_shift",
+    "careers": [],
+    "weight": 1,
+    "text": "Someone called in sick. Your boss asks if you can stay for a few extra hours.",
+    "choices": [
+      {
+        "label": "Stay late",
+        "text": "Your feet hate you. Your wallet doesn't.",
+        "effects": {
+          "cash": 35,
+          "energy": -20,
+          "promotionProgress": 1
+        }
+      },
+      {
+        "label": "Go home",
+        "text": "You leave on time. Your boss sighs loudly enough to hear from the parking lot.",
+        "effects": {}
+      }
+    ]
+  }
+]

@@ -1,7 +1,7 @@
 // Sleeping ends the day: energy refills (less after a late night), health
 // recovers a little, and the first morning of a month brings rent day.
 // Staying out until bedtime makes you pass out and wake up at home.
-import { clamp } from './activities';
+import { clamp } from './effects';
 import { dateOf, formatClock } from './calendar';
 import type { GameData } from './dataTypes';
 import { message, money } from './text';

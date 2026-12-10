@@ -4,6 +4,8 @@ import type { Action } from '../engine/actions';
 import { activitiesAt, activityBlocker } from '../engine/activities';
 import type { GameData } from '../engine/dataTypes';
 import { HOME } from '../engine/sleep';
+import { jobSection } from './jobPanel';
+import { actionButton, duration, escapeHtml } from './widgets';
 import type { GameState } from '../engine/types';
 
 export function renderPlacePanel(
@@ -34,9 +36,10 @@ export function renderPlacePanel(
   if (!place.open) {
     actions.innerHTML = '<p class="panel-note">Opening soon.</p>';
   }
+  if (place.open) el.append(...jobSection(place.id, state, data, run));
   for (const a of place.open ? activitiesAt(data, place.id) : []) {
     const blocker = activityBlocker(state, data, a);
-    const hours = a.minutes % 60 === 0 ? `${a.minutes / 60}h` : `${a.minutes} min`;
+    const hours = duration(a.minutes);
     const money = a.cash < 0 ? `$${-a.cash}` : a.cash > 0 ? `earn $${a.cash}` : 'free';
     const energy = a.energy > 0 ? `−${a.energy} energy` : a.energy < 0 ? `+${-a.energy} energy` : '';
     const detail = [hours, money, energy].filter(Boolean).join(' · ');
@@ -48,22 +51,4 @@ export function renderPlacePanel(
     actions.append(sleep);
   }
   el.append(actions);
-}
-
-function actionButton(name: string, detail: string, blocker: string | null, onClick: () => void): HTMLButtonElement {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'action';
-  b.innerHTML = `<span class="action-name">${escapeHtml(name)}</span><span class="action-detail">${escapeHtml(detail)}</span>`;
-  if (blocker) {
-    // Still clickable: the engine explains why in the log.
-    b.classList.add('blocked');
-    b.title = blocker;
-  }
-  b.addEventListener('click', onClick);
-  return b;
-}
-
-export function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
