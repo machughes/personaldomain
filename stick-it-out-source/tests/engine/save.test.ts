@@ -106,3 +106,14 @@ describe('older saves', () => {
     expect(bad(['skateboard', 'laptop']).ok).toBe(true);
   });
 });
+
+describe('saves from before once-a-day activities', () => {
+  it('upgrade with nothing done today, and reject unknown activity ids', () => {
+    const v3: Record<string, unknown> = { ...newGame(), version: 3 };
+    delete v3.doneToday;
+    const r = parseSave(JSON.stringify({ format: SAVE_FORMAT, version: 3, savedAt: 0, state: v3 }), data);
+    expect(r.ok && r.state).toMatchObject({ doneToday: [], version: 4 });
+    const bad = parseSave(JSON.stringify({ format: SAVE_FORMAT, version: 4, savedAt: 0, state: { ...newGame(), doneToday: ['nope'] } }), data);
+    expect(bad.ok).toBe(false);
+  });
+});

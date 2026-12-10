@@ -1,7 +1,7 @@
 // Shops in a place panel (things for sale), and the list of your stuff at home.
 import type { Action } from '../engine/actions';
 import { STAT_IDS, type GameData, type Item } from '../engine/dataTypes';
-import { missingStat } from '../engine/effects';
+import { missingList } from '../engine/requirements';
 import { buyBlocker, findItem, hasItem, itemsAt } from '../engine/items';
 import { money } from '../engine/text';
 import type { GameState } from '../engine/types';
@@ -10,8 +10,8 @@ import { actionButton, escapeHtml } from './widgets';
 export function shopSection(placeId: string, state: GameState, data: GameData, run: (a: Action) => void): HTMLElement[] {
   return itemsAt(data, placeId).map((item) => {
     const owned = hasItem(state, data, item.id);
-    const missing = missingStat(state, item.requires ?? {});
-    const lock = missing ? `🔒 needs ${data.messages.statNames[missing.stat]} ${missing.amount}` : '';
+    const missing = owned ? [] : missingList(state, data, item.requires);
+    const lock = missing.length > 0 ? `🔒 needs ${missing.join(' · ')}` : '';
     const price = owned ? (state.owned.includes(item.id) ? '✓ yours' : '✓ you have better') : `$${money(item.price)}`;
     const detail = [lock, price, itemEffect(item, data)].filter(Boolean).join(' · ');
     const b = actionButton(`Buy: ${item.name}`, detail, buyBlocker(state, data, item), () => run({ type: 'buy', item: item.id }));

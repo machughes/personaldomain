@@ -45,7 +45,7 @@ describe('applying for jobs', () => {
     expect(applyForJob(newGame(), data, 'diner').ok).toBe(false);
     expect(applyForJob(at(newGame(), 'office'), data, 'office')).toEqual({
       ok: false,
-      error: 'They want 4 Smarts for the Intern job.',
+      error: 'They want Smarts 1/4 for the Intern job.',
     });
     expect(applyForJob(hired('diner', 'diner'), data, 'diner')).toEqual({ ok: false, error: 'You already work here.' });
   });
@@ -160,7 +160,7 @@ describe('promotions', () => {
     const first = workShifts(s, quiet, data.careers[0]!.ranks[0]!.shiftsToPromote + 1);
     expect(first.state.job?.rank).toBe(0);
     const nudges = first.messages.filter((m) => m.includes('ready for Line Cook'));
-    expect(nudges).toEqual(["Your boss says you're ready for Line Cook, once you have 3 Smarts."]);
+    expect(nudges).toEqual(["Your boss says you're ready for Line Cook, once you have Smarts 1/3."]);
     const stronger = { ...first.state, stats: { ...first.state.stats, smarts: 3 } };
     expect(workShifts(stronger, quiet, 1).state.job?.rank).toBe(1);
   });
@@ -205,7 +205,7 @@ describe('work events', () => {
     expect(state.pendingEvent).toBeNull();
     expect(state.karma).toBe(5);
     expect(state.job?.shiftsAtRank).toBe(3);
-    expect(messages).toEqual(['Nice.', '+5 Karma']);
+    expect(messages).toEqual(['Nice.', '+5 Karma', 'That counts for 2 extra shifts toward your next promotion.']);
   });
 
   it('fires you after too many warnings', () => {

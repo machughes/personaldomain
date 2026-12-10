@@ -2,8 +2,8 @@
 // and may raise stats. You have to be standing at the place's door.
 import { effortBlocker, placeBlocker } from './blockers';
 import type { Activity, GameData } from './dataTypes';
-import { applyEffects, missingStat } from './effects';
-import { itemBlocker } from './items';
+import { applyEffects } from './effects';
+import { needsText } from './requirements';
 import { formatClock } from './calendar';
 import { Rng } from './rng';
 import { message, money } from './text';
@@ -24,16 +24,16 @@ export function activitiesAt(data: GameData, placeId: string): Activity[] {
 export function activityBlocker(state: GameState, data: GameData, activity: Activity): string | null {
   const where = placeBlocker(state, data, activity.place);
   if (where) return where;
-  const missing = missingStat(state, activity.requires ?? {});
-  if (missing) return message(data, 'needStat', { amount: missing.amount, stat: data.messages.statNames[missing.stat] });
-  const item = itemBlocker(state, data, activity.needsItem);
-  if (item) return item;
+  const need = needsText(state, data, activity.requires, activity.needsItem);
+  if (need) return message(data, 'needStat', { need });
   if (activity.coffee && state.coffeeCups >= data.balance.coffee.maxCupsPerDay) return message(data, 'tooJittery');
   if (activity.gig) {
     const opens = data.balance.gigs.startHour * 60;
-    if (state.minute < opens) return message(data, 'gigTooEarly', { time: formatClock(opens) });
+    const shiftDone = state.job?.lastShiftDay === state.day;
+    if (state.minute < opens && !shiftDone) return message(data, 'gigTooEarly', { time: formatClock(opens) });
     if (state.gigDay === state.day) return message(data, 'gigDone');
   }
+  if (activity.oncePerDay && state.doneToday.includes(activity.id)) return message(data, 'doneToday');
   if (activity.cash < 0 && state.cash < -activity.cash) {
     return message(data, 'needCash', { amount: money(-activity.cash), cash: money(state.cash) });
   }
@@ -55,6 +55,7 @@ export function doActivity(state: GameState, data: GameData, activityId: string)
     next = { ...next, coffeeCups: state.coffeeCups + 1 };
   }
   if (activity.gig) next = { ...next, gigDay: state.day };
+  if (activity.oncePerDay) next = { ...next, doneToday: [...state.doneToday, activity.id] };
   if (activity.outcomes) {
     const rng = new Rng(state.rngState);
     const outcome = rng.weightedPick(activity.outcomes, (o) => o.weight);

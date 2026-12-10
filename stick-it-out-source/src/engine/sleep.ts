@@ -15,7 +15,7 @@ export const HOME = 'home';
 
 export function sleep(state: GameState, data: GameData): ActionResult {
   if (placeAtDoor(data.town, state.x, state.y) !== HOME) return { ok: false, error: message(data, 'mustBeHome') };
-  const woke = startNextDay(state, data, []);
+  const woke = startNextDay(state, data, [], false);
   if (!woke.ok) return woke;
   // Home gear only trains you when you actually go to bed, not when you pass out.
   const gear = overnightXp(state, data);
@@ -30,10 +30,10 @@ export function passOut(state: GameState, data: GameData, messages: string[]): A
   const home = doorOf(data.town, HOME) ?? data.town.start;
   const notes = [...messages, message(data, 'passedOut', { time: formatClock(state.minute) })];
   if (lost > 0) notes.push(message(data, 'passOutRobbed', { amount: money(lost) }));
-  return startNextDay({ ...state, cash: state.cash - lost, x: home.x, y: home.y }, data, notes);
+  return startNextDay({ ...state, cash: state.cash - lost, x: home.x, y: home.y }, data, notes, true);
 }
 
-function startNextDay(state: GameState, data: GameData, before: string[]): ActionResult {
+function startNextDay(state: GameState, data: GameData, before: string[], passedOut: boolean): ActionResult {
   const { clock, calendar, home } = data.balance;
   const late = state.minute >= clock.lateNightHour * 60;
   const day = state.day + 1;
@@ -45,10 +45,12 @@ function startNextDay(state: GameState, data: GameData, before: string[]): Actio
     day,
     minute,
     coffeeCups: 0,
+    doneToday: [],
     energy: Math.max(energy, state.energy),
     health: clamp(state.health + home.healthPerSleep, 0, state.maxHealth),
   };
-  const messages = [...before, message(data, late ? 'sleepLate' : 'sleepWell', { time: formatClock(minute) })];
+  const wake = passedOut ? 'wakeAfterPassOut' : late ? 'sleepLate' : 'sleepWell';
+  const messages = [...before, message(data, wake, { time: formatClock(minute) })];
 
   const date = dateOf(day, calendar);
   if (date.dayOfMonth === 1) {

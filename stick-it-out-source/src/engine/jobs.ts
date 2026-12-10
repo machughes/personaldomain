@@ -3,7 +3,8 @@
 import { effortBlocker, placeBlocker } from './blockers';
 import { currentRank, findCareer, shiftPay } from './careers';
 import type { Career, GameData } from './dataTypes';
-import { applyEffects, missingStat } from './effects';
+import { applyEffects } from './effects';
+import { needsText } from './requirements';
 import { itemBlocker } from './items';
 import { checkCareer } from './promotion';
 import { Rng } from './rng';
@@ -16,15 +17,10 @@ export function applyBlocker(state: GameState, data: GameData, career: Career): 
   const where = placeBlocker(state, data, career.place);
   if (where) return where;
   if (state.job?.career === career.id) return message(data, 'alreadyHired');
-  const item = itemBlocker(state, data, career.needsItem);
-  if (item) return item;
   const first = career.ranks[0];
   if (!first) return message(data, 'unknownActivity');
-  const missing = missingStat(state, first.requires);
-  if (missing) {
-    const stat = data.messages.statNames[missing.stat];
-    return message(data, 'needForJob', { amount: missing.amount, stat, title: first.title });
-  }
+  const need = needsText(state, data, first.requires, career.needsItem);
+  if (need) return message(data, 'needForJob', { need, title: first.title });
   return effortBlocker(state, data, data.balance.jobs.interviewMinutes, 0);
 }
 

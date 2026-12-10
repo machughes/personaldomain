@@ -128,6 +128,9 @@ Build one at a time, stop after each, and wait for approval.
 4. **Saving:** localStorage with a save version number.
 5. **Shops and upgrades:** café coffee, bike shop vehicles, home items, the computer and its income.
 6. **Properties:** For Sale buildings, mailbox rent, renovation, property manager.
+6.5. **Feel and goals** (added after the Dec 10 playtest review, in two parts):
+   - Part 1: the new town art, visible rewards, panel layout, and the playtest bug fixes.
+   - Part 2: a goals ledger, shift start windows instead of random lateness, performance pay for stats above a rank's needs, and a bigger, sharper event pool.
 7. **Fights, karma and the dealer path:** fights, karma effects, neighborhood prices, heat.
 8. **Endgame:** car, yacht, travel to other cities, the race event, the goals list.
 
@@ -206,3 +209,32 @@ Build one at a time, stop after each, and wait for approval.
   - **Property manager:** Marge, hired at the realty office for $750 once you own a house. From then on rent comes straight to you minus her 15% cut, and you never walk to a mailbox again.
   - Simulate (60 games, two years, bots buy houses whenever they can spare the cash): the first house comes around day 70–100, the second around day 90–110, and all six by day 165–220. Every bot hires the manager.
   - Not in this milestone: moving out of your rented room. Owned houses can't be lived in yet.
+- **Dec 10, 2026: playtest review.** Four reviews ran side by side: a first-time player on desktop and phone, bots playing 14 strategies for three in-game years, a visual redesign, and genre research. Main findings:
+  - The first five days hook well. After that the wins are silent (the log was below the fold) and there are no goals.
+  - From about day 120 the bots repeat yesterday's routine most days. The last new unlock lands at day 176–261.
+  - Training past what your next rank needs buys nothing. Office pay is about twice any other career's. Every house pays back in the same ~16 months.
+  - Mac approved a Feel and goals milestone (6.5) before Milestone 7. Moving into a house you own is left for Milestone 8's apartments.
+- **Dec 10, 2026: Feel and goals, part 1 (Milestone 6.5).**
+  - **Town art:**
+    - Every place has its own building: the library has columns, the gym a dumbbell on the roof, the bank a dome, the bar pink neon, the office a helipad, and so on. Houses have varied roofs and number plaques.
+    - Roads have sidewalks and crosswalks.
+    - Windows and neon light up at night.
+    - Cars drive (and stop for you), people walk the sidewalks, and ducks swim on the pond. With reduced motion, nothing moves.
+    - Tapping shows the route, and door mats near you glow.
+    - All of this is cosmetic. Background-only frames run at about 30fps.
+  - **Visible rewards:**
+    - "+$40", "+10 📚" and "⬆ Smarts 3!" float up from the figure, and the HUD chip that changed flashes. The HUD shows XP numbers next to each level.
+    - A level-up note says what the new level unlocked (activities, items, job ranks).
+    - The newest message shows right under the HUD.
+  - **Panels:**
+    - On wide screens (1000px and up), the place panel and the log sit in a column beside the map instead of over it.
+    - On narrower screens, the panel can fold down to its title so the map shows.
+    - "Go to sleep" comes first at home.
+    - Locked activities wait under a "🔒 N more for later" fold.
+  - **Requirements:** every requirement you still lack is listed at once, as current/target, e.g. "Smarts 6/8 · Charm 3/6 · the laptop". This applies to buttons, blocker messages, the job box and the boss's nudge.
+  - **Fixes:**
+    - Passing out no longer also says you crawled into bed.
+    - A work event that adds promotion progress now says so.
+    - Coffee says it doesn't speed up your ride.
+  - **Gigs** open as soon as today's shift is done, or at 6pm, so evenings no longer start with two naps.
+  - **Crypto** is limited to one bet of each kind a day (`oncePerDay` on an activity, tracked in `GameState.doneToday` and reset each morning). Saves moved to version 4.

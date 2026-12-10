@@ -2,7 +2,7 @@
 // a slot; owning a better item in a slot counts as owning the lesser ones.
 import { effortBlocker, placeBlocker } from './blockers';
 import { STAT_IDS, type Effects, type GameData, type Item, type ItemSlot } from './dataTypes';
-import { missingStat } from './effects';
+import { needsText } from './requirements';
 import { message, money } from './text';
 import type { ActionResult, GameState } from './types';
 
@@ -46,8 +46,8 @@ export function buyBlocker(state: GameState, data: GameData, item: Item): string
     const mine = ownedInSlot(state, data, item.slot) ?? item;
     return message(data, 'alreadyOwn', { item: itemName(mine) });
   }
-  const missing = missingStat(state, item.requires ?? {});
-  if (missing) return message(data, 'needStat', { amount: missing.amount, stat: data.messages.statNames[missing.stat] });
+  const need = needsText(state, data, item.requires);
+  if (need) return message(data, 'needStat', { need });
   if (state.cash < item.price) return message(data, 'needCash', { amount: money(item.price), cash: money(state.cash) });
   return effortBlocker(state, data, data.balance.shopping.buyMinutes, 0);
 }
