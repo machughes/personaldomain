@@ -1,8 +1,7 @@
-// Title screen plus the Milestone 1 text prototype, until Milestone 2
-// makes the town walkable.
+// Title screen, then the game.
 import { loadGameData } from './engine/validate';
 import './styles.css';
-import { mountPrototype } from './ui/prototype';
+import { startGame } from './ui/app';
 
 const figure = `
 <svg class="scene" viewBox="0 0 320 160" role="img" aria-label="A stick figure walking past a bus stop">
@@ -32,10 +31,9 @@ if (app) {
       <h1>Stick It Out</h1>
       <p class="tagline">Step off the bus with $50 and a backpack. Work, train, hustle, and get rich.</p>
       ${figure}
-      <p class="soon">The town of Brickton is still being built. For now, try a day with the buttons below.</p>
-      <div id="prototype"></div>
+      <button type="button" class="start">Step off the bus</button>
+      <p class="soon">Progress isn't saved yet. Saving arrives in a later update.</p>
       <p class="back"><a href="../">← Back to mccaslinhughes.com</a></p>
     </main>`;
-  const proto = app.querySelector<HTMLDivElement>('#prototype');
-  if (proto) mountPrototype(proto, loadGameData());
+  app.querySelector('.start')?.addEventListener('click', () => startGame(app, loadGameData()));
 }

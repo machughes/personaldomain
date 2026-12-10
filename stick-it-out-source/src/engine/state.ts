@@ -18,6 +18,8 @@ export function createNewGame(data: GameData, options: NewGameOptions): GameStat
     rngState: seedToState(options.seed),
     day: 0,
     minute: clock.dayStartHour * 60,
+    x: data.town.start.x,
+    y: data.town.start.y,
     cash: start.cash,
     stats: { strength: start.strength, smarts: start.smarts, charm: start.charm },
     karma: start.karma,

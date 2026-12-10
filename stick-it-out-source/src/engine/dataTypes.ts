@@ -19,12 +19,60 @@ export interface Balance {
   calendar: { months: string[]; daysPerMonth: number };
   home: { rentPerMonth: number; healthPerSleep: number };
   karma: { min: number; max: number };
+  /** Cost of one tile of movement, per way of moving. */
+  movement: Record<MoveMode, { minutesPerTile: number; energyPerTile: number }>;
+  /** Staying out until bedtime: you wake up at home, minus up to this much cash. */
+  passOut: { cashLost: number };
 }
+
+export const MOVE_MODES = ['walk', 'sprint'] as const;
+export type MoveMode = (typeof MOVE_MODES)[number];
 
 export interface Place {
   id: string;
   name: string;
+  /** Short name painted on the roof. */
+  sign: string;
+  /** Roof color, as #rrggbb. */
+  color: string;
+  /** Closed places show their blurb and "opening soon". */
+  open: boolean;
   blurb: string;
+}
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface Building {
+  place: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** The walkable tile in front of the building; standing on it means you're there. */
+  door: Point;
+}
+
+/** Map tile letters. Buildings sit on top of grass and block movement. */
+export const TILES = {
+  '.': { name: 'grass', walkable: true },
+  '#': { name: 'road', walkable: true },
+  ':': { name: 'path', walkable: true },
+  T: { name: 'tree', walkable: false },
+  '~': { name: 'water', walkable: false },
+} as const;
+export type TileChar = keyof typeof TILES;
+
+export interface Town {
+  width: number;
+  height: number;
+  /** Where you step off the bus on day one. */
+  start: Point;
+  /** One string per row, one letter per tile (see TILES). */
+  tiles: string[];
+  buildings: Building[];
 }
 
 export interface Activity {
@@ -47,6 +95,8 @@ export const MESSAGE_KEYS = [
   'gain', 'loss', 'paid', 'spent',
   'sleepWell', 'sleepLate', 'newMonth', 'newYear', 'rentPaid', 'rentShort',
   'unknownActivity', 'needStat', 'needCash', 'tooTired', 'tooLate',
+  'notHere', 'closed', 'mustBeHome', 'blocked', 'tooTiredToSprint', 'gettingLate', 'passedOut', 'passOutRobbed',
+  'arrival',
 ] as const;
 export type MessageKey = (typeof MESSAGE_KEYS)[number];
 
@@ -64,6 +114,7 @@ export interface GameData {
   messages: Messages;
   places: Place[];
   activities: Activity[];
+  town: Town;
 }
 
 /** Data file names, by key of GameData. */
@@ -72,4 +123,5 @@ export const DATA_FILES: Record<keyof GameData, string> = {
   messages: 'messages.json',
   places: 'places.json',
   activities: 'activities.json',
+  town: 'town.json',
 };
