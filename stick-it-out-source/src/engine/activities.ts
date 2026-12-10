@@ -1,8 +1,9 @@
 // Doing things: every activity costs time and energy, may cost or pay cash,
-// and may raise stats. Milestone 2 adds "you must be at the place".
+// and may raise stats. You have to be standing at the place's door.
 import { formatClock, minutesLeft } from './calendar';
 import { NAMED_STATS, STAT_IDS, type Activity, type GameData } from './dataTypes';
 import { message, money } from './text';
+import { placeAtDoor } from './town';
 import type { ActionResult, GameState } from './types';
 
 export function findActivity(data: GameData, id: string): Activity | undefined {
@@ -15,6 +16,11 @@ export function activitiesAt(data: GameData, placeId: string): Activity[] {
 
 /** Why the activity can't be done right now, or null if it can. */
 export function activityBlocker(state: GameState, data: GameData, activity: Activity): string | null {
+  const place = data.places.find((p) => p.id === activity.place);
+  if (place && placeAtDoor(data.town, state.x, state.y) !== place.id) {
+    return message(data, 'notHere', { place: place.name });
+  }
+  if (place && !place.open) return message(data, 'closed', { place: place.name });
   for (const stat of STAT_IDS) {
     const need = activity.requires?.[stat];
     if (need !== undefined && state.stats[stat] < need) {

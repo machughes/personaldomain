@@ -16,8 +16,18 @@
   },
   "calendar": {
     "months": [
-      "January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
     ],
     "daysPerMonth": 10
   },
@@ -28,5 +38,18 @@
   "karma": {
     "min": -100,
     "max": 100
+  },
+  "movement": {
+    "walk": {
+      "minutesPerTile": 2,
+      "energyPerTile": 0
+    },
+    "sprint": {
+      "minutesPerTile": 1,
+      "energyPerTile": 1
+    }
+  },
+  "passOut": {
+    "cashLost": 20
   }
 }

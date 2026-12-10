@@ -16,7 +16,7 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
 
 - `npm run build` writes into the repo's top-level `stick-it-out/` folder, emptying it first. Never edit files there by hand.
 - Commit the rebuilt folder together with the source change that produced it.
-- Add a link to the homepage's Projects list (the root `index.html`) only once the town is walkable (Milestone 2).
+- The homepage's Projects list (the root `index.html`) links to the game.
 
 ## Rules
 
@@ -62,4 +62,15 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - `activities.ts` does activities (time, energy, cash and stat gains, with a blocker message when one can't be done).
   - `sleep.ts` ends the day and charges room rent on the first morning of each month.
 - `text.ts` fills message templates (`message(data, key, vars)`).
-- `src/ui/prototype.ts` is a temporary button UI for Milestone 1. The walkable town replaces it in Milestone 2.
+- Town:
+  - `town.json` holds the tile rows (letters in `TILES` in `dataTypes.ts`) and buildings. Each building has a door tile; standing on it means you're at that place.
+  - `town.ts` has `isWalkable`, `placeAtDoor`, `findPath` (shortest route) and `tapTarget`.
+  - `validateTown.ts` checks overlaps and doors, and that every door can be reached from the start.
+- `move.ts`:
+  - Moves one tile per action, costing minutes, plus energy when sprinting (`balance.movement`).
+  - Crossing midnight warns you. Reaching bedtime calls `passOut` in `sleep.ts`.
+- UI (`src/ui/`):
+  - `app.ts` holds the state and turns input into actions.
+  - `town/view.ts` is the canvas and camera. `town/drawMap.ts` pre-draws the map; `town/figure.ts` draws the stick figure.
+  - `input.ts` handles keys and the D-pad; `hud.ts` and `placePanel.ts` draw the bar and the panels.
+  - Walk pacing (ms per step) and animation are cosmetic. Game time comes only from engine actions.

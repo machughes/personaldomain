@@ -1,6 +1,7 @@
 import type { Activity, GameData } from '../../src/engine/dataTypes';
 import { rawData } from '../../src/engine/rawData';
 import { createNewGame, type GameState } from '../../src/engine/state';
+import { doorOf } from '../../src/engine/town';
 import type { ActionResult } from '../../src/engine/types';
 import { loadGameData } from '../../src/engine/validate';
 
@@ -13,6 +14,13 @@ export function rawCopy(): Record<string, any> {
 
 export function newGame(seed = 1): GameState {
   return createNewGame(data, { seed, playerName: 'Tester' });
+}
+
+/** The state, moved to stand at a place's door. */
+export function at(state: GameState, placeId: string): GameState {
+  const door = doorOf(data.town, placeId);
+  if (!door) throw new Error(`no building for ${placeId}`);
+  return { ...state, x: door.x, y: door.y };
 }
 
 /** Game data with one extra activity, for tests that need a specific shape. */

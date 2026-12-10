@@ -11,6 +11,8 @@ describe('createNewGame', () => {
       playerName: 'Tester',
       day: 0,
       minute: 6 * 60,
+      x: data.town.start.x,
+      y: data.town.start.y,
       cash: start.cash,
       stats: { strength: start.strength, smarts: start.smarts, charm: start.charm },
       energy: start.maxEnergy,

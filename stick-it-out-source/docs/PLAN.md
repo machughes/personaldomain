@@ -118,4 +118,10 @@ Build one at a time, stop after each, and wait for approval.
 
 ## Design changes
 - **Dec 10, 2026: shorter calendar.** Mac asked for faster-moving time. Months are now 10 days, 12 to a year (120 days), instead of 30-day months; a brief 4 × 28-day season version was dropped the same day. Rent (yours and your properties') settles monthly. Month names and length live in `balance.json` (`calendar`); room rent is $50 a month.
-- **Dec 10, 2026: Milestone 1 text prototype.** Until the town is walkable, the page shows a button-per-activity prototype so the day loop can be tried. Milestone 2 replaces it.
+- **Dec 10, 2026: Milestone 1 text prototype.** Until the town is walkable, the page shows a button-per-activity prototype so the day loop can be tried. Milestone 2 replaced it.
+- **Dec 10, 2026: Milestone 2 town.**
+  - Brickton is a 32 × 22 tile map in `town.json`, with 12 buildings. The café, bank, store, realty, electronics shop and bike shop show "SOON" until their milestones.
+  - You start at the bus station.
+  - Walking costs 2 minutes a tile. Sprinting costs 1 minute and 1 energy a tile.
+  - Activities only work at the place's door, and you can only sleep at home.
+  - If 2am arrives while you're out, you pass out: you wake up at home, groggy, minus up to $20.

@@ -1,12 +1,12 @@
 // One validator per data file. Each returns path-labelled errors.
-import { MESSAGE_KEYS, NAMED_STATS, STAT_IDS } from './dataTypes';
+import { MESSAGE_KEYS, MOVE_MODES, NAMED_STATS, STAT_IDS } from './dataTypes';
 import { Checker, itemLabel, type Obj } from './validateSchema';
 
 export function validateBalance(raw: unknown): string[] {
   const c = new Checker('balance.json');
   const root = c.obj(raw, '');
   if (!root) return c.errors;
-  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma'], 'section');
+  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut'], 'section');
 
   const karma = c.range(root.karma, 'karma', { integer: true });
 
@@ -48,6 +48,20 @@ export function validateBalance(raw: unknown): string[] {
     c.num(home.rentPerMonth, 'home.rentPerMonth', { min: 0, integer: true });
     c.num(home.healthPerSleep, 'home.healthPerSleep', { min: 0, integer: true });
   }
+
+  const movement = c.obj(root.movement, 'movement');
+  if (movement) {
+    c.onlyKeys(movement, 'movement', MOVE_MODES, 'way of moving');
+    for (const mode of MOVE_MODES) {
+      const m = c.obj(movement[mode], `movement.${mode}`);
+      if (!m) continue;
+      c.num(m.minutesPerTile, `movement.${mode}.minutesPerTile`, { min: 1, max: 60, integer: true });
+      c.num(m.energyPerTile, `movement.${mode}.energyPerTile`, { min: 0, integer: true });
+    }
+  }
+
+  const passOut = c.obj(root.passOut, 'passOut');
+  if (passOut) c.num(passOut.cashLost, 'passOut.cashLost', { min: 0, integer: true });
   return c.errors;
 }
 
@@ -79,9 +93,13 @@ export function validatePlaces(raw: unknown, placeIds: Set<string>): string[] {
     const path = itemLabel(item, i);
     const o = c.obj(item, path);
     if (!o) return;
-    c.onlyKeys(o, path, ['id', 'name', 'blurb'], 'field');
+    c.onlyKeys(o, path, ['id', 'name', 'sign', 'color', 'open', 'blurb'], 'field');
     c.str(o.name, `${path}.name`);
+    c.str(o.sign, `${path}.sign`);
     c.str(o.blurb, `${path}.blurb`);
+    c.bool(o.open, `${path}.open`);
+    const color = c.str(o.color, `${path}.color`);
+    if (color !== null && !/^#[0-9a-f]{6}$/i.test(color)) c.fail(`${path}.color`, `"${color}" is not a #rrggbb color`);
   });
   return c.errors;
 }

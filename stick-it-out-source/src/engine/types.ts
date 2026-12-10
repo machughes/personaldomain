@@ -12,6 +12,9 @@ export interface GameState {
   day: number;
   /** Minutes past midnight of the current day. Can pass 1440 after midnight (1:00am is 1500). */
   minute: number;
+  /** Tile position in town.json. */
+  x: number;
+  y: number;
   cash: number;
   stats: Stats;
   karma: number;

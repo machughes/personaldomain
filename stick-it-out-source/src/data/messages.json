@@ -21,6 +21,15 @@
     "needStat": "You need {amount} {stat} for this.",
     "needCash": "That costs ${amount}. You have ${cash}.",
     "tooTired": "You're too tired for that. Get some sleep.",
-    "tooLate": "Not enough time left today. You have to be in bed by {time}."
+    "tooLate": "Not enough time left today. You have to be in bed by {time}.",
+    "notHere": "You need to be at {place} for that.",
+    "closed": "{place} isn't open yet. Check back soon.",
+    "mustBeHome": "You can only sleep at home. Benches don't count.",
+    "blocked": "Something's in the way.",
+    "tooTiredToSprint": "You're too tired to sprint. Walking it is.",
+    "gettingLate": "It's past midnight. You need to be in bed by {time}.",
+    "passedOut": "It's {time}. You collapse on the sidewalk and somehow wake up in your own bed.",
+    "passOutRobbed": "Your wallet feels lighter. Someone helped themselves to ${amount}.",
+    "arrival": "You step off the bus in Brickton with $50 and a backpack. Your room is up north, past the diner. Rent's due on the 1st."
   }
 }
