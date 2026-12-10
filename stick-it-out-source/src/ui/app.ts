@@ -10,6 +10,7 @@ import { renderHud } from './hud';
 import { bindKeyboard, buildDpad } from './input';
 import { renderEventDialog } from './eventDialog';
 import { renderFightDialog } from './fightDialog';
+import { renderPlayer } from './playerPanel';
 import { formatDate } from '../engine/calendar';
 import { celebrationFor, showCelebration } from './celebrate';
 import { showNightfall } from './nightfall';
@@ -40,7 +41,8 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   let shiftHeld = false;
   let panelPlace: string | null = null;
   let log: { text: string; fresh: boolean }[] = [];
-  let goalsOpen = false;
+  /** The open sheet over the map: the player overview or the goals list. */
+  let sheet: 'player' | 'goals' | null = null;
 
   root.innerHTML = `
     <div class="game">
@@ -85,8 +87,8 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   const toastsEl = root.querySelector<HTMLElement>('.toasts')!;
   const goalsEl = root.querySelector<HTMLElement>('.goals')!;
   hud.addEventListener('click', (e) => {
-    if (!(e.target as HTMLElement).closest('.hud-goal')) return;
-    goalsOpen = !goalsOpen;
+    if (!(e.target as HTMLElement).closest('.hud-me')) return;
+    sheet = sheet === 'player' ? null : 'player';
     render();
   });
 
@@ -130,10 +132,16 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     renderHud(hud, state, data);
     renderPlacePanel(panel, panelPlace, state, data, run, closePanel);
     if (!renderFightDialog(eventEl, state, data, run)) renderEventDialog(eventEl, state, data, run);
-    renderGoals(goalsEl, goalsOpen, state, data, () => {
-      goalsOpen = false;
+    const closeSheet = (): void => {
+      sheet = null;
       render();
-    });
+    };
+    if (sheet === 'player') {
+      renderPlayer(goalsEl, state, data, closeSheet, () => {
+        sheet = 'goals';
+        render();
+      });
+    } else renderGoals(goalsEl, sheet === 'goals', state, data, closeSheet);
     sprintButton.setAttribute('aria-pressed', String(sprintToggle));
     view.setRide(ride());
     view.setTime(state.minute);
@@ -276,7 +284,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      goalsOpen = false;
+      sheet = null;
       closePanel();
     }
   });

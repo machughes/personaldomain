@@ -8,7 +8,7 @@ import {
 } from '../engine/properties';
 import { money } from '../engine/text';
 import type { GameState } from '../engine/types';
-import { actionButton, escapeHtml } from './widgets';
+import { actionButton } from './widgets';
 
 type Run = (a: Action) => void;
 
@@ -113,13 +113,4 @@ function realty(state: GameState, data: GameData, run: Run): HTMLElement[] {
     ));
   }
   return out;
-}
-
-/** A short HUD chip: "🏠 2 · 📬 $320". */
-export function propertyChip(state: GameState): string {
-  const owned = Object.values(state.properties);
-  if (owned.length === 0) return '';
-  const waiting = owned.reduce((sum, h) => sum + h.mailbox, 0);
-  const mail = waiting > 0 ? ` · 📬 $${money(waiting)}` : '';
-  return `<span class="hud-props" title="Properties you own${waiting > 0 ? ', and rent waiting in their mailboxes' : ''}">🏠 ${owned.length}${escapeHtml(mail)}</span>`;
 }
