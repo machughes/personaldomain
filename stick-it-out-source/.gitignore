@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output (the published game goes to ../stick-it-out/ and IS committed)
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Vite / Vitest caches
+.vite/
+coverage/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+

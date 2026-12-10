@@ -44,3 +44,4 @@ exclude:
   - Gemfile.lock
   - job-hunt-toolkit
   - landlord-tycoon-source
+  - stick-it-out-source

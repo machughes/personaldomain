@@ -1,0 +1,120 @@
+# Stick It Out — Project Plan
+
+Dec 10, 2026 · Mac
+
+A stick-figure life RPG for the browser. You start broke in a small town, take odd jobs, train your stats, choose an honest or shady career, buy property on the side, and work up to yachts and race weekends abroad. The research behind this design is in `RESEARCH.md`.
+
+Stick It Out is an original game in the same genre as Stick RPG: its own town, characters, art and writing.
+
+## Premise
+You step off a bus in the fictional town of **Brickton** with $50, a backpack, and a rented room the size of a closet. What happens next is up to you.
+
+## Core loop
+1. **Spend the day:** walk to a place, do something there (work, train, drink, buy, sell), and watch the clock and your energy drop.
+2. **Sleep:** energy refills, items at home train you, and a new day starts.
+3. **Grow:** stats unlock better jobs, money buys things that make you faster and stronger, and life gets easier.
+
+## Stats
+| Stat | What it does | How it rises |
+|---|---|---|
+| **Strength** | Fights, bouncer and labor jobs | Gym (paid), winning fights, weight bench at home |
+| **Smarts** | Office ladder, freelance coding, the car | Library study (free, slow), college class (paid, fast), bookshelf at home |
+| **Charm** | Bartending, tips, promotions, sales prices | Drinks and nights out at the bar, mirror and wardrobe at home |
+| **Karma** (−100 to +100) | Unlocks some jobs and events, locks others | Working, helping people; crime and dealing lower it |
+| **Energy** | Each action spends some | Refills when you sleep; coffee gives a boost |
+| **Health** | How long you last in a fight | Rest, the diner, the hospital |
+
+Stats have no hard cap. Each job rank and item says which stats it needs.
+
+## Time
+- A day runs from 6am to 2am. Actions cost hours and energy, walking costs minutes per tile, and going to sleep ends the day. Staying out until 2am sends you home exhausted.
+- **Time never moves on its own:** there is no wall clock and no idle timer.
+- A month is 30 days. Your room rent is due monthly, and property rent piles up monthly.
+
+## Town and movement
+- A **top-down tile map** drawn on a canvas, with simple flat shapes and a stick-figure walk cycle.
+- **Controls:**
+  - Arrow keys or WASD.
+  - An on-screen D-pad on phones.
+  - Tap a building to walk there.
+- Stepping into a door opens that building's **action panel** (HTML).
+- **Places:** home, gym, college and library, diner, bar, café, corner store, bank, realty office, electronics shop, bike shop, a back-alley contact, and the bus station.
+- **Getting around:**
+  - Walking is slowest.
+  - **Sprinting** is faster but costs energy.
+  - From the bike shop: **skateboard → bike → electric scooter**, each cutting travel time.
+  - A **car** comes later and needs Smarts to pass the test.
+- **Coffee** at the café: walk faster and get some energy back for the rest of the day.
+
+## Jobs and careers
+- Each career is a **ladder of ranks**. Each rank needs certain stats and pays more.
+- **A shift fast-forwards the clock**, then shows your paycheck.
+- **Work events** pop up at random: a raise, a big tip, a promotion offer, getting written up, a coworker's drama. They are short and funny, often with a choice.
+
+**Careers to start with:**
+
+| Career | Needs | Notes |
+|---|---|---|
+| Diner cook | Nothing | The first odd job |
+| Bartender | Charm | Tips scale with Charm |
+| Office ladder | Smarts and Charm | Intern up to executive |
+| Bouncer | Strength | Night shifts; fights may break out |
+| Freelance coder | Smarts plus a home computer | Work from home |
+| Dealer (shady) | Nerve, not stats | See below |
+
+**The dealer path:**
+- Buy from the alley contact.
+- Sell in different neighborhoods (and later other towns) at different prices.
+- Each deal raises police heat and lowers karma. Too much heat gets you busted: a fine, confiscated product, or a night in jail.
+- Tone: cartoonish, with invented product names and nothing instructional.
+
+## Home
+- Upgrade your room, then move to better apartments.
+- Home items:
+  - **Better bed:** more energy from sleep.
+  - **Computer:** unlocks freelance work, online classes and a crypto-style gamble. A better computer opens more.
+  - **Weight bench or treadmill:** +Strength each sleep.
+  - **Bookshelf:** +Smarts each sleep.
+  - **Mirror and wardrobe:** +Charm each sleep.
+
+## Properties (kept simple on purpose)
+- As your money grows, some buildings around town show a **For Sale** sign. The realty office lists them too.
+- Each property has a price, a monthly rent, and a **mailbox**.
+- **Rent piles up in the mailbox every month, with no cap.** Walk over and collect it whenever you like.
+- **Renovate** once to raise the rent.
+- Later, hire a **property manager**: rent goes straight to your bank account, minus their cut. This removes the walking grind.
+- No tenants, evictions or tax rules. That is what Landlord Tycoon was for.
+- *To workshop:* whether a mailbox should ever fill up, and whether some properties suit certain careers (such as a bar you own).
+
+## Fights
+- **Where:** bar fights, bouncer shifts, and deals that go wrong.
+- **How:** a short turn-based exchange: **punch, block or run**. Strength sets damage and Health sets how long you last. Luck plays a small part.
+- **Win:** cash and +Strength.
+- **Lose:** money, a hospital bill and a lost evening.
+- A rare knockout too far costs karma.
+
+## Long-term goals
+- A **goals list** to chase: first job, first $1,000, first property, a vehicle, executive rank, a car, a yacht.
+- **Travel:** bus (and later plane or yacht) to other cities for extravagant events, such as the **Riviera Grand Prix** (fictional) or a casino weekend. Dealers find new markets there.
+- No time limit. Endings are open to discuss later.
+
+## Look and feel
+- Stick figures and simple flat shapes, with a small walk animation. No image files are needed.
+- The town is drawn on a canvas; menus and panels are HTML. Everything works at 360px wide.
+- A dry, silly voice in all the writing.
+- Respect reduced-motion settings.
+
+## Milestones
+Build one at a time, stop after each, and wait for approval.
+
+1. **Foundation:** game state, clock and energy, stats, the action system (actions return `{ok, state} | {ok:false, error}`), seeded RNG, JSON data and its validator, tests.
+2. **Walkable town:** tile map, movement (keys, D-pad, tap-to-walk), buildings and doors, home and sleep, HUD (money, time, energy, stats).
+3. **Jobs and training:** gym, library, college, diner and bar shifts, paychecks, promotions, work events, plus `npm run simulate`, a bot for balancing.
+4. **Saving:** localStorage with a save version number.
+5. **Shops and upgrades:** café coffee, bike shop vehicles, home items, the computer and its income.
+6. **Properties:** For Sale buildings, mailbox rent, renovation, property manager.
+7. **Fights, karma and the dealer path:** fights, karma effects, neighborhood prices, heat.
+8. **Endgame:** car, yacht, travel to other cities, the race event, the goals list.
+
+## Design changes
+(Dated entries go here when the design changes during development.)

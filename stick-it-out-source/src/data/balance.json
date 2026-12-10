@@ -1,0 +1,20 @@
+{
+  "start": {
+    "cash": 50,
+    "strength": 1,
+    "smarts": 1,
+    "charm": 1,
+    "karma": 0,
+    "maxEnergy": 100,
+    "maxHealth": 100
+  },
+  "clock": {
+    "dayStartHour": 6,
+    "dayEndHour": 26,
+    "daysPerMonth": 30
+  },
+  "karma": {
+    "min": -100,
+    "max": 100
+  }
+}
