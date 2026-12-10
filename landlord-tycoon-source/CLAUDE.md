@@ -1,5 +1,7 @@
 # Landlord Tycoon
 
+> **Paused (Dec 2026).** Development is on hold while Mac works on Stick It Out (`stick-it-out-source/`). The live game at /landlord-tycoon/ stays up as it is. Don't change this project unless Mac asks to resume it.
+
 A turn-based browser game: grow from one duplex into a property empire by managing tenants, money and buildings. One turn is one in-game season; a year is four turns (Spring, Summer, Fall, Winter).
 
 The full design is in docs/PLAN.md. Re-read the relevant section before starting any milestone.

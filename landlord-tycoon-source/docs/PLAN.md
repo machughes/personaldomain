@@ -1,5 +1,7 @@
 # Landlord Tycoon — Project Plan
 
+> **Paused (Dec 2026).** Development is on hold while Mac works on Stick It Out (`stick-it-out-source/`). The live game at /landlord-tycoon/ stays up as it is. Don't change this project unless Mac asks to resume it.
+
 Dec 8, 2026 · Mac
 
 > Converted from the Google Doc "Landlord Tycoon — Project Plan". Designer answers to the open questions are recorded in `CLAUDE.md`.

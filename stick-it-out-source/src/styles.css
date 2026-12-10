@@ -1,0 +1,58 @@
+:root {
+  --ink: #1d1d1f;
+  --paper: #fbf8f1;
+  --accent: #e0592a;
+  --muted: #6b6b70;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.title {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 9vw, 4rem);
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+  transform: rotate(-2deg);
+}
+
+.tagline { font-size: 1.1rem; margin: 0 0 1.5rem; }
+.soon { color: var(--muted); }
+.back a { color: var(--accent); }
+
+.scene { width: 100%; height: auto; display: block; }
+.scene .ground { fill: #d9d2c3; }
+.scene .stop rect { fill: var(--muted); }
+.scene .stop text { fill: #fff; font: bold 9px system-ui, sans-serif; }
+
+.walker { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; fill: none; }
+.walker circle { fill: var(--paper); }
+.walker .pack { fill: var(--accent); stroke-width: 2; }
+
+/* Walk left to right across the scene. Animations sit on inner groups so
+   they do not fight over one element's transform. */
+.walker { animation: cross 9s linear infinite; }
+.bob { animation: bob 0.5s ease-in-out infinite alternate; }
+/* Limbs swing from their top end (hip or shoulder). */
+.leg, .arm { transform-box: fill-box; transform-origin: 50% 0; }
+.leg.a, .arm.b { animation: swing 0.5s ease-in-out infinite alternate; }
+.leg.b, .arm.a { animation: swing 0.5s ease-in-out infinite alternate-reverse; }
+
+@keyframes cross { from { transform: translateX(-20px); } to { transform: translateX(340px); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes swing { from { transform: rotate(-25deg); } to { transform: rotate(25deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .walker, .bob, .leg, .arm { animation: none; }
+  .walker { transform: translateX(120px); }
+}
