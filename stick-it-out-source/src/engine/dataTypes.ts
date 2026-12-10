@@ -23,6 +23,8 @@ export interface Balance {
   movement: Record<MoveMode, { minutesPerTile: number; energyPerTile: number }>;
   /** Staying out until bedtime: you wake up at home, minus up to this much cash. */
   passOut: { cashLost: number };
+  /** Skill levels: going from level L to L+1 takes xpBase × xpGrowth^(L−1) XP. */
+  skills: { xpBase: number; xpGrowth: number };
   jobs: {
     /** Time it takes to get hired. */
     interviewMinutes: number;
@@ -96,13 +98,14 @@ export interface Activity {
   energy: number;
   /** Cash change; negative is a cost, positive is pay. */
   cash: number;
+  /** Stat amounts are XP. */
   gains: Partial<Stats> & { karma?: number; health?: number };
   /** Minimum stats needed, if any. */
   requires?: Partial<Stats>;
   doneText: string;
 }
 
-/** Changes to the player. Stats, karma, health and energy add; cash adds. */
+/** Changes to the player. Strength, Smarts and Charm amounts are XP; karma, health, energy and cash add directly. */
 export type Effects = Partial<Stats> & { karma?: number; health?: number; energy?: number; cash?: number };
 
 /** What a work event can do: Effects plus job changes. */
@@ -164,6 +167,7 @@ export const MESSAGE_KEYS = [
   'arrival',
   'hired', 'quit', 'alreadyHired', 'notHired', 'needForJob', 'paycheck', 'tips', 'promoted', 'promotionNudge',
   'warning', 'fired', 'raise', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
+  'xpGain', 'levelUp',
 ] as const;
 export type MessageKey = (typeof MESSAGE_KEYS)[number];
 

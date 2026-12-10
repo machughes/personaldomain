@@ -2,7 +2,7 @@
 // is, and what you can do there.
 import type { Action } from '../engine/actions';
 import { activitiesAt, activityBlocker } from '../engine/activities';
-import type { GameData } from '../engine/dataTypes';
+import { STAT_IDS, type GameData } from '../engine/dataTypes';
 import { HOME } from '../engine/sleep';
 import { jobSection } from './jobPanel';
 import { actionButton, duration, escapeHtml } from './widgets';
@@ -42,7 +42,8 @@ export function renderPlacePanel(
     const hours = duration(a.minutes);
     const money = a.cash < 0 ? `$${-a.cash}` : a.cash > 0 ? `earn $${a.cash}` : 'free';
     const energy = a.energy > 0 ? `−${a.energy} energy` : a.energy < 0 ? `+${-a.energy} energy` : '';
-    const detail = [hours, money, energy].filter(Boolean).join(' · ');
+    const xp = STAT_IDS.filter((s) => a.gains[s]).map((s) => `+${a.gains[s]} ${data.messages.statNames[s]} XP`);
+    const detail = [hours, money, energy, ...xp].filter(Boolean).join(' · ');
     actions.append(actionButton(a.name, detail, blocker, () => run({ type: 'activity', id: a.id })));
   }
   if (place.id === HOME) {

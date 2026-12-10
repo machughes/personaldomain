@@ -44,7 +44,7 @@ describe('applying for jobs', () => {
     expect(applyForJob(newGame(), data, 'diner').ok).toBe(false);
     expect(applyForJob(at(newGame(), 'office'), data, 'office')).toEqual({
       ok: false,
-      error: 'They want 3 Smarts for the Intern job.',
+      error: 'They want 4 Smarts for the Intern job.',
     });
     expect(applyForJob(hired('diner', 'diner'), data, 'diner')).toEqual({ ok: false, error: 'You already work here.' });
   });
@@ -116,7 +116,7 @@ describe('working shifts', () => {
 
 describe('promotions', () => {
   it('promotes after enough shifts when your stats are high enough', () => {
-    const s = hired('diner', 'diner', { stats: { strength: 3, smarts: 1, charm: 1 } });
+    const s = hired('diner', 'diner', { stats: { strength: 1, smarts: 3, charm: 1 } });
     const needed = data.careers[0]!.ranks[0]!.shiftsToPromote;
     expect(workShifts(s, quiet, needed - 1).state.job?.rank).toBe(0);
     const { state, messages } = workShifts(s, quiet, needed);
@@ -130,8 +130,8 @@ describe('promotions', () => {
     const first = workShifts(s, quiet, data.careers[0]!.ranks[0]!.shiftsToPromote + 1);
     expect(first.state.job?.rank).toBe(0);
     const nudges = first.messages.filter((m) => m.includes('ready for Line Cook'));
-    expect(nudges).toEqual(["Your boss says you're ready for Line Cook, once you have 3 Strength."]);
-    const stronger = { ...first.state, stats: { ...first.state.stats, strength: 3 } };
+    expect(nudges).toEqual(["Your boss says you're ready for Line Cook, once you have 3 Smarts."]);
+    const stronger = { ...first.state, stats: { ...first.state.stats, smarts: 3 } };
     expect(workShifts(stronger, quiet, 1).state.job?.rank).toBe(1);
   });
 

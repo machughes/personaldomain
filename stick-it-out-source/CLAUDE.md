@@ -88,3 +88,7 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - `describeEffects` writes the "+1 Strength" lines.
   - `missingStat` checks requirements.
 - UI: `jobPanel.ts` (apply or work, plus promotion progress), `eventDialog.ts` (the choice pop-up) and `widgets.ts` (shared button helpers).
+- Skills:
+  - `GameState.stats` holds skill levels and `GameState.xp` holds progress toward each next level.
+  - In data, Strength, Smarts and Charm amounts in `gains` and event effects are **XP**. `applyEffects` turns XP into levels through `skills.ts` (`addXp`, `xpToNext`), using `balance.skills`.
+  - Never raise a level directly.

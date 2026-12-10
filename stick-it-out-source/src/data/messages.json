@@ -46,6 +46,8 @@
     "eventPending": "Deal with what's in front of you first.",
     "unknownChoice": "That's not one of the options.",
     "shiftDone": "You already worked today. Your boss says go home before you start smelling like the place.",
-    "warningCleared": "Your boss seems to have forgotten one of your warnings."
+    "warningCleared": "Your boss seems to have forgotten one of your warnings.",
+    "xpGain": "+{amount} {stat} XP",
+    "levelUp": "Level up! {stat} is now level {level}."
   }
 }

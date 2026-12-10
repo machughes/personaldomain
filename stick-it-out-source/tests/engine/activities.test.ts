@@ -10,8 +10,9 @@ describe('doActivity', () => {
     expect(state.minute).toBe(s.minute + 120);
     expect(state.energy).toBe(s.energy - 25);
     expect(state.cash).toBe(s.cash - 15);
-    expect(state.stats.strength).toBe(s.stats.strength + 1);
-    expect(messages).toContain('+1 Strength');
+    expect(state.stats.strength).toBe(s.stats.strength);
+    expect(state.xp.strength).toBe(10);
+    expect(messages).toContain('+10 Strength XP');
     expect(messages).toContain('-$15');
   });
 
@@ -89,6 +90,14 @@ describe('doActivity', () => {
     });
   });
 
+  it('announces a level up', () => {
+    const s = { ...at(newGame(), 'gym'), xp: { strength: 15, smarts: 0, charm: 0 } };
+    const { state, messages } = ok(doActivity(s, data, 'gym_workout'));
+    expect(state.stats.strength).toBe(2);
+    expect(state.xp.strength).toBe(5);
+    expect(messages).toContain('Level up! Strength is now level 2.');
+  });
+
   it('lists activities by place and explains blockers', () => {
     expect(activitiesAt(data, 'gym').map((a) => a.id)).toEqual(['gym_workout', 'gym_trainer']);
     const gym = findActivity(data, 'gym_workout')!;
@@ -104,14 +113,16 @@ describe('a full day', () => {
     expect(s.minute).toBe(6 * 60 + 120 + 180 + 60 + 120);
     expect(s.energy).toBe(100 - 25 - 20 - 10 - 20);
     expect(s.cash).toBe(50 - 15 - 8 - 20);
-    expect(s.stats).toEqual({ strength: 2, smarts: 2, charm: 4 });
+    // 8 + 20 Charm XP passes level 2's 20 XP; the rest is progress.
+    expect(s.stats).toEqual({ strength: 1, smarts: 1, charm: 2 });
+    expect(s.xp).toEqual({ strength: 10, smarts: 10, charm: 8 });
   });
 });
 
 describe('act', () => {
   it('routes activities and sleep', () => {
     const s = newGame();
-    expect(ok(act(at(s, 'bar'), data, { type: 'activity', id: 'bar_drink' })).state.stats.charm).toBe(2);
+    expect(ok(act(at(s, 'bar'), data, { type: 'activity', id: 'bar_drink' })).state.xp.charm).toBe(8);
     expect(ok(act(at(s, 'home'), data, { type: 'sleep' })).state.day).toBe(1);
     expect(ok(act(s, data, { type: 'move', dir: 'left' })).state.x).toBe(s.x - 1);
   });

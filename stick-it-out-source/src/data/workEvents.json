@@ -76,7 +76,7 @@
         "text": "Forty minutes later, Gus tips you $25 and you know a lot about boats.",
         "effects": {
           "cash": 25,
-          "charm": 1
+          "charm": 12
         }
       },
       {
@@ -100,14 +100,14 @@
         "label": "Talk him down",
         "text": "You say something calm and reasonable. He leaves, mostly confused.",
         "effects": {
-          "charm": 1
+          "charm": 12
         }
       },
       {
         "label": "Walk him out",
         "text": "You walk him to the curb. He's heavier than he looks.",
         "effects": {
-          "strength": 1,
+          "strength": 12,
           "health": -10
         }
       }
@@ -148,7 +148,7 @@
         "label": "Fix it",
         "text": "Two minutes with a paperclip. You are now the printer person. Forever.",
         "effects": {
-          "smarts": 1,
+          "smarts": 12,
           "promotionProgress": 1
         }
       },
@@ -171,7 +171,7 @@
         "label": "Volunteer",
         "text": "You wing it with confidence. The VP says \"interesting\" in a good way.",
         "effects": {
-          "charm": 1,
+          "charm": 12,
           "promotionProgress": 3,
           "energy": -15
         }

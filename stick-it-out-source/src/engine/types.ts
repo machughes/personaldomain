@@ -16,7 +16,10 @@ export interface GameState {
   x: number;
   y: number;
   cash: number;
+  /** Skill levels. */
   stats: Stats;
+  /** XP earned toward each skill's next level. */
+  xp: Stats;
   karma: number;
   energy: number;
   maxEnergy: number;

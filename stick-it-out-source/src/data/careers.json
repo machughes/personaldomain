@@ -11,31 +11,31 @@
         "title": "Dishwasher",
         "pay": 40,
         "requires": {},
-        "shiftsToPromote": 6
+        "shiftsToPromote": 5
       },
       {
         "title": "Line Cook",
         "pay": 60,
         "requires": {
-          "strength": 3
+          "smarts": 3
         },
-        "shiftsToPromote": 12
+        "shiftsToPromote": 8
       },
       {
         "title": "Shift Manager",
         "pay": 90,
         "requires": {
-          "smarts": 6,
+          "smarts": 7,
           "charm": 5
         },
-        "shiftsToPromote": 20
+        "shiftsToPromote": 12
       },
       {
         "title": "Diner Manager",
         "pay": 130,
         "requires": {
-          "smarts": 12,
-          "charm": 10
+          "smarts": 11,
+          "charm": 9
         },
         "shiftsToPromote": 0
       }
@@ -56,21 +56,22 @@
         "requires": {
           "charm": 2
         },
-        "shiftsToPromote": 8
+        "shiftsToPromote": 6
       },
       {
         "title": "Bartender",
         "pay": 45,
         "requires": {
-          "charm": 8
+          "charm": 7
         },
-        "shiftsToPromote": 20
+        "shiftsToPromote": 12
       },
       {
         "title": "Head Bartender",
         "pay": 65,
         "requires": {
-          "charm": 20
+          "charm": 14,
+          "smarts": 5
         },
         "shiftsToPromote": 0
       }
@@ -90,22 +91,22 @@
         "requires": {
           "strength": 4
         },
-        "shiftsToPromote": 10
+        "shiftsToPromote": 6
       },
       {
         "title": "Bouncer",
         "pay": 85,
         "requires": {
-          "strength": 12
+          "strength": 9
         },
-        "shiftsToPromote": 20
+        "shiftsToPromote": 12
       },
       {
         "title": "Head of Security",
         "pay": 125,
         "requires": {
-          "strength": 24,
-          "charm": 8
+          "strength": 15,
+          "charm": 6
         },
         "shiftsToPromote": 0
       }
@@ -123,43 +124,43 @@
         "title": "Intern",
         "pay": 50,
         "requires": {
-          "smarts": 3
+          "smarts": 4
         },
-        "shiftsToPromote": 10
+        "shiftsToPromote": 6
       },
       {
         "title": "Assistant",
         "pay": 85,
         "requires": {
-          "smarts": 10,
-          "charm": 5
+          "smarts": 7,
+          "charm": 4
         },
-        "shiftsToPromote": 18
+        "shiftsToPromote": 10
       },
       {
         "title": "Analyst",
         "pay": 135,
         "requires": {
-          "smarts": 20,
-          "charm": 12
+          "smarts": 11,
+          "charm": 7
         },
-        "shiftsToPromote": 24
+        "shiftsToPromote": 14
       },
       {
         "title": "Manager",
         "pay": 200,
         "requires": {
-          "smarts": 32,
-          "charm": 20
+          "smarts": 14,
+          "charm": 10
         },
-        "shiftsToPromote": 30
+        "shiftsToPromote": 18
       },
       {
         "title": "Executive",
         "pay": 320,
         "requires": {
-          "smarts": 45,
-          "charm": 30
+          "smarts": 18,
+          "charm": 13
         },
         "shiftsToPromote": 0
       }

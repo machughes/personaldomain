@@ -1,6 +1,7 @@
 // Creating a new game. GameState types live in types.ts.
 import type { GameData } from './dataTypes';
 import { seedToState } from './rng';
+import { ZERO_XP } from './skills';
 import { SAVE_VERSION, type GameState } from './types';
 
 export type { ActionResult, GameState } from './types';
@@ -22,6 +23,7 @@ export function createNewGame(data: GameData, options: NewGameOptions): GameStat
     y: data.town.start.y,
     cash: start.cash,
     stats: { strength: start.strength, smarts: start.smarts, charm: start.charm },
+    xp: { ...ZERO_XP },
     karma: start.karma,
     energy: start.maxEnergy,
     maxEnergy: start.maxEnergy,

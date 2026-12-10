@@ -58,5 +58,9 @@
     "shiftsToClearWarning": 6,
     "eventChance": 0.3,
     "tipsVariance": 0.5
+  },
+  "skills": {
+    "xpBase": 20,
+    "xpGrowth": 1.25
   }
 }

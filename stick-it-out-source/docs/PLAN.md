@@ -24,7 +24,11 @@ You step off a bus in the fictional town of **Brickton** with $50, a backpack, a
 | **Energy** | Each action spends some | Refills when you sleep; coffee gives a boost |
 | **Health** | How long you last in a fight | Rest, the diner, the hospital |
 
-Stats have no hard cap. Each job rank and item says which stats it needs.
+Strength, Smarts and Charm are **skill levels earned through experience**:
+- Training and some work events give XP, not levels.
+- When a skill's XP bar fills, it goes up a level.
+- Each level needs 25% more XP than the last (`balance.skills`), so growth takes time and slows as you get better.
+- Stats have no hard cap. Each job rank and item says which skill levels it needs.
 
 ## Time
 - A day runs from 6am to 2am. Actions cost hours and energy, walking costs minutes per tile, and going to sleep ends the day. Staying out until 2am sends you home exhausted.
@@ -138,3 +142,16 @@ Build one at a time, stop after each, and wait for approval.
   - **Warnings:** 3 gets you fired, and 6 clean shifts wipe one away.
   - **Paid training:** trainer, night class and karaoke raise a stat by 2 for $20–35.
   - **Simulate results** (a bot working daily and training every evening): top of the diner, bar and door ladders in about 25–30 days, and Executive in about 60 days. Money builds to $15k–28k a year, since there's nothing to spend it on until Milestone 5. Firings 2–4%.
+- **Dec 10, 2026: skills level up through XP.**
+  - Mac asked that training never raise a stat directly. Activities and events now give XP, and enough XP raises the skill one level: 20 XP for level 2, then 25% more for each level after.
+  - Promotions check real skill levels. For example, Line Cook needs Smarts 3, and Executive needs Smarts 18 and Charm 13.
+  - Simulate results for a bot that works daily and trains every evening:
+
+    | Top rank | Median day |
+    |---|---|
+    | Diner Manager | 22 |
+    | Head Bartender | 24 |
+    | Head of Security | 42 |
+    | Executive | 88 |
+
+  - The top bar shows each skill's level and XP bar.

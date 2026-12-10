@@ -7,7 +7,7 @@
     "energy": 25,
     "cash": -15,
     "gains": {
-      "strength": 1
+      "strength": 10
     },
     "doneText": "You lift things up and put them down. Your arms feel like noodles, but stronger noodles."
   },
@@ -19,7 +19,7 @@
     "energy": 30,
     "cash": -35,
     "gains": {
-      "strength": 2
+      "strength": 25
     },
     "doneText": "A trainer named Brick yells encouragement at you for two hours. It works."
   },
@@ -31,7 +31,7 @@
     "energy": 20,
     "cash": 0,
     "gains": {
-      "smarts": 1
+      "smarts": 10
     },
     "doneText": "Three hours with a textbook. Some of it even stayed in."
   },
@@ -43,7 +43,7 @@
     "energy": 25,
     "cash": -35,
     "gains": {
-      "smarts": 2
+      "smarts": 25
     },
     "doneText": "Community college, room 4B. You learn things and also where the good vending machine is."
   },
@@ -55,7 +55,7 @@
     "energy": 10,
     "cash": -8,
     "gains": {
-      "charm": 1
+      "charm": 8
     },
     "doneText": "You tell a story. Two people laugh. One of them on purpose."
   },
@@ -67,7 +67,7 @@
     "energy": 20,
     "cash": -20,
     "gains": {
-      "charm": 2
+      "charm": 20
     },
     "doneText": "You sing a power ballad badly but with total commitment. The room loves it."
   },
