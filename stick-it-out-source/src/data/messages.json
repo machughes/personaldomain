@@ -49,6 +49,15 @@
     "shiftDone": "You already worked today. Your boss says go home before you start smelling like the place.",
     "warningCleared": "Your boss seems to have forgotten one of your warnings.",
     "xpGain": "+{amount} {stat} XP",
-    "levelUp": "Level up! {stat} is now level {level}."
+    "levelUp": "Level up! {stat} is now level {level}.",
+    "needItem": "You'll need the {item} for that.",
+    "tooJittery": "Your hands are shaking. That's enough coffee for today.",
+    "buzzed": "☕ Caffeine kicks in: you walk faster for the rest of the day.",
+    "bought": "You buy the {item} for ${amount}.",
+    "replaced": "Your old {item} goes out with the trash.",
+    "alreadyOwn": "You already own the {item}, which is as good or better.",
+    "unknownItem": "That's not for sale here.",
+    "gearTrains": "Your stuff at home trained you overnight.",
+    "promotionNeedsItem": "The {title} job is yours once you own the {item}."
   }
 }

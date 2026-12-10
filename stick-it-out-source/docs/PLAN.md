@@ -38,7 +38,7 @@ Strength, Smarts and Charm are **skill levels earned through experience**:
     | Bar | a round, 8 XP | karaoke, 20 XP | host trivia, 60 XP | stand-up set, 150 XP |
 
   - **On-the-job XP:** every shift trains the job's skills, more at higher ranks (a Dishwasher gets 5 Strength XP; an Executive gets 70 Smarts and 50 Charm XP).
-  - **Home gear** (Milestone 5) trains you while you sleep, with better gear giving more.
+  - **Home gear** trains you each night you go to bed at home, with better gear giving more (8, 20 or 45 XP).
 - Stats have no hard cap. Each job rank and item says which skill levels it needs.
 
 ## Time
@@ -74,7 +74,7 @@ Strength, Smarts and Charm are **skill levels earned through experience**:
 | Bartender | Charm | Tips scale with Charm |
 | Office ladder | Smarts and Charm | Intern up to executive |
 | Bouncer | Strength | Night shifts; fights may break out |
-| Freelance coder | Smarts plus a home computer | Work from home |
+| Freelance coder | Smarts plus a laptop | Work from home; Contractor and up need a workstation |
 | Dealer (shady) | Nerve, not stats | See below |
 
 **The dealer path:**
@@ -174,3 +174,15 @@ Build one at a time, stop after each, and wait for approval.
   - Each save carries a format tag and a version number (`SAVE_VERSION` in `types.ts`). Loading checks every field against the game data; saves from older versions go through `MIGRATIONS` in `save.ts`, and saves from newer versions are refused with a clear message.
   - The random number state is saved too, so reloading can't reroll a work event or tips.
   - A save that can't be loaded is kept under a second key rather than overwritten, in case it can be repaired.
+- **Dec 10, 2026: shops and upgrades (Milestone 5).**
+  - Four places opened: Grind House Café, Spoke & Deck (vehicles), Volt Box Electronics (computers) and Hal's Home Goods (the old corner store, now selling furniture and home gear; a corner store can come back later with the dealer path).
+  - Every item fills one **slot** (vehicle, bed, strength, smarts, charm, computer). Buying a better item replaces the old one, and owning a better item counts as owning the lesser ones. Items live in `items.json`.
+  - **Vehicles:** skateboard ($120, 1.25 min a tile), bike ($450, 0.75) and electric scooter ($1,400, 0.5, needs Smarts 6). Walking is 2 min a tile. You ride automatically and riding costs no energy; Sprint still wins over the slow skateboard. Movement minutes can now be fractions (in quarters), and the clock shows whole minutes.
+  - **Coffee:** drip coffee, a latte (a little Charm XP) or coffee with the paper (a little Smarts XP). Each restores some energy; any coffee makes walking 25% faster until bedtime. Two cups a day at most.
+  - **Beds:** a foam mattress (+15 max energy) and a proper bed frame (+35).
+  - **Home gear** trains a skill each night you go to bed at home (not when you pass out): 8 XP for the cheap tier ($100–140), 20 for the middle ($500–600) and 45 for the top ($1,900–2,200, needs level 10).
+  - **Computers:** a used laptop ($350) unlocks the **Freelance coding** career (work from home: Gig Coder → Freelancer → Contractor → Consultant), online classes and a $50 BeanCoin gamble. A workstation ($1,500) is needed for Contractor and up, a coding bootcamp module and a $500 MoonBean gamble. The gambles lose a little on average (about 2.5% and 1%).
+  - Freelance pays less than the office ladder at the top ($190 vs $320 a shift) but there's no commute and no boss to impress with Charm early on.
+  - Saves moved to version 2; version 1 saves upgrade with nothing owned.
+  - Simulate (100 games, bots now shop): top ranks at about the same days as before (Diner Manager 45, Head Bartender 43, Head of Security 60, Executive 90); freelancers reach Contractor around day 78 and Consultant around day 96. Every bot buys a bike by mid-year.
+  - Not in this milestone: moving to a bigger apartment (left for the realty office in Milestone 6).

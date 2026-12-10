@@ -62,5 +62,12 @@
   "skills": {
     "xpBase": 20,
     "xpPower": 1.2
+  },
+  "coffee": {
+    "maxCupsPerDay": 2,
+    "footSpeedup": 0.25
+  },
+  "shopping": {
+    "buyMinutes": 15
   }
 }

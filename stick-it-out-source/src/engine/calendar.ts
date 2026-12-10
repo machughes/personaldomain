@@ -35,7 +35,7 @@ export function formatDate(day: number, cal: Balance['calendar']): string {
 
 /** Minutes past midnight → "6:00am", "12:30pm", "1:15am" (1515 wraps past midnight). */
 export function formatClock(minute: number): string {
-  const total = ((minute % 1440) + 1440) % 1440;
+  const total = ((Math.floor(minute) % 1440) + 1440) % 1440;
   const h24 = Math.floor(total / 60);
   const m = total % 60;
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;

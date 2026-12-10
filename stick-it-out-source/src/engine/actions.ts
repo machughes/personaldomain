@@ -2,6 +2,7 @@
 // { ok, state, messages } or { ok: false, error }; the old state is never changed.
 import { doActivity } from './activities';
 import type { GameData, MoveMode } from './dataTypes';
+import { buyItem } from './items';
 import { applyForJob, workShift } from './jobs';
 import { move } from './move';
 import { sleep } from './sleep';
@@ -16,7 +17,8 @@ export type Action =
   | { type: 'move'; dir: Direction; mode?: MoveMode }
   | { type: 'apply'; career: string }
   | { type: 'work' }
-  | { type: 'choose'; index: number };
+  | { type: 'choose'; index: number }
+  | { type: 'buy'; item: string };
 
 export function act(state: GameState, data: GameData, action: Action): ActionResult {
   if (state.pendingEvent && action.type !== 'choose') return { ok: false, error: message(data, 'eventPending') };
@@ -33,5 +35,7 @@ export function act(state: GameState, data: GameData, action: Action): ActionRes
       return workShift(state, data);
     case 'choose':
       return chooseEventOption(state, data, action.index);
+    case 'buy':
+      return buyItem(state, data, action.item);
   }
 }

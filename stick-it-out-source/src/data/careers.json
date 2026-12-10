@@ -220,5 +220,67 @@
         "shiftsToPromote": 0
       }
     ]
+  },
+  {
+    "id": "freelance",
+    "place": "home",
+    "name": "Freelance coding",
+    "minutes": 300,
+    "energy": 25,
+    "needsItem": "laptop",
+    "shiftText": "You code in your pajamas while the client emails \"quick question\" six times.",
+    "ranks": [
+      {
+        "title": "Gig Coder",
+        "pay": 40,
+        "requires": {
+          "smarts": 5
+        },
+        "xp": {
+          "smarts": 10
+        },
+        "shiftsToPromote": 6
+      },
+      {
+        "title": "Freelancer",
+        "pay": 70,
+        "requires": {
+          "smarts": 9
+        },
+        "xp": {
+          "smarts": 18,
+          "charm": 4
+        },
+        "shiftsToPromote": 10
+      },
+      {
+        "title": "Contractor",
+        "pay": 120,
+        "requires": {
+          "smarts": 13,
+          "charm": 5
+        },
+        "needsItem": "workstation",
+        "xp": {
+          "smarts": 30,
+          "charm": 8
+        },
+        "shiftsToPromote": 14
+      },
+      {
+        "title": "Consultant",
+        "pay": 190,
+        "requires": {
+          "smarts": 18,
+          "charm": 9
+        },
+        "needsItem": "workstation",
+        "xp": {
+          "smarts": 45,
+          "charm": 15
+        },
+        "shiftsToPromote": 0
+      }
+    ]
   }
 ]

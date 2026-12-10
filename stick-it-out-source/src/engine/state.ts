@@ -31,5 +31,7 @@ export function createNewGame(data: GameData, options: NewGameOptions): GameStat
     maxHealth: start.maxHealth,
     job: null,
     pendingEvent: null,
+    owned: [],
+    coffeeCups: 0,
   };
 }

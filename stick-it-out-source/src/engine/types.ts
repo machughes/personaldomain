@@ -1,7 +1,7 @@
-// The game state. Plain JSON, so it saves and loads as is (Milestone 4).
+// The game state. Plain JSON, so it saves and loads as is (see save.ts).
 import type { Stats } from './dataTypes';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface GameState {
   version: number;
@@ -10,7 +10,10 @@ export interface GameState {
   rngState: number;
   /** Days since the game began; day 0 is the first day of the first month. */
   day: number;
-  /** Minutes past midnight of the current day. Can pass 1440 after midnight (1:00am is 1500). */
+  /**
+   * Minutes past midnight of the current day. Can pass 1440 after midnight (1:00am is 1500).
+   * Can have a fraction: vehicles and coffee move you in parts of a minute.
+   */
   minute: number;
   /** Tile position in town.json. */
   x: number;
@@ -28,6 +31,10 @@ export interface GameState {
   job: Job | null;
   /** A work event waiting for the player to pick a choice. */
   pendingEvent: string | null;
+  /** Item ids from items.json, at most one per slot. */
+  owned: string[];
+  /** Cups of coffee today; any at all means you walk faster. */
+  coffeeCups: number;
 }
 
 export interface Job {

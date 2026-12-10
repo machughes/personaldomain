@@ -28,6 +28,7 @@ export class TownView {
   private phase = 0;
   private facing: 'left' | 'right' = 'right';
   private sprinting = false;
+  private ride: string | undefined;
   private frame = 0;
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -49,7 +50,8 @@ export class TownView {
   }
 
   /** Snap the figure to a tile (new game, passing out). */
-  place(x: number, y: number): void {
+  place(x: number, y: number, ride?: string): void {
+    this.ride = ride;
     this.from = { x, y };
     this.to = { x, y };
     this.duration = 0;
@@ -57,8 +59,16 @@ export class TownView {
     this.draw();
   }
 
+  /** Show (or stop showing) a vehicle under the figure. */
+  setRide(ride: string | undefined): void {
+    if (ride === this.ride) return;
+    this.ride = ride;
+    this.draw();
+  }
+
   /** Walk the figure to a neighboring tile over `ms`. */
-  walkTo(x: number, y: number, ms: number, sprinting: boolean): void {
+  walkTo(x: number, y: number, ms: number, sprinting: boolean, ride?: string): void {
+    this.ride = ride;
     const now = performance.now();
     this.from = this.current(now);
     this.to = { x, y };
@@ -135,6 +145,7 @@ export class TownView {
       phase: this.phase,
       facing: this.facing,
       sprinting: this.sprinting,
+      ride: this.ride,
     });
   }
 

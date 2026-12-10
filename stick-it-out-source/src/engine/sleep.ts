@@ -4,6 +4,8 @@
 import { clamp } from './effects';
 import { dateOf, formatClock } from './calendar';
 import type { GameData } from './dataTypes';
+import { applyEffects } from './effects';
+import { overnightXp } from './items';
 import { message, money } from './text';
 import { doorOf, placeAtDoor } from './town';
 import type { ActionResult, GameState } from './types';
@@ -12,7 +14,13 @@ export const HOME = 'home';
 
 export function sleep(state: GameState, data: GameData): ActionResult {
   if (placeAtDoor(data.town, state.x, state.y) !== HOME) return { ok: false, error: message(data, 'mustBeHome') };
-  return startNextDay(state, data, []);
+  const woke = startNextDay(state, data, []);
+  if (!woke.ok) return woke;
+  // Home gear only trains you when you actually go to bed, not when you pass out.
+  const gear = overnightXp(state, data);
+  if (Object.keys(gear).length === 0) return woke;
+  const trained = applyEffects(woke.state, data, gear);
+  return { ok: true, state: trained.state, messages: [...woke.messages, message(data, 'gearTrains'), ...trained.messages] };
 }
 
 /** Bedtime came while you were out: lose some cash, wake up at home, groggy. */
@@ -35,6 +43,7 @@ function startNextDay(state: GameState, data: GameData, before: string[]): Actio
     ...state,
     day,
     minute,
+    coffeeCups: 0,
     energy: Math.max(energy, state.energy),
     health: clamp(state.health + home.healthPerSleep, 0, state.maxHealth),
   };

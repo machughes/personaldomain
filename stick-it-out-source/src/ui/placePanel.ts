@@ -5,7 +5,9 @@ import { activitiesAt, activityBlocker } from '../engine/activities';
 import { STAT_IDS, type GameData } from '../engine/dataTypes';
 import { missingStat } from '../engine/effects';
 import { HOME } from '../engine/sleep';
+import { findItem, hasItem, itemName } from '../engine/items';
 import { jobSection } from './jobPanel';
+import { homeStuff, shopSection } from './shopPanel';
 import { actionButton, duration, escapeHtml } from './widgets';
 import type { GameState } from '../engine/types';
 
@@ -38,6 +40,7 @@ export function renderPlacePanel(
     actions.innerHTML = '<p class="panel-note">Opening soon.</p>';
   }
   if (place.open) el.append(...jobSection(place.id, state, data, run));
+  if (place.open) actions.append(...shopSection(place.id, state, data, run));
   for (const a of place.open ? activitiesAt(data, place.id) : []) {
     const blocker = activityBlocker(state, data, a);
     const hours = duration(a.minutes);
@@ -45,8 +48,12 @@ export function renderPlacePanel(
     const energy = a.energy > 0 ? `−${a.energy} energy` : a.energy < 0 ? `+${-a.energy} energy` : '';
     const xp = STAT_IDS.filter((s) => a.gains[s]).map((s) => `+${a.gains[s]} ${data.messages.statNames[s]} XP`);
     const missing = missingStat(state, a.requires ?? {});
-    const lock = missing ? `🔒 needs ${data.messages.statNames[missing.stat]} ${missing.amount}` : '';
-    const detail = [lock, hours, money, energy, ...xp].filter(Boolean).join(' · ');
+    const needed = a.needsItem && !hasItem(state, data, a.needsItem) ? findItem(data, a.needsItem) : undefined;
+    const lock = missing
+      ? `🔒 needs ${data.messages.statNames[missing.stat]} ${missing.amount}`
+      : needed ? `🔒 needs the ${itemName(needed)}` : '';
+    const coffee = a.coffee ? '☕ faster walking today' : '';
+    const detail = [lock, hours, money, energy, ...xp, coffee].filter(Boolean).join(' · ');
     actions.append(actionButton(a.name, detail, blocker, () => run({ type: 'activity', id: a.id })));
   }
   if (place.id === HOME) {
@@ -55,4 +62,8 @@ export function renderPlacePanel(
     actions.append(sleep);
   }
   el.append(actions);
+  if (place.id === HOME) {
+    const stuff = homeStuff(state, data);
+    if (stuff) el.append(stuff);
+  }
 }

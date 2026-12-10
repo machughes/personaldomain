@@ -4,6 +4,7 @@
 // upgrades saves from older versions through MIGRATIONS.
 import { STAT_IDS, type GameData } from './dataTypes';
 import { findCareer } from './careers';
+import { findItem } from './items';
 import { isWalkable } from './town';
 import { SAVE_VERSION, type GameState } from './types';
 import { Checker, type Obj } from './validateSchema';
@@ -26,7 +27,10 @@ export type LoadResult = { ok: true; state: GameState; savedAt: number } | { ok:
  * Upgrades a save's raw state from version N to N + 1. Add one entry per
  * SAVE_VERSION bump, e.g. `1: (s) => ({ ...s, vehicle: null })`.
  */
-const MIGRATIONS: Record<number, (state: Obj) => Obj> = {};
+const MIGRATIONS: Record<number, (state: Obj) => Obj> = {
+  // Milestone 5: shops. Nothing owned yet, no coffee today.
+  1: (s) => ({ ...s, owned: [], coffeeCups: 0 }),
+};
 
 export function serializeSave(state: GameState, savedAt: number): string {
   const file: SaveFile = { format: SAVE_FORMAT, version: SAVE_VERSION, savedAt, state };
@@ -71,7 +75,7 @@ export function checkState(s: Obj, data: GameData): string[] {
   const c = new Checker('save');
   c.onlyKeys(s, '', [
     'version', 'playerName', 'rngState', 'day', 'minute', 'x', 'y', 'cash', 'stats', 'xp', 'karma',
-    'energy', 'maxEnergy', 'health', 'maxHealth', 'job', 'pendingEvent',
+    'energy', 'maxEnergy', 'health', 'maxHealth', 'job', 'pendingEvent', 'owned', 'coffeeCups',
   ], 'field');
   const int = { integer: true };
   c.num(s.version, 'version', { min: SAVE_VERSION, max: SAVE_VERSION, integer: true });
@@ -79,7 +83,7 @@ export function checkState(s: Obj, data: GameData): string[] {
   c.num(s.rngState, 'rngState', { min: 0, max: 0xffffffff, integer: true });
   c.num(s.day, 'day', { min: 0, integer: true });
   const { clock, karma } = data.balance;
-  c.num(s.minute, 'minute', { min: 0, max: clock.dayEndHour * 60, integer: true });
+  c.num(s.minute, 'minute', { min: 0, max: clock.dayEndHour * 60 });
   const x = c.num(s.x, 'x', int);
   const y = c.num(s.y, 'y', int);
   if (x !== null && y !== null && !isWalkable(data.town, x, y)) c.fail('x', `you're standing inside a wall at ${x},${y}`);
@@ -118,5 +122,14 @@ export function checkState(s: Obj, data: GameData): string[] {
     const id = c.str(s.pendingEvent, 'pendingEvent');
     if (id !== null && !findWorkEvent(data, id)?.choices) c.fail('pendingEvent', `unknown event "${id}"`);
   }
+  const owned = c.arr(s.owned, 'owned');
+  const slots = new Set<string>();
+  owned?.forEach((id, i) => {
+    const item = typeof id === 'string' ? findItem(data, id) : undefined;
+    if (!item) return c.fail(`owned[${i}]`, `unknown item "${String(id)}"`);
+    if (slots.has(item.slot)) c.fail(`owned[${i}]`, `two items in the ${item.slot} slot`);
+    slots.add(item.slot);
+  });
+  c.num(s.coffeeCups, 'coffeeCups', { min: 0, integer: true });
   return c.errors;
 }

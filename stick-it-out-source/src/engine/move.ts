@@ -3,6 +3,7 @@
 import { formatClock } from './calendar';
 import type { GameData, MoveMode } from './dataTypes';
 import { passOut } from './sleep';
+import { addMinutes, moveCost } from './travel';
 import { message } from './text';
 import { DIRECTIONS, isWalkable, type Direction } from './town';
 import type { ActionResult, GameState } from './types';
@@ -12,11 +13,11 @@ export function move(state: GameState, data: GameData, dir: Direction, mode: Mov
   const y = state.y + DIRECTIONS[dir].y;
   if (!isWalkable(data.town, x, y)) return { ok: false, error: message(data, 'blocked') };
 
-  const cost = data.balance.movement[mode];
+  const cost = moveCost(state, data, mode);
   if (state.energy < cost.energyPerTile) return { ok: false, error: message(data, 'tooTiredToSprint') };
 
   const { clock } = data.balance;
-  const minute = state.minute + cost.minutesPerTile;
+  const minute = addMinutes(state.minute, cost.minutesPerTile);
   const next: GameState = { ...state, x, y, minute, energy: state.energy - cost.energyPerTile };
   const messages: string[] = [];
   const midnight = clock.lateNightHour * 60;

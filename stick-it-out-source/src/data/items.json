@@ -1,0 +1,196 @@
+[
+  {
+    "id": "skateboard",
+    "name": "Skateboard",
+    "place": "bike_shop",
+    "slot": "vehicle",
+    "tier": 1,
+    "price": 120,
+    "blurb": "Four wheels, one plank, zero brakes.",
+    "minutesPerTile": 1.25
+  },
+  {
+    "id": "bike",
+    "name": "Ten-speed bike",
+    "place": "bike_shop",
+    "slot": "vehicle",
+    "tier": 2,
+    "price": 450,
+    "blurb": "Nine of the speeds work.",
+    "minutesPerTile": 0.75
+  },
+  {
+    "id": "scooter",
+    "name": "Electric scooter",
+    "place": "bike_shop",
+    "slot": "vehicle",
+    "tier": 3,
+    "price": 1400,
+    "blurb": "Silent, smug and very fast.",
+    "minutesPerTile": 0.5,
+    "requires": {
+      "smarts": 6
+    }
+  },
+  {
+    "id": "foam_mattress",
+    "name": "Memory foam mattress",
+    "place": "store",
+    "slot": "bed",
+    "tier": 1,
+    "price": 220,
+    "blurb": "Remembers every bad decision you've slept on.",
+    "maxEnergy": 15
+  },
+  {
+    "id": "real_bed",
+    "name": "Proper bed frame",
+    "place": "store",
+    "slot": "bed",
+    "tier": 2,
+    "price": 900,
+    "blurb": "You'll feel like an adult. Briefly.",
+    "maxEnergy": 35
+  },
+  {
+    "id": "pullup_bar",
+    "name": "Pull-up bar",
+    "place": "store",
+    "slot": "strength",
+    "tier": 1,
+    "price": 140,
+    "blurb": "Fits in a doorframe. Mostly.",
+    "sleepXp": {
+      "strength": 8
+    }
+  },
+  {
+    "id": "weight_bench",
+    "name": "Weight bench",
+    "place": "store",
+    "slot": "strength",
+    "tier": 2,
+    "price": 600,
+    "blurb": "Doubles as a coat rack on lazy days.",
+    "sleepXp": {
+      "strength": 20
+    }
+  },
+  {
+    "id": "home_gym",
+    "name": "Home gym",
+    "place": "store",
+    "slot": "strength",
+    "tier": 3,
+    "price": 2200,
+    "blurb": "Your room is now ninety percent gym.",
+    "sleepXp": {
+      "strength": 45
+    },
+    "requires": {
+      "strength": 10
+    }
+  },
+  {
+    "id": "bookshelf",
+    "name": "Bookshelf of paperbacks",
+    "place": "store",
+    "slot": "smarts",
+    "tier": 1,
+    "price": 120,
+    "blurb": "You'll read a chapter before bed. That's the plan.",
+    "sleepXp": {
+      "smarts": 8
+    }
+  },
+  {
+    "id": "encyclopedias",
+    "name": "Encyclopedia set",
+    "place": "store",
+    "slot": "smarts",
+    "tier": 2,
+    "price": 550,
+    "blurb": "Twenty-six volumes. You start with Q, for some reason.",
+    "sleepXp": {
+      "smarts": 20
+    }
+  },
+  {
+    "id": "study_nook",
+    "name": "Study nook",
+    "place": "store",
+    "slot": "smarts",
+    "tier": 3,
+    "price": 2000,
+    "blurb": "A desk, a lamp and a chair that judges you.",
+    "sleepXp": {
+      "smarts": 45
+    },
+    "requires": {
+      "smarts": 10
+    }
+  },
+  {
+    "id": "mirror",
+    "name": "Full-length mirror",
+    "place": "store",
+    "slot": "charm",
+    "tier": 1,
+    "price": 100,
+    "blurb": "Practice your smile. Then practice a better one.",
+    "sleepXp": {
+      "charm": 8
+    }
+  },
+  {
+    "id": "wardrobe",
+    "name": "Wardrobe of nice clothes",
+    "place": "store",
+    "slot": "charm",
+    "tier": 2,
+    "price": 500,
+    "blurb": "Shirts with buttons. Several of them.",
+    "sleepXp": {
+      "charm": 20
+    }
+  },
+  {
+    "id": "walk_in_closet",
+    "name": "Walk-in closet",
+    "place": "store",
+    "slot": "charm",
+    "tier": 3,
+    "price": 1900,
+    "blurb": "Bigger than your room was. Don't ask how.",
+    "sleepXp": {
+      "charm": 45
+    },
+    "requires": {
+      "charm": 10
+    }
+  },
+  {
+    "id": "laptop",
+    "name": "Used laptop",
+    "place": "electronics",
+    "slot": "computer",
+    "tier": 1,
+    "price": 350,
+    "blurb": "The previous owner's stickers are a lifestyle.",
+    "requires": {
+      "smarts": 3
+    }
+  },
+  {
+    "id": "workstation",
+    "name": "Workstation",
+    "place": "electronics",
+    "slot": "computer",
+    "tier": 2,
+    "price": 1500,
+    "blurb": "Three monitors. You'll need a bigger desk. And a desk.",
+    "requires": {
+      "smarts": 10
+    }
+  }
+]

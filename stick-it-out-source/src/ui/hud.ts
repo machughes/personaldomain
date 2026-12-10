@@ -4,6 +4,7 @@ import type { GameData } from '../engine/dataTypes';
 import { currentRank } from '../engine/jobs';
 import { levelProgress, xpToNext } from '../engine/skills';
 import { money } from '../engine/text';
+import { moveCost } from '../engine/travel';
 import type { GameState } from '../engine/types';
 
 export function renderHud(el: HTMLElement, state: GameState, data: GameData): void {
@@ -17,6 +18,7 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
       <span class="hud-date">${formatDate(state.day, calendar)}</span>
       <span class="hud-time${late ? ' late' : ''}">${formatClock(state.minute)}</span>
       <span class="hud-cash${state.cash < 0 ? ' debt' : ''}">${cash}</span>
+      ${perks(state, data)}
     </div>
     <div class="hud-row">
       ${meter('Energy', state.energy, state.maxEnergy, 'energy')}
@@ -29,6 +31,18 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
       <span title="${names.karma}">☯ ${state.karma}</span>
       <span class="hud-job">👔 ${rank ? rank.title : 'Unemployed'}</span>
     </div>`;
+}
+
+/** Little badges for today's coffee and the vehicle you ride. */
+function perks(state: GameState, data: GameData): string {
+  const badges: string[] = [];
+  if (state.coffeeCups > 0) badges.push('<span class="perk" title="Caffeinated: walking faster today">☕</span>');
+  const vehicle = moveCost(state, data, 'walk').vehicle;
+  if (vehicle) {
+    const icon = vehicle.id === 'bike' ? '🚲' : vehicle.id === 'scooter' ? '🛴' : '🛹';
+    badges.push(`<span class="perk" title="Riding: ${vehicle.name}">${icon}</span>`);
+  }
+  return badges.join('');
 }
 
 /** A skill chip: icon, level, and a thin bar of XP toward the next level. */

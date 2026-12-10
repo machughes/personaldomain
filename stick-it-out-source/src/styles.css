@@ -285,3 +285,10 @@ h1 {
   border-radius: 10px;
   cursor: pointer;
 }
+
+/* Shops and your stuff */
+.action.owned { opacity: 0.6; }
+.perk { font-size: 1.05rem; }
+.stuff { margin-top: 0.6rem; border-top: 1px dashed var(--muted); padding-top: 0.4rem; }
+.stuff-title { font-weight: 700; margin: 0 0 0.2rem; }
+.stuff ul { margin: 0; padding-left: 1.1rem; font-size: 0.9rem; }

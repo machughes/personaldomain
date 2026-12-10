@@ -2,6 +2,7 @@
 import { findCareer } from './careers';
 import type { GameData, WorkEffects } from './dataTypes';
 import { applyEffects, missingStat } from './effects';
+import { findItem, hasItem, itemName } from './items';
 import { message, money } from './text';
 import type { GameState, Job } from './types';
 
@@ -49,13 +50,13 @@ export function checkCareer(state: GameState, data: GameData): { state: GameStat
   if (!nextRank || rank.shiftsToPromote <= 0 || job.shiftsAtRank < rank.shiftsToPromote) return { state, messages: [] };
 
   const missing = missingStat(state, nextRank.requires);
-  if (missing) {
+  const item = nextRank.needsItem && !hasItem(state, data, nextRank.needsItem) ? findItem(data, nextRank.needsItem) : undefined;
+  if (missing || item) {
     if (job.nudged) return { state, messages: [] };
-    const stat = data.messages.statNames[missing.stat];
-    return {
-      state: { ...state, job: { ...job, nudged: true } },
-      messages: [message(data, 'promotionNudge', { title: nextRank.title, amount: missing.amount, stat })],
-    };
+    const nudge = missing
+      ? message(data, 'promotionNudge', { title: nextRank.title, amount: missing.amount, stat: data.messages.statNames[missing.stat] })
+      : message(data, 'promotionNeedsItem', { title: nextRank.title, item: itemName(item!) });
+    return { state: { ...state, job: { ...job, nudged: true } }, messages: [nudge] };
   }
   const promoted: Job = { ...job, rank: job.rank + 1, shiftsAtRank: 0, raise: 0, warnings: 0, cleanShifts: 0, nudged: false };
   return {

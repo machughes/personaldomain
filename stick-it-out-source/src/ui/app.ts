@@ -5,6 +5,7 @@ import type { GameData, MoveMode, Point } from '../engine/dataTypes';
 import type { GameState } from '../engine/state';
 import { message } from '../engine/text';
 import { findPath, placeAtDoor, tapTarget, type Direction } from '../engine/town';
+import { moveCost } from '../engine/travel';
 import { renderHud } from './hud';
 import { bindKeyboard, buildDpad } from './input';
 import { renderEventDialog } from './eventDialog';
@@ -13,8 +14,8 @@ import { writeSave } from './storage';
 import { escapeHtml } from './widgets';
 import { TownView } from './town/view';
 
-/** Cosmetic pacing of steps; game time per step comes from balance.json. */
-const STEP_MS: Record<MoveMode, number> = { walk: 150, sprint: 90 };
+/** Cosmetic pacing: real milliseconds per step, from the game minutes a tile costs (2 min ≈ 150ms). */
+const stepMs = (minutesPerTile: number): number => Math.round(40 + 55 * minutesPerTile);
 const LOG_LENGTH = 6;
 
 /** Runs the game screen from a new or loaded state, saving after every action. */
@@ -50,9 +51,11 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   const sprintButton = root.querySelector<HTMLButtonElement>('.sprint')!;
   const logEl = root.querySelector<HTMLUListElement>('.log')!;
 
+  const ride = (): string | undefined => moveCost(state, data, 'walk').vehicle?.id;
+
   const view = new TownView(stage, data, onTap);
   stage.prepend(view.canvas);
-  view.place(state.x, state.y);
+  view.place(state.x, state.y, ride());
   controls.prepend(buildDpad(setDirection));
 
   const mode = (): MoveMode => (sprintToggle || shiftHeld ? 'sprint' : 'walk');
@@ -74,6 +77,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     renderPlacePanel(panel, panelPlace, state, data, run, closePanel);
     renderEventDialog(eventEl, state, data, run);
     sprintButton.setAttribute('aria-pressed', String(sprintToggle));
+    view.setRide(ride());
   }
 
   function run(action: Action): void {
@@ -130,16 +134,17 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     if (state.day !== day) {
       // Passed out: wake up at home.
       stopWalking();
-      view.place(state.x, state.y);
+      view.place(state.x, state.y, ride());
       panelPlace = null;
       render();
       return;
     }
-    const sprinting = mode() === 'sprint';
-    view.walkTo(state.x, state.y, STEP_MS[mode()], sprinting);
+    const cost = moveCost(state, data, mode());
+    const ms = stepMs(cost.minutesPerTile);
+    view.walkTo(state.x, state.y, ms, mode() === 'sprint' && !cost.vehicle, cost.vehicle?.id);
     panelPlace = null;
     if (heldDir || path.length > 0) {
-      timer = window.setTimeout(step, STEP_MS[mode()]);
+      timer = window.setTimeout(step, ms);
       render();
     } else {
       openPanelHere();

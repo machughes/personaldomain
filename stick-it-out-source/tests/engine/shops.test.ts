@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import { act } from '../../src/engine/actions';
+import { hasItem } from '../../src/engine/items';
+import { moveCost } from '../../src/engine/travel';
+import type { GameState } from '../../src/engine/types';
+import { at, data, newGame, ok } from './fixtures';
+
+const rich = (s: GameState = newGame()): GameState => ({ ...s, cash: 10000 });
+const buy = (s: GameState, item: string, place: string): GameState =>
+  ok(act(at(s, place), data, { type: 'buy', item })).state;
+
+describe('buying things', () => {
+  it('costs cash and time, and fills the slot', () => {
+    const s = rich();
+    const r = ok(act(at(s, 'bike_shop'), data, { type: 'buy', item: 'skateboard' }));
+    expect(r.state.cash).toBe(10000 - 120);
+    expect(r.state.minute).toBe(s.minute + data.balance.shopping.buyMinutes);
+    expect(r.state.owned).toEqual(['skateboard']);
+    expect(r.messages[0]).toBe('You buy the skateboard for $120.');
+  });
+
+  it('replaces the old item when you upgrade, and refuses a downgrade', () => {
+    let s = buy(rich(), 'skateboard', 'bike_shop');
+    const up = ok(act(at(s, 'bike_shop'), data, { type: 'buy', item: 'bike' }));
+    expect(up.state.owned).toEqual(['bike']);
+    expect(up.messages).toContain('Your old skateboard goes out with the trash.');
+    s = up.state;
+    expect(hasItem(s, data, 'skateboard')).toBe(true);
+    expect(act(at(s, 'bike_shop'), data, { type: 'buy', item: 'skateboard' })).toEqual({
+      ok: false,
+      error: 'You already own the ten-speed bike, which is as good or better.',
+    });
+  });
+
+  it('needs the cash, the stats, and to be at the shop', () => {
+    expect(act(at(newGame(), 'bike_shop'), data, { type: 'buy', item: 'bike' }).ok).toBe(false);
+    expect(act(at(rich(), 'bike_shop'), data, { type: 'buy', item: 'scooter' })).toEqual({
+      ok: false,
+      error: 'You need 6 Smarts for this.',
+    });
+    expect(act(at(rich(), 'gym'), data, { type: 'buy', item: 'bike' }).ok).toBe(false);
+  });
+
+  it('a better bed raises max energy', () => {
+    let s = buy(rich(), 'foam_mattress', 'store');
+    expect(s.maxEnergy).toBe(115);
+    s = buy(s, 'real_bed', 'store');
+    expect(s.maxEnergy).toBe(135);
+  });
+});
+
+describe('getting around', () => {
+  it('vehicles cut the minutes per tile and cost no energy', () => {
+    expect(moveCost(newGame(), data, 'walk').minutesPerTile).toBe(2);
+    const s = buy(rich(), 'bike', 'bike_shop');
+    expect(moveCost(s, data, 'walk')).toMatchObject({ minutesPerTile: 0.75, energyPerTile: 0 });
+    expect(moveCost(s, data, 'sprint')).toMatchObject({ minutesPerTile: 0.75, energyPerTile: 0 });
+  });
+
+  it('sprinting still beats a slow skateboard', () => {
+    const s = buy(rich(), 'skateboard', 'bike_shop');
+    expect(moveCost(s, data, 'walk').minutesPerTile).toBe(1.25);
+    expect(moveCost(s, data, 'sprint')).toMatchObject({ minutesPerTile: 1, energyPerTile: 1 });
+  });
+
+  it('moving keeps fractional minutes exact and shows whole minutes', () => {
+    let s = buy(rich(), 'bike', 'bike_shop');
+    const start = s.minute;
+    for (let i = 0; i < 4; i++) {
+      const r = act(s, data, { type: 'move', dir: i % 2 ? 'left' : 'right' });
+      s = ok(r).state;
+    }
+    expect(s.minute).toBe(start + 3);
+  });
+});
+
+describe('coffee', () => {
+  it('restores energy, speeds up walking, and is limited per day', () => {
+    let s = at({ ...newGame(), energy: 50 }, 'cafe');
+    const first = ok(act(s, data, { type: 'activity', id: 'cafe_drip' }));
+    expect(first.state.energy).toBe(65);
+    expect(first.messages.some((m) => m.includes('walk faster'))).toBe(true);
+    expect(moveCost(first.state, data, 'walk').minutesPerTile).toBe(1.5);
+    s = ok(act(first.state, data, { type: 'activity', id: 'cafe_drip' })).state;
+    expect(act(s, data, { type: 'activity', id: 'cafe_drip' })).toEqual({
+      ok: false,
+      error: "Your hands are shaking. That's enough coffee for today.",
+    });
+    const slept = ok(act(at(s, 'home'), data, { type: 'sleep' })).state;
+    expect(slept.coffeeCups).toBe(0);
+  });
+});
+
+describe('home gear', () => {
+  it('trains you each night you go to bed', () => {
+    let s = buy(rich(), 'weight_bench', 'store');
+    s = buy(s, 'bookshelf', 'store');
+    const r = ok(act(at(s, 'home'), data, { type: 'sleep' }));
+    expect(r.state.stats.strength).toBe(2); // 20 XP: level 1 → 2 at 20
+    expect(r.state.xp.smarts).toBe(8);
+    expect(r.messages).toContain('Your stuff at home trained you overnight.');
+  });
+
+  it('does nothing when you pass out instead', () => {
+    let s = buy(rich(), 'weight_bench', 'store');
+    s = { ...at(s, 'gym'), minute: data.balance.clock.dayEndHour * 60 - 1 };
+    const r = ok(act(s, data, { type: 'move', dir: 'down' }));
+    expect(r.state.day).toBe(1);
+    expect(r.state.xp.strength).toBe(0);
+    expect(r.state.stats.strength).toBe(1);
+  });
+});
+
+describe('the computer', () => {
+  const smart = (s: GameState): GameState => ({ ...s, stats: { ...s.stats, smarts: 12 } });
+
+  it('is needed for freelance work and online classes', () => {
+    const s = smart(rich());
+    expect(act(at(s, 'home'), data, { type: 'apply', career: 'freelance' })).toEqual({
+      ok: false,
+      error: "You'll need the used laptop for that.",
+    });
+    const withLaptop = buy(s, 'laptop', 'electronics');
+    const hired = ok(act(at(withLaptop, 'home'), data, { type: 'apply', career: 'freelance' })).state;
+    const worked = ok(act(hired, data, { type: 'work' }));
+    expect(worked.state.cash).toBeGreaterThan(hired.cash);
+    expect(ok(act(at(withLaptop, 'home'), data, { type: 'activity', id: 'home_online_class' })).state.xp.smarts).toBe(25);
+  });
+
+  it('holds back a promotion until you own the workstation', () => {
+    let s = buy(smart(rich()), 'laptop', 'electronics');
+    s = { ...s, stats: { strength: 1, smarts: 20, charm: 10 } };
+    s = ok(act(at(s, 'home'), data, { type: 'apply', career: 'freelance' })).state;
+    s = { ...s, job: { ...s.job!, rank: 1, shiftsAtRank: 9 } };
+    const r = ok(act(s, data, { type: 'work' }));
+    expect(r.state.job?.rank).toBe(1);
+    expect(r.messages).toContain('The Contractor job is yours once you own the workstation.');
+  });
+
+  it('the crypto gamble is decided by the saved dice, and pays back by outcome', () => {
+    const s = at(buy(smart(rich()), 'laptop', 'electronics'), 'home');
+    const a = ok(act(s, data, { type: 'activity', id: 'home_crypto' }));
+    const b = ok(act(s, data, { type: 'activity', id: 'home_crypto' }));
+    expect(a).toEqual(b);
+    expect(a.state.rngState).not.toBe(s.rngState);
+    const results = new Set<number>();
+    let t = s;
+    for (let i = 0; i < 40; i++) {
+      const r = ok(act({ ...t, minute: s.minute }, data, { type: 'activity', id: 'home_crypto' }));
+      results.add(r.state.cash - t.cash);
+      t = r.state;
+    }
+    expect([...results].sort((x, y) => x - y)).toEqual([-50, -10, 25, 150]);
+  });
+});
