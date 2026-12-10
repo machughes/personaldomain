@@ -72,5 +72,15 @@
   },
   "gigs": {
     "startHour": 18
+  },
+  "properties": {
+    "buyMinutes": 60,
+    "collectMinutes": 5,
+    "renovateMinutes": 60,
+    "manager": {
+      "fee": 750,
+      "cut": 0.15,
+      "hireMinutes": 30
+    }
   }
 }

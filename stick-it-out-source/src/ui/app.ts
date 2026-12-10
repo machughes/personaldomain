@@ -13,6 +13,7 @@ import { formatDate } from '../engine/calendar';
 import { celebrationFor, showCelebration } from './celebrate';
 import { showNightfall } from './nightfall';
 import { daylight } from './town/lighting';
+import { propertyMarks } from './town/marks';
 import { renderPlacePanel } from './placePanel';
 import { writeSave } from './storage';
 import { escapeHtml } from './widgets';
@@ -85,6 +86,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     sprintButton.setAttribute('aria-pressed', String(sprintToggle));
     view.setRide(ride());
     view.setTime(state.minute);
+    view.setMarks(propertyMarks(state, data));
     const light = daylight(state.minute);
     stage.style.setProperty('--tint', `rgba(${light.rgb.join(', ')}, ${light.alpha.toFixed(3)})`);
   }

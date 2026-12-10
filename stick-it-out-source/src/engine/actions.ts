@@ -3,6 +3,7 @@
 import { doActivity } from './activities';
 import type { GameData, MoveMode } from './dataTypes';
 import { buyItem } from './items';
+import { buyProperty, collectRent, hireManager, renovate } from './properties';
 import { applyForJob, workShift } from './jobs';
 import { move } from './move';
 import { sleep } from './sleep';
@@ -18,10 +19,20 @@ export type Action =
   | { type: 'apply'; career: string }
   | { type: 'work' }
   | { type: 'choose'; index: number }
-  | { type: 'buy'; item: string };
+  | { type: 'buy'; item: string }
+  | { type: 'buyProperty'; property: string }
+  | { type: 'collectRent'; property: string }
+  | { type: 'renovate'; property: string }
+  | { type: 'hireManager' };
 
 export function act(state: GameState, data: GameData, action: Action): ActionResult {
   if (state.pendingEvent && action.type !== 'choose') return { ok: false, error: message(data, 'eventPending') };
+  const result = dispatch(state, data, action);
+  if (!result.ok || result.state.cash <= result.state.peakCash) return result;
+  return { ...result, state: { ...result.state, peakCash: result.state.cash } };
+}
+
+function dispatch(state: GameState, data: GameData, action: Action): ActionResult {
   switch (action.type) {
     case 'activity':
       return doActivity(state, data, action.id);
@@ -37,5 +48,13 @@ export function act(state: GameState, data: GameData, action: Action): ActionRes
       return chooseEventOption(state, data, action.index);
     case 'buy':
       return buyItem(state, data, action.item);
+    case 'buyProperty':
+      return buyProperty(state, data, action.property);
+    case 'collectRent':
+      return collectRent(state, data, action.property);
+    case 'renovate':
+      return renovate(state, data, action.property);
+    case 'hireManager':
+      return hireManager(state, data);
   }
 }

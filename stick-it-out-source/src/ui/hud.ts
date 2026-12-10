@@ -6,6 +6,7 @@ import { levelProgress, xpToNext } from '../engine/skills';
 import { money } from '../engine/text';
 import { moveCost } from '../engine/travel';
 import { timeOfDayIcon } from './town/lighting';
+import { propertyChip } from './propertyPanel';
 import type { GameState } from '../engine/types';
 
 export function renderHud(el: HTMLElement, state: GameState, data: GameData): void {
@@ -32,6 +33,7 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
       ${skill('😎', names.charm, state.stats.charm, state.xp.charm, data)}
       <span title="${names.karma}">☯ ${state.karma}</span>
       <span class="hud-job">👔 ${rank ? rank.title : 'Unemployed'}</span>
+      ${propertyChip(state)}
     </div>`;
 }
 

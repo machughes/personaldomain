@@ -5,6 +5,7 @@
 import { STAT_IDS, type GameData } from './dataTypes';
 import { findCareer } from './careers';
 import { findItem } from './items';
+import { findProperty } from './properties';
 import { isWalkable } from './town';
 import { SAVE_VERSION, type GameState } from './types';
 import { Checker, type Obj } from './validateSchema';
@@ -30,6 +31,8 @@ export type LoadResult = { ok: true; state: GameState; savedAt: number } | { ok:
 const MIGRATIONS: Record<number, (state: Obj) => Obj> = {
   // Milestone 5: shops. Nothing owned yet, no coffee today.
   1: (s) => ({ ...s, owned: [], coffeeCups: 0, gigDay: -1 }),
+  // Milestone 6: properties. Nothing owned; peak cash starts at today's cash.
+  2: (s) => ({ ...s, properties: {}, manager: false, peakCash: Math.max(0, typeof s.cash === 'number' ? s.cash : 0) }),
 };
 
 export function serializeSave(state: GameState, savedAt: number): string {
@@ -75,7 +78,7 @@ export function checkState(s: Obj, data: GameData): string[] {
   const c = new Checker('save');
   c.onlyKeys(s, '', [
     'version', 'playerName', 'rngState', 'day', 'minute', 'x', 'y', 'cash', 'stats', 'xp', 'karma',
-    'energy', 'maxEnergy', 'health', 'maxHealth', 'job', 'pendingEvent', 'owned', 'coffeeCups', 'gigDay',
+    'energy', 'maxEnergy', 'health', 'maxHealth', 'job', 'pendingEvent', 'owned', 'coffeeCups', 'gigDay', 'properties', 'manager', 'peakCash',
   ], 'field');
   const int = { integer: true };
   c.num(s.version, 'version', { min: SAVE_VERSION, max: SAVE_VERSION, integer: true });
@@ -132,5 +135,16 @@ export function checkState(s: Obj, data: GameData): string[] {
   });
   c.num(s.coffeeCups, 'coffeeCups', { min: 0, integer: true });
   c.num(s.gigDay, 'gigDay', { min: -1, integer: true });
+  c.bool(s.manager, 'manager');
+  c.num(s.peakCash, 'peakCash', { min: 0, integer: true });
+  const props = c.obj(s.properties, 'properties');
+  for (const [id, raw] of Object.entries(props ?? {})) {
+    if (!findProperty(data, id)) c.fail(`properties.${id}`, `unknown property "${id}"`);
+    const h = c.obj(raw, `properties.${id}`);
+    if (!h) continue;
+    c.onlyKeys(h, `properties.${id}`, ['mailbox', 'renovated'], 'field');
+    c.num(h.mailbox, `properties.${id}.mailbox`, { min: 0, integer: true });
+    c.bool(h.renovated, `properties.${id}.renovated`);
+  }
   return c.errors;
 }

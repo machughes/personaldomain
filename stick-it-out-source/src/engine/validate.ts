@@ -3,6 +3,7 @@ import { DATA_FILES, type GameData } from './dataTypes';
 import { rawData } from './rawData';
 import { validateCareers, validateWorkEvents } from './validateJobs';
 import { validateItems } from './validateItems';
+import { validateProperties } from './validateProperties';
 import { validateTown } from './validateTown';
 import { validateActivities, validateBalance, validateMessages, validatePlaces } from './validateFiles';
 
@@ -21,6 +22,9 @@ export function validateGameData(raw: Record<string, unknown>): string[] {
   const careerIds = new Set<string>();
   errors.push(...validateCareers(raw.careers, placeIds, careerIds, itemIds));
   errors.push(...validateWorkEvents(raw.workEvents, careerIds));
+  const town = raw.town as { buildings?: { place?: unknown }[] } | undefined;
+  const buildingPlaces = new Set((town?.buildings ?? []).map((b) => String(b.place)));
+  errors.push(...validateProperties(raw.properties, placeIds, buildingPlaces));
   return errors;
 }
 

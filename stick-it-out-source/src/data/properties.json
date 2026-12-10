@@ -1,0 +1,68 @@
+[
+  {
+    "id": "brick_9",
+    "price": 1800,
+    "rent": 110,
+    "listAt": 1000,
+    "renovation": {
+      "cost": 600,
+      "rent": 40,
+      "text": "New windows that open and close, as windows should."
+    }
+  },
+  {
+    "id": "pond_3",
+    "price": 2600,
+    "rent": 160,
+    "listAt": 1500,
+    "renovation": {
+      "cost": 800,
+      "rent": 55,
+      "text": "A new deck over the pond. The ducks approve."
+    }
+  },
+  {
+    "id": "elm_18",
+    "price": 3400,
+    "rent": 210,
+    "listAt": 2000,
+    "renovation": {
+      "cost": 1000,
+      "rent": 70,
+      "text": "A fresh kitchen and a bathroom fan that actually fans."
+    }
+  },
+  {
+    "id": "fourth_25",
+    "price": 5000,
+    "rent": 310,
+    "listAt": 3000,
+    "renovation": {
+      "cost": 1500,
+      "rent": 100,
+      "text": "A new roof. Both units stop collecting rain in buckets."
+    }
+  },
+  {
+    "id": "brick_7",
+    "price": 7500,
+    "rent": 470,
+    "listAt": 4500,
+    "renovation": {
+      "cost": 2200,
+      "rent": 150,
+      "text": "Fresh paint on all three floors and a railing on the stairs."
+    }
+  },
+  {
+    "id": "fourth_30",
+    "price": 11000,
+    "rent": 690,
+    "listAt": 7000,
+    "renovation": {
+      "cost": 3200,
+      "rent": 220,
+      "text": "A lobby makeover. Gus gets a hat."
+    }
+  }
+]
