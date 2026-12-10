@@ -67,8 +67,8 @@ describe('working shifts', () => {
     const s = hired('diner', 'diner');
     const { state, messages } = ok(workShift(s, quiet));
     expect(state.cash).toBe(s.cash + 40);
-    expect(state.minute).toBe(s.minute + 240);
-    expect(state.energy).toBe(s.energy - 30);
+    expect(state.minute).toBe(s.minute + 480);
+    expect(state.energy).toBe(s.energy - 40);
     expect(state.job).toMatchObject({ shiftsAtRank: 1, totalShifts: 1 });
     expect(messages).toContain('Paycheck: $40.');
   });

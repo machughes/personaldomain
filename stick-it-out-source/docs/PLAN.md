@@ -177,12 +177,15 @@ Build one at a time, stop after each, and wait for approval.
 - **Dec 10, 2026: shops and upgrades (Milestone 5).**
   - Four places opened: Grind House Café, Spoke & Deck (vehicles), Volt Box Electronics (computers) and Hal's Home Goods (the old corner store, now selling furniture and home gear; a corner store can come back later with the dealer path).
   - Every item fills one **slot** (vehicle, bed, strength, smarts, charm, computer). Buying a better item replaces the old one, and owning a better item counts as owning the lesser ones. Items live in `items.json`.
-  - **Vehicles:** skateboard ($120, 1.25 min a tile), bike ($450, 0.75) and electric scooter ($1,400, 0.5, needs Smarts 6). Walking is 2 min a tile. You ride automatically and riding costs no energy; Sprint still wins over the slow skateboard. Movement minutes can now be fractions (in quarters), and the clock shows whole minutes.
+  - **Vehicles:** skateboard ($120, 1.75 min a tile), bike ($450, 1) and electric scooter ($1,400, 0.75, needs Smarts 6). You ride automatically and riding costs no energy. Movement minutes can now be fractions (in quarters), and the clock shows whole minutes.
   - **Coffee:** drip coffee, a latte (a little Charm XP) or coffee with the paper (a little Smarts XP). Each restores some energy; any coffee makes walking 25% faster until bedtime. Two cups a day at most.
   - **Beds:** a foam mattress (+15 max energy) and a proper bed frame (+35).
   - **Home gear** trains a skill each night you go to bed at home (not when you pass out): 8 XP for the cheap tier ($100–140), 20 for the middle ($500–600) and 45 for the top ($1,900–2,200, needs level 10).
   - **Computers:** a used laptop ($350) unlocks the **Freelance coding** career (work from home: Gig Coder → Freelancer → Contractor → Consultant), online classes and a $50 BeanCoin gamble. A workstation ($1,500) is needed for Contractor and up, a coding bootcamp module and a $500 MoonBean gamble. The gambles lose a little on average (about 2.5% and 1%).
   - Freelance pays less than the office ladder at the top ($190 vs $320 a shift) but there's no commute and no boss to impress with Charm early on.
   - Saves moved to version 2; version 1 saves upgrade with nothing owned.
-  - Simulate (100 games, bots now shop): top ranks at about the same days as before (Diner Manager 45, Head Bartender 43, Head of Security 60, Executive 90); freelancers reach Contractor around day 78 and Consultant around day 96. Every bot buys a bike by mid-year.
+  - Simulate (100 games, bots now shop, with the slower walking and longer shifts below): Diner Manager day 48, Head Bartender 45, Head of Security 59, Executive 96; freelancers reach Contractor around day 82 and Consultant around day 99. Every bot buys a bike by mid-year.
   - Not in this milestone: moving to a bigger apartment (left for the realty office in Milestone 6).
+- **Dec 10, 2026: slower walking, longer shifts.** Mac found sprinting didn't feel different and time never felt tight.
+  - Walking now costs 3 game minutes a tile (was 2) and looks slower on screen. Sprinting is the old walking pace, 2 minutes a tile, for 1 energy a tile. On screen a step takes 75ms per game minute, so a sprint is visibly 1.5× faster.
+  - Shifts are a full working day: 8 hours at the diner, bar and door, 9 at the office, 7 freelancing from home (was 4–8). Energy per shift rose a little (40–50).

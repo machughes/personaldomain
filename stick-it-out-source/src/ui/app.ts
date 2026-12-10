@@ -14,8 +14,8 @@ import { writeSave } from './storage';
 import { escapeHtml } from './widgets';
 import { TownView } from './town/view';
 
-/** Cosmetic pacing: real milliseconds per step, from the game minutes a tile costs (2 min ≈ 150ms). */
-const stepMs = (minutesPerTile: number): number => Math.round(40 + 55 * minutesPerTile);
+/** Cosmetic pacing: real milliseconds per step, from the game minutes a tile costs (walking 3 min ≈ 225ms). */
+const stepMs = (minutesPerTile: number): number => Math.max(50, Math.round(75 * minutesPerTile));
 const LOG_LENGTH = 6;
 
 /** Runs the game screen from a new or loaded state, saving after every action. */

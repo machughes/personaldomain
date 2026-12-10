@@ -34,7 +34,7 @@ describe('buying things', () => {
 
   it('needs the cash, the stats, and to be at the shop', () => {
     expect(act(at(newGame(), 'bike_shop'), data, { type: 'buy', item: 'bike' }).ok).toBe(false);
-    expect(act(at(rich(), 'bike_shop'), data, { type: 'buy', item: 'scooter' })).toEqual({
+    expect(act(at({ ...rich(), stats: { strength: 1, smarts: 1, charm: 1 } }, 'bike_shop'), data, { type: 'buy', item: 'scooter' })).toEqual({
       ok: false,
       error: 'You need 6 Smarts for this.',
     });
@@ -51,20 +51,21 @@ describe('buying things', () => {
 
 describe('getting around', () => {
   it('vehicles cut the minutes per tile and cost no energy', () => {
-    expect(moveCost(newGame(), data, 'walk').minutesPerTile).toBe(2);
+    expect(moveCost(newGame(), data, 'walk').minutesPerTile).toBe(3);
     const s = buy(rich(), 'bike', 'bike_shop');
-    expect(moveCost(s, data, 'walk')).toMatchObject({ minutesPerTile: 0.75, energyPerTile: 0 });
-    expect(moveCost(s, data, 'sprint')).toMatchObject({ minutesPerTile: 0.75, energyPerTile: 0 });
+    expect(moveCost(s, data, 'walk')).toMatchObject({ minutesPerTile: 1, energyPerTile: 0 });
+    expect(moveCost(s, data, 'sprint')).toMatchObject({ minutesPerTile: 1, energyPerTile: 0 });
   });
 
-  it('sprinting still beats a slow skateboard', () => {
+  it('a caffeinated sprint still beats a skateboard', () => {
     const s = buy(rich(), 'skateboard', 'bike_shop');
-    expect(moveCost(s, data, 'walk').minutesPerTile).toBe(1.25);
-    expect(moveCost(s, data, 'sprint')).toMatchObject({ minutesPerTile: 1, energyPerTile: 1 });
+    expect(moveCost(s, data, 'walk').minutesPerTile).toBe(1.75);
+    const caffeinated = { ...s, coffeeCups: 1 };
+    expect(moveCost(caffeinated, data, 'sprint')).toMatchObject({ minutesPerTile: 1.5, energyPerTile: 1 });
   });
 
   it('moving keeps fractional minutes exact and shows whole minutes', () => {
-    let s = buy(rich(), 'bike', 'bike_shop');
+    let s = buy({ ...rich(), stats: { strength: 1, smarts: 6, charm: 1 } }, 'scooter', 'bike_shop');
     const start = s.minute;
     for (let i = 0; i < 4; i++) {
       const r = act(s, data, { type: 'move', dir: i % 2 ? 'left' : 'right' });
@@ -80,7 +81,7 @@ describe('coffee', () => {
     const first = ok(act(s, data, { type: 'activity', id: 'cafe_drip' }));
     expect(first.state.energy).toBe(65);
     expect(first.messages.some((m) => m.includes('walk faster'))).toBe(true);
-    expect(moveCost(first.state, data, 'walk').minutesPerTile).toBe(1.5);
+    expect(moveCost(first.state, data, 'walk').minutesPerTile).toBe(2.25);
     s = ok(act(first.state, data, { type: 'activity', id: 'cafe_drip' })).state;
     expect(act(s, data, { type: 'activity', id: 'cafe_drip' })).toEqual({
       ok: false,

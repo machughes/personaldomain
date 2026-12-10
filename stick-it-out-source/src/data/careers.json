@@ -3,8 +3,8 @@
     "id": "diner",
     "place": "diner",
     "name": "Dot's Diner",
-    "minutes": 240,
-    "energy": 30,
+    "minutes": 480,
+    "energy": 40,
     "shiftText": "Four hours of grease, plates and Dot yelling orders.",
     "ranks": [
       {
@@ -60,8 +60,8 @@
     "id": "bartender",
     "place": "bar",
     "name": "The Rusty Spoon (bar)",
-    "minutes": 300,
-    "energy": 30,
+    "minutes": 480,
+    "energy": 40,
     "tipsPerCharm": 4,
     "shiftText": "Five hours of pouring, nodding and pretending to remember names.",
     "ranks": [
@@ -106,8 +106,8 @@
     "id": "bouncer",
     "place": "bar",
     "name": "The Rusty Spoon (door)",
-    "minutes": 360,
-    "energy": 40,
+    "minutes": 480,
+    "energy": 50,
     "shiftText": "Six hours of standing by the door, arms crossed, looking unimpressed.",
     "ranks": [
       {
@@ -152,8 +152,8 @@
     "id": "office",
     "place": "office",
     "name": "Cubeworks Inc.",
-    "minutes": 480,
-    "energy": 35,
+    "minutes": 540,
+    "energy": 40,
     "shiftText": "Eight hours of meetings about meetings. You moved a spreadsheet cell.",
     "ranks": [
       {
@@ -225,8 +225,8 @@
     "id": "freelance",
     "place": "home",
     "name": "Freelance coding",
-    "minutes": 300,
-    "energy": 25,
+    "minutes": 420,
+    "energy": 30,
     "needsItem": "laptop",
     "shiftText": "You code in your pajamas while the client emails \"quick question\" six times.",
     "ranks": [

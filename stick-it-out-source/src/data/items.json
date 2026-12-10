@@ -7,7 +7,7 @@
     "tier": 1,
     "price": 120,
     "blurb": "Four wheels, one plank, zero brakes.",
-    "minutesPerTile": 1.25
+    "minutesPerTile": 1.75
   },
   {
     "id": "bike",
@@ -17,7 +17,7 @@
     "tier": 2,
     "price": 450,
     "blurb": "Nine of the speeds work.",
-    "minutesPerTile": 0.75
+    "minutesPerTile": 1
   },
   {
     "id": "scooter",
@@ -27,7 +27,7 @@
     "tier": 3,
     "price": 1400,
     "blurb": "Silent, smug and very fast.",
-    "minutesPerTile": 0.5,
+    "minutesPerTile": 0.75,
     "requires": {
       "smarts": 6
     }
