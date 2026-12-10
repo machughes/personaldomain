@@ -14,9 +14,9 @@ export function nextTierGoal(state: GameState, data: GameData): PropertyTypeData
   return locked[0] ?? null;
 }
 
-/** Tiers whose types can be bought on the market: everything unlocked above the starting tier. */
+/** Tiers whose types can be bought on the market: everything unlocked above the starting tier (1). */
 function marketTypes(state: GameState, data: GameData): PropertyTypeData[] {
-  const startTier = findType(data, data.balance.start.propertyTypeId).tier;
+  const startTier = Math.min(...data.balance.startOptions.map((o) => findType(data, o.propertyTypeId).tier));
   return data.properties.filter((p) => p.tier > startTier && state.player.unlockedTiers.includes(p.tier));
 }
 

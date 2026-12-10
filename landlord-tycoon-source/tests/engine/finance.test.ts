@@ -15,9 +15,8 @@ import {
   taxLines,
   totalPropertyTax,
 } from '../../src/engine/finance';
-import { createNewGame } from '../../src/engine/state';
 import type { Loan } from '../../src/engine/types';
-import { data } from './fixtures';
+import { data, startedGame } from './fixtures';
 
 function loan(overrides: Partial<Loan> = {}): Loan {
   return { ...makeMortgage('l', 'p1', 217600, 30, data), ...overrides };
@@ -75,7 +74,7 @@ describe('mortgage math', () => {
 });
 
 describe('money lines', () => {
-  const state = createNewGame(data, { seed: 3 });
+  const state = startedGame(3);
   const property = state.properties[0]!;
   const type = data.properties.find((t) => t.id === property.typeId)!;
 

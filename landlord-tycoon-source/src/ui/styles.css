@@ -413,3 +413,112 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--goal); outl
 
 .unit-card.flash { animation: flash 1.4s ease-out; }
 @keyframes flash { 0%, 30% { box-shadow: 0 0 0 3px var(--goal); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* =====================================================================
+   Choosing a property, move-in day, applicants, late rent
+   ===================================================================== */
+:root { --warn: #9a5b00; }
+@media (prefers-color-scheme: dark) { :root { --warn: #e3b25c; } }
+.warn { color: var(--warn); }
+
+.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+  font-weight: 600;
+}
+.danger {
+  background: var(--negative);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+  font-weight: 600;
+}
+@media (prefers-color-scheme: dark) { .danger { color: #3a0d0a; } }
+.link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; }
+.small-button { padding: 0.4rem 0.75rem; font-size: 0.9rem; }
+
+.choose-screen { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.choose-head { max-width: 40rem; }
+.choose-head h1 { margin: 0.75rem 0 0.25rem; color: var(--accent); }
+.start-options {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+}
+.start-option { padding-top: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0.15rem; }
+.start-option .primary { margin-top: 0.75rem; }
+
+.move-in { border-color: var(--goal); }
+
+.vacancy h3 { margin-top: 0.75rem; }
+.rent-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.rent-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.25rem;
+  line-height: 1.2;
+}
+.rent-level.selected { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.rent-level-name { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.rent-level-amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.applicants { display: grid; gap: 0.5rem; }
+.applicant {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.7rem 0.7rem;
+}
+.applicant .tenant { margin-top: 0; }
+.applicant.unaffordable { opacity: 0.7; }
+.applicant .history { font-style: italic; }
+.applicant .primary { margin-top: 0.5rem; width: 100%; }
+.unit-card.vacant .unit-head { padding-bottom: 0.25rem; }
+
+.unit-card.owing { border-color: var(--negative); }
+.owes {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--negative) 10%, var(--surface));
+  color: var(--text);
+}
+.owes > strong { color: var(--negative); }
+.owes-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+
+.confirm-buttons { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.report.confirm .danger, .report.confirm .secondary { width: auto; }
+
+.scene .for-rent rect { fill: #fdf7e6; stroke: #b3261e; stroke-width: 0.8; }
+.scene .for-rent text { fill: #b3261e; font-weight: 800; font-family: var(--font); letter-spacing: 0.02em; }
+.scene .iou rect, .scene .iou path { fill: #fff; stroke: #b3261e; stroke-width: 0.9; }
+.scene .iou text { fill: #b3261e; font-size: 7px; font-weight: 800; font-family: var(--font); }
+.scene .iou { animation: pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .scene .iou { animation: none; } }
+
+.start-option .figures { grid-template-columns: 1fr 1fr; }
+/* A property with empty units spans the whole row, so applicants have room. */
+.panel.property.wide { grid-column: 1 / -1; }
+.panel.property.wide .unit-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.panel.property.wide .applicants { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+/* In a full-width panel the picture keeps its size, centered; the sky, ground and path run out to the edges.
+   Stops match VIEW in backdrop.ts: ground from y 178, path from 196 to 204, of 220. */
+.panel.property.wide .scene { --sky: #d3ecfb; --ground: #93d26c; --path: #cdbb9c; transition: background 1.2s ease; }
+.panel.property.wide .scene.summer { --sky: #8fd0f5; --ground: #6db74f; }
+.panel.property.wide .scene.fall { --sky: #f4d9b0; --ground: #c7a55e; }
+.panel.property.wide .scene.winter { --sky: #c9d6e4; --ground: #f5f8fc; --path: #e3e8ee; }
+.panel.property.wide .scene {
+  background: linear-gradient(var(--sky) 0 80.9%, var(--ground) 80.9% 89.1%, var(--path) 89.1% 92.7%, var(--ground) 92.7%);
+}
+.panel.property.wide .scene svg { max-width: 26rem; max-height: none; margin: 0 auto; overflow: visible; }

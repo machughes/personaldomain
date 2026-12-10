@@ -61,13 +61,13 @@ function propertyName(state: GameState, id: string | null): string {
   return state.properties.find((p) => p.id === id)?.name ?? '';
 }
 
-/** Phase 1. Every tenant pays in full for now; late, partial and missed rolls arrive in Milestone 4. */
+/** Rent due this turn from tenants who have moved in, if everyone pays. Used for previews; rentRoll.ts collects it. */
 export function rentLines(state: GameState, data: GameData): ReportLine[] {
   const lines: ReportLine[] = [];
   for (const property of state.properties) {
     for (const unit of property.units) {
       const tenant = unit.tenantId ? state.tenants[unit.tenantId] : undefined;
-      if (!tenant) continue;
+      if (!tenant || tenant.moveInTurn > state.turn) continue;
       lines.push(line(data, 'rent', unit.rent, { unit: unit.label, tenant: tenant.name }));
     }
   }

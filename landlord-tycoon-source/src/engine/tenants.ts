@@ -1,7 +1,7 @@
-// Tenant generation. Mood, behavior rolls and screening join this file in Milestone 4.
+// Tenant generation. Mood and screening join this file in Milestone 4.
 import type { GameData } from './dataTypes';
 import type { Rng } from './rng';
-import type { Tenant } from './types';
+import type { Gender, Tenant } from './types';
 
 export interface TenantSpec {
   id: string;
@@ -22,15 +22,21 @@ export function generateTenant(rng: Rng, data: GameData, spec: TenantSpec): Tena
     traits[trait.id] = rng.int(range.min, range.max);
   }
 
+  const { name, gender } = rollName(rng, data, spec.usedNames ?? []);
   return {
     id: spec.id,
-    name: rollName(rng, data, spec.usedNames ?? []),
+    name,
+    gender,
+    age: rng.int(archetype.age.min, archetype.age.max),
+    job: rng.pick(archetype.jobs),
+    quirk: rng.pick(archetype.quirks),
     archetypeId: archetype.id,
     traits,
     revealedTraits: [],
     mood: data.balance.tenants.startingMood,
     income: rng.int(archetype.income.min, archetype.income.max),
     turnsLate: 0,
+    owed: 0,
     memory: [],
     moveInTurn: spec.moveInTurn,
   };
@@ -43,13 +49,13 @@ export function pickArchetype(rng: Rng, data: GameData, tier: number, neighborho
   return rng.weightedPick(pool, (a) => a.spawnWeight * (a.neighborhoodWeights?.[neighborhoodId] ?? 1)).id;
 }
 
-function rollName(rng: Rng, data: GameData, used: string[]): string {
+function rollName(rng: Rng, data: GameData, used: string[]): { name: string; gender: Gender } {
   const first = rng.pick(data.names.first);
   // Prefer a last name nobody else has, so neighbors don't read as relatives.
   // Falls back to the full pool once every last name is taken (large buildings).
   const usedLast = new Set(used.map((n) => n.split(' ').at(-1)));
   const fresh = data.names.last.filter((l) => !usedLast.has(l));
-  return `${first} ${rng.pick(fresh.length > 0 ? fresh : data.names.last)}`;
+  return { name: `${first.name} ${rng.pick(fresh.length > 0 ? fresh : data.names.last)}`, gender: first.gender };
 }
 
 /** "Priya Okafor" → "PO". Used for avatars. */

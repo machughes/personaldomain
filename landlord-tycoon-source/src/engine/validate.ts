@@ -4,6 +4,7 @@ import { Checker } from './validateSchema';
 import { type PropertyTypeInfo, checkBalance, checkBalanceRefs, checkReports, checkSeasons } from './validateBalance';
 import {
   type Refs,
+  checkApplicants,
   checkArchetypes,
   checkEvents,
   checkNames,
@@ -43,8 +44,10 @@ export function validateGameData(raw: RawGameData): string[] {
   checkNames(names, raw.names);
   const reports = checker('reports');
   checkReports(reports, raw.reports);
+  const applicants = checker('applicants');
+  checkApplicants(applicants, raw.applicants);
 
-  return [balance, traits, neighborhoods, properties, archetypes, events, services, names, reports, seasons].flatMap((c) => c.errors);
+  return [balance, traits, neighborhoods, properties, archetypes, events, services, names, reports, seasons, applicants].flatMap((c) => c.errors);
 }
 
 /** Validates raw config data and, if it passes, returns it typed as GameData. */

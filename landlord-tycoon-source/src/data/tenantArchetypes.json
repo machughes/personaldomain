@@ -6,6 +6,22 @@
     "spawnWeight": 5,
     "tiers": [1, 2, 3, 4, 5],
     "income": { "min": 13500, "max": 24000 },
+    "age": { "min": 26, "max": 58 },
+    "jobs": [
+      "Accountant",
+      "Pharmacist",
+      "Software tester",
+      "Paralegal",
+      "Hospital administrator",
+      "Civil engineer"
+    ],
+    "quirks": [
+      "Owns exactly one plant",
+      "Irons their jeans",
+      "Asks if the recycling is sorted by number",
+      "Has a label maker and uses it",
+      "Goes to bed at 9:30, sharp"
+    ],
     "traits": {
       "reliability": { "min": 70, "max": 95 },
       "cleanliness": { "min": 60, "max": 90 },
@@ -15,7 +31,10 @@
       "temper": { "min": 10, "max": 40 },
       "incomeStability": { "min": 70, "max": 95 }
     },
-    "neighborhoodWeights": { "harborview": 1.5, "college_flats": 0.4 }
+    "neighborhoodWeights": {
+      "harborview": 1.5,
+      "college_flats": 0.4
+    }
   },
   {
     "id": "struggling_artist",
@@ -24,6 +43,22 @@
     "spawnWeight": 3,
     "tiers": [1, 2, 3],
     "income": { "min": 4500, "max": 9600 },
+    "age": { "min": 21, "max": 44 },
+    "jobs": [
+      "Painter",
+      "Session drummer",
+      "Ceramicist",
+      "Poet (also a barista)",
+      "Muralist",
+      "Puppeteer"
+    ],
+    "quirks": [
+      "Will paint something on the wall and call it an improvement",
+      "Has a kiln. Is asking about the wiring",
+      "Practices cello at dawn",
+      "Owns forty houseplants, all named",
+      "Offers to pay partly in art"
+    ],
     "traits": {
       "reliability": { "min": 30, "max": 65 },
       "cleanliness": { "min": 25, "max": 60 },
@@ -33,7 +68,10 @@
       "temper": { "min": 10, "max": 35 },
       "incomeStability": { "min": 10, "max": 40 }
     },
-    "neighborhoodWeights": { "old_mill": 1.8, "cedar_heights": 0.3 }
+    "neighborhoodWeights": {
+      "old_mill": 1.8,
+      "cedar_heights": 0.3
+    }
   },
   {
     "id": "party_animal",
@@ -42,6 +80,22 @@
     "spawnWeight": 2,
     "tiers": [1, 2, 3, 4],
     "income": { "min": 7500, "max": 16500 },
+    "age": { "min": 20, "max": 34 },
+    "jobs": [
+      "Bartender",
+      "Event promoter",
+      "DJ",
+      "Line cook",
+      "Personal trainer",
+      "Grad student"
+    ],
+    "quirks": [
+      "Owns a fog machine",
+      "Hosts 'small' get-togethers",
+      "Knows every neighbor by first name",
+      "Has a hot tub on order",
+      "Asks if the roof is load-bearing"
+    ],
     "traits": {
       "reliability": { "min": 35, "max": 70 },
       "cleanliness": { "min": 10, "max": 40 },
@@ -51,7 +105,10 @@
       "temper": { "min": 30, "max": 65 },
       "incomeStability": { "min": 35, "max": 70 }
     },
-    "neighborhoodWeights": { "college_flats": 2.0, "cedar_heights": 0.2 }
+    "neighborhoodWeights": {
+      "college_flats": 2.0,
+      "cedar_heights": 0.2
+    }
   },
   {
     "id": "ghost",
@@ -60,6 +117,21 @@
     "spawnWeight": 1,
     "tiers": [1, 2, 3, 4, 5],
     "income": { "min": 10500, "max": 27000 },
+    "age": { "min": 30, "max": 70 },
+    "jobs": [
+      "Night-shift nurse",
+      "Remote data analyst",
+      "Long-haul trucker",
+      "Translator",
+      "Lighthouse enthusiast"
+    ],
+    "quirks": [
+      "Pays by mail, with exact change",
+      "Has never been seen in daylight",
+      "Leaves the porch light off",
+      "Signed the lease in pencil",
+      "Communicates only by sticky note"
+    ],
     "traits": {
       "reliability": { "min": 85, "max": 100 },
       "cleanliness": { "min": 50, "max": 90 },

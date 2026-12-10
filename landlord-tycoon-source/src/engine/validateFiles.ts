@@ -1,6 +1,7 @@
 // Shape and range checks for each config file. Cross-file references are
 // checked here too, using the ids gathered in Refs by validate.ts.
 import {
+  GENDERS,
   EVENT_CONDITION_KEYS,
   EVENT_FLAG_EFFECTS,
   EVENT_NUMBER_EFFECTS,
@@ -103,7 +104,11 @@ export function checkArchetypes(c: Checker, raw: unknown, refs: Refs): void {
     c.str(a.name, join(at, 'name'));
     c.str(a.description, join(at, 'description'));
     c.num(a.spawnWeight, join(at, 'spawnWeight'), { min: 0.0001 });
-    c.range(a.income, join(at, 'income'), { min: 0 });
+    c.range(a.income, join(at, 'income'), { min: 1 });
+    c.range(a.age, join(at, 'age'), { integer: true, min: 18, max: 110 });
+    for (const key of ['jobs', 'quirks']) {
+      c.arr(a[key], join(at, key), 1)?.forEach((s, j) => c.str(s, join(at, `${key}[${j}]`)));
+    }
     const tiers = c.arr(a.tiers, join(at, 'tiers'), 1);
     tiers?.forEach((t, j) => {
       const tier = c.num(t, join(at, `tiers[${j}]`), { integer: true });
@@ -183,9 +188,38 @@ export function checkServices(c: Checker, raw: unknown, refs: Refs): void {
 export function checkNames(c: Checker, raw: unknown): void {
   const n = c.obj(raw, '');
   if (!n) return;
-  for (const key of ['first', 'last', 'streets']) {
+  const first = c.arr(n.first, 'first', 1);
+  first?.forEach((item, i) => {
+    const f = c.obj(item, `first[${i}]`);
+    if (!f) return;
+    c.str(f.name, `first[${i}].name`);
+    c.oneOf(f.gender, `first[${i}].gender`, GENDERS, 'gender');
+  });
+  if (first && new Set(first.map((f) => (f as { name?: unknown })?.name)).size !== first.length) c.fail('first', 'contains duplicate names');
+  for (const key of ['last', 'streets']) {
     const list = c.arr(n[key], key, 1);
     list?.forEach((s, i) => c.str(s, `${key}[${i}]`));
     if (list && new Set(list).size !== list.length) c.fail(key, 'contains duplicate names');
   }
+}
+
+export function checkApplicants(c: Checker, raw: unknown): void {
+  const o = c.obj(raw, '');
+  if (!o) return;
+  const bands = c.arr(o.historyBands, 'historyBands', 1);
+  if (!bands) return;
+  c.ids(bands, 'historyBands');
+  let last = Infinity;
+  bands.forEach((item, i) => {
+    const at = itemLabel(item, i, 'historyBands');
+    const b = c.obj(item, at);
+    if (!b) return;
+    const min = c.num(b.minReliability, join(at, 'minReliability'), { min: 0, max: 100 });
+    if (min !== null) {
+      if (min >= last) c.fail(join(at, 'minReliability'), 'bands must be listed from highest minReliability to lowest');
+      last = min;
+    }
+    c.arr(b.lines, join(at, 'lines'), 1)?.forEach((s, j) => c.str(s, join(at, `lines[${j}]`)));
+  });
+  if (last !== 0) c.fail('historyBands', 'the last band needs minReliability 0, so every applicant has a history line');
 }

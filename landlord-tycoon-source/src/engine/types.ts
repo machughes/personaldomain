@@ -13,6 +13,7 @@ export interface GameState {
   rngState: number; // current RNG position
   turn: number; // turns (seasons) elapsed
   date: GameDate;
+  phase: 'setup' | 'playing'; // setup = move-in day: pick tenants before the first season
   player: {
     name: string;
     cash: number;
@@ -30,7 +31,7 @@ export interface GameState {
   evictions: EvictionCase[];
   history: TurnReport[]; // last balance.limits.historyTurns reports, oldest first
   stats: { totalEarned: number; evictions: number; renewals: number };
-  counters: { property: number; tenant: number; loan: number; listing: number }; // for deterministic ids
+  counters: { property: number; tenant: number; loan: number; listing: number; applicant: number }; // for deterministic ids
 }
 
 export interface Property {
@@ -50,23 +51,31 @@ export interface Unit {
   label: string; // "Unit A"
   bedrooms: number;
   condition: number;
-  rent: number;
+  rent: number; // per season, set from the market rent and rentLevel
+  rentLevel: string; // -> balance.rentLevels id; changeable only while the unit is empty
   tenantId: string | null;
   listed: boolean;
   leaseEndsTurn: number | null; // turn number the lease runs out at
 }
 
+export type Gender = 'woman' | 'man' | 'nonbinary';
+
 export interface Tenant {
   id: string;
   name: string;
+  gender: Gender; // shown to the player; never used by any game rule
+  age: number; // shown to the player; never used by any game rule
+  job: string;
+  quirk: string;
   archetypeId: string; // -> tenantArchetypes.json
   traits: Record<TraitId, number>; // 0-100
   revealedTraits: TraitId[];
   mood: number;
   income: number; // per turn (season)
-  turnsLate: number;
+  turnsLate: number; // seasons in a row with rent missed
+  owed: number; // unpaid rent
   memory: TenantMemory[]; // last balance.limits.tenantMemorySize interactions
-  moveInTurn: number;
+  moveInTurn: number; // pays rent from this turn on
 }
 
 /** A mortgage or other loan. Payments are made once per turn (season). */
@@ -110,6 +119,7 @@ export interface TurnReport {
   expenses: number; // positive number
   net: number;
   cashAfter: number;
+  missedRent: number; // tenants who didn't pay this season
   headline: string;
   notes: string[];
   banner: string | null; // a big moment, such as a tier unlocking
@@ -127,11 +137,12 @@ export interface TenantMemory {
   moodDelta: number;
 }
 
-/** Someone applying for a vacant unit. Extended in Milestone 4. */
+/** Someone applying for an empty unit. Screening options arrive in Milestone 4. */
 export interface Applicant {
   id: string;
   unitId: string;
   tenant: Tenant;
+  history: string; // one line about their past; usually honest
   arrivedTurn: number;
 }
 

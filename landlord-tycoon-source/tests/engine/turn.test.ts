@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { payExtraOnMortgage } from '../../src/engine/actions';
 import { nextDate } from '../../src/engine/calendar';
 import { netWorth, totalPropertyTax } from '../../src/engine/finance';
-import { createNewGame } from '../../src/engine/state';
 import { endTurn, previewTurn } from '../../src/engine/turn';
 import type { GameState, TurnReport } from '../../src/engine/types';
-import { data } from './fixtures';
+import { data, reliableTenants, startedGame } from './fixtures';
 
 /** Plays n seasons, paying `extra` toward the mortgage at the start of the seasons listed. */
-function play(seed: number, turns: number, extras: Record<number, number> = {}) {
-  let state = createNewGame(data, { seed });
+function play(seed: number, turns: number, extras: Record<number, number> = {}, reliable = false) {
+  let state = reliable ? reliableTenants(startedGame(seed)) : startedGame(seed);
   const reports: TurnReport[] = [];
   const states: GameState[] = [state];
   for (let t = 0; t < turns; t++) {
@@ -41,7 +40,7 @@ describe('endTurn', () => {
   });
 
   it('does not mutate the state it was given', () => {
-    const state = createNewGame(data, { seed: 5 });
+    const state = startedGame(5);
     const copy = structuredClone(state);
     endTurn(state, data);
     expect(state).toEqual(copy);
@@ -63,7 +62,7 @@ describe('endTurn', () => {
   });
 
   it('the mortgage balance falls every season and the player stays solvent for 3 years', () => {
-    const { states } = play(7, 12);
+    const { states } = play(7, 12, {}, true);
     for (let t = 1; t < states.length; t++) {
       expect(states[t]!.player.loans[0]!.balance).toBeLessThan(states[t - 1]!.player.loans[0]!.balance);
       expect(states[t]!.player.cash).toBeGreaterThan(0);
@@ -98,17 +97,17 @@ describe('endTurn', () => {
   });
 
   it('adds a late fee only when the tax bill pushes cash below zero', () => {
-    const base = winter(createNewGame(data, { seed: 1 }));
-    const rich = endTurn(withCash(base, 50000), data).report;
+    const base = winter(startedGame(1));
+    const rich = endTurn(withCash(reliableTenants(base), 50000), data).report;
     expect(rich.lines.some((l) => l.kind === 'lateFee')).toBe(false);
 
-    const broke = endTurn(withCash(base, 0), data).report;
+    const broke = endTurn(withCash(reliableTenants(base), -10000), data).report;
     const fee = broke.lines.find((l) => l.kind === 'lateFee')!;
     expect(fee.amount).toBeCloseTo(-totalPropertyTax(base, data) * data.balance.tax.lateFeeFraction, 2);
     expect(data.reports.headlines.lateTax).toContain(broke.headline);
     expect(broke.notes.some((n) => n.includes('late fee'))).toBe(true);
 
-    const notWinter = endTurn(withCash(createNewGame(data, { seed: 1 }), -100000), data).report;
+    const notWinter = endTurn(withCash(startedGame(1), -100000), data).report;
     expect(notWinter.lines.some((l) => l.kind === 'lateFee' || l.kind === 'propertyTax')).toBe(false);
   });
 
@@ -131,21 +130,21 @@ describe('endTurn', () => {
   });
 
   it('renews leases that run out, with a note, and counts renewals', () => {
-    const { state, reports } = play(1, 12);
-    const firstLease = Math.min(...data.balance.start.leaseTurns);
-    expect(reports[firstLease - 1]!.notes.length).toBeGreaterThan(0);
+    const { state, reports } = play(1, 12, {}, true);
+    const firstLease = data.balance.lease.defaultTurns;
+    expect(reports[firstLease - 1]!.notes.some((n) => n.includes('renew') || n.includes('signed on'))).toBe(true);
     expect(state.stats.renewals).toBeGreaterThanOrEqual(2);
     for (const u of state.properties[0]!.units) expect(u.leaseEndsTurn!).toBeGreaterThan(state.turn);
   });
 
   it('gives an early mortgage milestone within the first two years of normal play', () => {
-    const { reports } = play(1, 8);
+    const { reports } = play(1, 8, {}, true);
     const first = Math.min(...data.balance.mortgage.progressMilestones);
     expect(reports.some((r) => r.notes.some((n) => n.includes(`${first}%`)))).toBe(true);
   });
 
   it('announces a mortgage milestone once when crossed by an extra payment', () => {
-    const state = createNewGame(data, { seed: 1 });
+    const state = startedGame(1);
     const loan = state.player.loans[0]!;
     const paid = payExtraOnMortgage(withCash(state, 1e6), loan.id, loan.principal * 0.06);
     if (!paid.ok) throw new Error(paid.error);
@@ -157,14 +156,14 @@ describe('endTurn', () => {
   });
 
   it('previews the coming season: payment, rent, leases, and the tax bill from Fall on', () => {
-    const state = createNewGame(data, { seed: 1 });
+    const state = startedGame(1);
     const preview = previewTurn(state, data);
     expect(preview.some((t) => t.startsWith('Mortgage payments'))).toBe(true);
     expect(preview.some((t) => t.startsWith('Expected rent'))).toBe(true);
     expect(preview.some((t) => t.startsWith('Property tax'))).toBe(false);
-    const { states } = play(1, 2);
-    expect(previewTurn(states[2]!, data).some((t) => t.includes('lease is up for renewal this fall'))).toBe(true);
+    const { states } = play(1, 3, {}, true);
     expect(previewTurn(states[2]!, data).some((t) => t.startsWith('Property tax'))).toBe(true);
+    expect(previewTurn(states[3]!, data).some((t) => t.includes('lease is up for renewal this winter'))).toBe(true);
     expect(previewTurn(winter(state), data).some((t) => t.includes('end of Winter'))).toBe(true);
   });
 });
@@ -175,7 +174,7 @@ describe('unlocks and the market', () => {
 
   /** A spring-start game with just enough cash to cross the condo threshold this season. */
   function nearCondo(): GameState {
-    const s = createNewGame(data, { seed: 4 });
+    const s = reliableTenants(startedGame(4));
     const cash = condo.unlock.netWorth - (netWorth(s) - s.player.cash) + 100;
     expect(cash + 100000).toBeLessThan(nextTier.unlock.netWorth);
     return withCash(s, cash);
@@ -197,14 +196,14 @@ describe('unlocks and the market', () => {
   });
 
   it('does not unlock below the threshold', () => {
-    const { state, reports } = play(1, 1);
+    const { state, reports } = play(1, 1, {}, true);
     expect(state.player.unlockedTiers).toEqual([1]);
     expect(reports[0]!.banner).toBeNull();
     expect(state.market).toEqual([]);
   });
 
-  it('unlocks within 8–12 seasons of ordinary play', () => {
-    const { states } = play(3, 12);
+  it('unlocks within 8–12 seasons when every tenant pays', () => {
+    const { states } = play(3, 12, {}, true);
     const at = states.findIndex((s) => s.player.unlockedTiers.includes(2));
     expect(at).toBeGreaterThanOrEqual(8);
     expect(at).toBeLessThanOrEqual(12);

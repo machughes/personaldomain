@@ -32,7 +32,8 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/l
 - **Setting:** one fictional city with 4–5 neighborhoods.
 - **Tone:** grounded, with a dry, comedic voice in tenant and event writing.
 - **Difficulty:** one default difficulty for now; keep starting values in `balance.json` so presets can be added later.
-- **Starting position:** the player starts with a mortgage on the duplex. Both starting tenants are reliable; the early challenge is working through the mortgage.
+- **Starting position:** the player chooses one of three fixed duplexes (`balance.startOptions`), already bought with a mortgage, and fills its empty units on move-in day by setting rent and picking from 3 applicants per unit.
+- **Tenants and rent:** applicant cards show gender and age, but these are display only and must never feed a game rule (a test guards this). Payment depends on hidden reliability, rent as a share of income, and rough seasons. Missed rent becomes debt; the player can wait or evict (legal fee, reputation loss, one empty season). Rent levels (Low/Market/High) can change only while a unit is empty.
 - **Costs:** every season, the player pays the mortgage and maintenance per unit. Property tax is billed once a year at the end of Winter, on property value; if it takes cash below $0, a late fee is added. Values appreciate yearly. There is no insurance. All rates live in `balance.json` and `properties.json`.
 - **Progress:** Condos unlock at about 2–3 in-game years, and the player can buy one right away (10% down, mortgage for the rest). Purchasing was pulled forward from Milestone 7. See the "Design changes" section at the end of docs/PLAN.md.
 - **Later (not scheduled):** maintenance mini-games, then hired staff who take them over.
@@ -46,7 +47,7 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/l
 | `npm run build` | Type-checks the whole project with `tsc`, then builds the playable game (one HTML, one JS, one CSS file) into the repo's `landlord-tycoon/` folder. |
 | `npm test` | Runs the Vitest suite once (engine and data tests, no browser needed). |
 | `npm run validate-data` | Loads every JSON file in `src/data/` and checks it for missing fields, bad references and out-of-range values. Exits non-zero on any error. |
-| `npm run simulate` | Bot-plays many seeded games and reports balance stats. Now: cash and net worth at checkpoints, the median season each tier unlocks, the first purchase, and late-fee and below-$0 rates (`--games N`, `--turns N`). Bankruptcy stats come with Milestone 7. |
+| `npm run simulate` | Bot-plays many seeded games from each start option and reports balance stats per start: condo unlock and first purchase, missed rent, evictions, net worth, and late-fee and below-$0 rates (`--games N` per start, `--turns N`). Bankruptcy stats come with Milestone 7. |
 
 ## Code layout notes
 
@@ -58,6 +59,7 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/l
 - Money is tracked to the cent with `roundMoney()`; the UI shows whole dollars with `formatMoney()`. Mortgage payments round up to the cent so loans finish within their term.
 - All game writing (report headlines, notes, teasers, intro text) lives in `reports.json` and the other data files. UI chrome (button labels, field labels) lives in `src/ui/`.
 - `calendar.ts` owns seasons and years (`nextDate`, `isYearEnd`, `ratePerTurn`). Never assume 4 seasons or 12 months; year length is `seasons.json`'s length.
-- `properties.ts` holds property helpers, listings and purchase terms; `progression.ts` handles unlocks and stocks the market; `buyProperty` is in `actions.ts`.
+- `properties.ts` holds property helpers, start options, listings and purchase terms; `progression.ts` handles unlocks and stocks the market. `applicants.ts` rolls applicants and decides affordability; `rentRoll.ts` is phase 1 (rent payments and catch-up). Actions (buy, set rent, accept, start, evict, pay extra) are in `actions.ts`.
+- `GameState.phase` is `'setup'` on move-in day and `'playing'` after `startGame`; `endTurn` refuses to run during setup. Tests use `startedGame()` from `tests/engine/fixtures.ts`, and `reliableTenants()` when a test needs rent to be certain.
 - `src/ui/scene/` draws the house scenes as SVG. The app keeps one scene element per property between turns, so CSS color transitions show the season changing. CSS animations go on inner groups (`.bob`, `.drift`), because an animation replaces an SVG element's `transform` attribute.
 - `neighborhoods.json` is an addition to the plan: it holds the city and its neighborhoods (rent/value multipliers, applicant quality). `Property.location` is a neighborhood id.

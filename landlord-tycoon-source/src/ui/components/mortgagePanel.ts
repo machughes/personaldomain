@@ -1,21 +1,14 @@
 // Mortgage progress and the "pay extra" decision: payoff now vs. a cash cushion.
-import type { ActionError } from '../../engine/actions';
 import { turnsPerYear } from '../../engine/calendar';
 import { percentPaid, projectPayoff } from '../../engine/finance';
 import { formatMoney } from '../../engine/text';
 import type { GameState, Loan } from '../../engine/types';
 import type { Controller } from '../app';
 import { button, el } from '../dom';
+import { ACTION_ERRORS as ERRORS } from '../errors';
 
 const QUICK_AMOUNTS = [1000, 2500, 5000];
 
-const ERRORS: Record<ActionError, string> = {
-  invalidAmount: 'Enter an amount above zero.',
-  notEnoughCash: "You don't have that much cash.",
-  moreThanOwed: "That's more than you owe.",
-  unknownLoan: 'That loan no longer exists.',
-  unknownListing: 'That listing is gone.',
-};
 
 /** "27 yr 3 seasons" */
 function duration(turns: number, perYear: number): string {
