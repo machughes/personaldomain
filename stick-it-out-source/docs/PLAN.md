@@ -192,3 +192,8 @@ Build one at a time, stop after each, and wait for approval.
   - Mac asked for freelance coding to be a side gig rather than a career. It's now four gig activities at home: fix a website bug ($25, Smarts 5), build a small app ($45, Smarts 10), a big client project ($80, Smarts 15 and Charm 5, workstation) and a late-night consulting call ($120, Smarts 20 and Charm 9, workstation). Each pays cash and Smarts XP (plus some Charm at the top).
   - Gigs open at 6pm (`balance.gigs.startHour`) and you can do one a night, so they stack with a day job instead of replacing it. Simulate bots that build Smarts earn about $2,000–5,000 a year from gigs on top of their pay.
   - Getting hired or promoted now shows a congratulations pop-up with confetti: the new title, the pay, and what the next rank needs. The game waits until you press the button.
+- **Dec 10, 2026: day and night.** Mac asked for a visible passage of time.
+  - The town's light follows the clock: an amber dawn, plain daylight from about 10am to 3pm, a golden late afternoon, a reddish sunset around 7pm, and dark blue night after 8:30pm, darkest by 2am. The HUD clock shows 🌅, ☀️, 🌇 or 🌙.
+  - Street lamps stand along the roads. They switch on at dusk, light up circles of road at night, and switch off by 7am.
+  - Ending the day (sleeping or passing out) fades the whole screen to night, shows the new date, and fades back to morning. Input waits until it's done.
+  - Mac considered spreading the buildings farther apart, then decided the current map is fine as long as walking speed on screen feels right. The map is unchanged; on-screen pacing comes from the game minutes a tile costs (75ms per minute).

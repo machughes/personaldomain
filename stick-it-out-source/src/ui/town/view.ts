@@ -4,6 +4,8 @@
 import type { GameData } from '../../engine/dataTypes';
 import { drawFigure } from './figure';
 import { drawMap } from './drawMap';
+import { daylight, drawDaylight, lampHead, lampSpots } from './lighting';
+import type { Point } from '../../engine/dataTypes';
 
 const MIN_TILE = 28;
 const MAX_TILE = 36;
@@ -30,6 +32,10 @@ export class TownView {
   private sprinting = false;
   private ride: string | undefined;
   private frame = 0;
+  /** Game clock, for the daylight tint. */
+  private minute = 6 * 60;
+  private readonly lamps: Point[];
+  private readonly scratch = document.createElement('canvas');
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(
@@ -37,6 +43,7 @@ export class TownView {
     private readonly data: GameData,
     onTap: (x: number, y: number) => void,
   ) {
+    this.lamps = lampSpots(data.town).map((p) => lampHead(data.town, p));
     this.canvas.className = 'town';
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'Map of Brickton. Use the arrow keys or the on-screen pad to walk.');
@@ -56,6 +63,13 @@ export class TownView {
     this.to = { x, y };
     this.duration = 0;
     this.phase = 0;
+    this.draw();
+  }
+
+  /** Set the game clock (minutes past midnight) so the light matches it. */
+  setTime(minute: number): void {
+    if (minute === this.minute) return;
+    this.minute = minute;
     this.draw();
   }
 
@@ -147,6 +161,11 @@ export class TownView {
       sprinting: this.sprinting,
       ride: this.ride,
     });
+    const tile = this.tile;
+    drawDaylight(ctx, this.scratch, daylight(this.minute), this.lamps, (p) => ({
+      x: (p.x * tile - cam.x) * d,
+      y: (p.y * tile - cam.y) * d,
+    }), tile * d);
   }
 
   private tileAt(clientX: number, clientY: number): { x: number; y: number } | null {

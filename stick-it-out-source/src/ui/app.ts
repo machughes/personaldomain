@@ -9,7 +9,10 @@ import { moveCost } from '../engine/travel';
 import { renderHud } from './hud';
 import { bindKeyboard, buildDpad } from './input';
 import { renderEventDialog } from './eventDialog';
+import { formatDate } from '../engine/calendar';
 import { celebrationFor, showCelebration } from './celebrate';
+import { showNightfall } from './nightfall';
+import { daylight } from './town/lighting';
 import { renderPlacePanel } from './placePanel';
 import { writeSave } from './storage';
 import { escapeHtml } from './widgets';
@@ -23,7 +26,7 @@ const LOG_LENGTH = 6;
 export function startGame(root: HTMLElement, data: GameData, initial: GameState, greeting: string[]): void {
   let state = initial;
   let saveWarned = false;
-  /** A hired/promoted pop-up is open: movement waits until it's confirmed. */
+  /** A pop-up or the night fade is showing: input waits until it's done. */
   let celebrating = false;
   let heldDir: Direction | null = null;
   let path: Point[] = [];
@@ -81,6 +84,9 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     renderEventDialog(eventEl, state, data, run);
     sprintButton.setAttribute('aria-pressed', String(sprintToggle));
     view.setRide(ride());
+    view.setTime(state.minute);
+    const light = daylight(state.minute);
+    stage.style.setProperty('--tint', `rgba(${light.rgb.join(', ')}, ${light.alpha.toFixed(3)})`);
   }
 
   function run(action: Action): void {
@@ -95,6 +101,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     save();
     if (result.messages.length > 0) addLog(result.messages);
     render();
+    if (state.day !== before.day) nightfall(action.type === 'sleep');
     const party = celebrationFor(before, state, data);
     if (party) {
       celebrating = true;
@@ -104,6 +111,19 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
         render();
       });
     }
+  }
+
+  /** Fade to night and back; input waits until morning. */
+  function nightfall(slept: boolean): void {
+    celebrating = true;
+    stopWalking();
+    showNightfall(root, {
+      title: slept ? 'Good night…' : 'Everything goes dark…',
+      date: formatDate(state.day, data.balance.calendar),
+    }, () => {
+      celebrating = false;
+      render();
+    });
   }
 
   function closePanel(): void {
@@ -151,6 +171,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
       view.place(state.x, state.y, ride());
       panelPlace = null;
       render();
+      nightfall(false);
       return;
     }
     const cost = moveCost(state, data, mode());

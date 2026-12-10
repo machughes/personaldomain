@@ -112,7 +112,8 @@ h1 {
   border: 2px solid var(--ink);
   border-radius: 10px;
   overflow: hidden;
-  background: #9cc97a;
+  /* --tint follows the time of day (set by app.ts), so the margin beside the map matches it. */
+  background: linear-gradient(var(--tint, transparent), var(--tint, transparent)), #9cc97a;
 }
 .town { display: block; touch-action: none; cursor: pointer; }
 
@@ -340,3 +341,23 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .celebrate-card { animation: none; }
 }
+
+/* End of the day: fade to night and back */
+.nightfall {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #070a1f;
+  opacity: 0;
+  transition: opacity var(--fade) ease-in;
+  pointer-events: all;
+}
+.nightfall.dark { opacity: 1; }
+.nightfall.dark.dawn { opacity: 0; transition-timing-function: ease-out; }
+.nightfall-text { text-align: center; color: #f4efe1; }
+.nightfall-text p { margin: 0.3rem 0; }
+.nightfall-moon { font-size: 2.6rem; }
+.nightfall-title { font-size: 1.4rem; font-weight: 700; }
+.nightfall-date { font-size: 1.1rem; opacity: 0.85; }

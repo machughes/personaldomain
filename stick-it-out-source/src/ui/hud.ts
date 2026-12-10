@@ -5,6 +5,7 @@ import { currentRank } from '../engine/jobs';
 import { levelProgress, xpToNext } from '../engine/skills';
 import { money } from '../engine/text';
 import { moveCost } from '../engine/travel';
+import { timeOfDayIcon } from './town/lighting';
 import type { GameState } from '../engine/types';
 
 export function renderHud(el: HTMLElement, state: GameState, data: GameData): void {
@@ -13,10 +14,11 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
   const late = minutesLeft(state.minute, clock) <= (clock.dayEndHour - clock.lateNightHour) * 60;
   const names = data.messages.statNames;
   const rank = state.job ? currentRank(data, state.job) : undefined;
+  const tod = timeOfDayIcon(state.minute);
   el.innerHTML = `
     <div class="hud-row">
       <span class="hud-date">${formatDate(state.day, calendar)}</span>
-      <span class="hud-time${late ? ' late' : ''}">${formatClock(state.minute)}</span>
+      <span class="hud-time${late ? ' late' : ''}" title="${tod.label}">${tod.icon} ${formatClock(state.minute)}</span>
       <span class="hud-cash${state.cash < 0 ? ' debt' : ''}">${cash}</span>
       ${perks(state, data)}
     </div>

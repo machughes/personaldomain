@@ -1,6 +1,7 @@
 // Draws the static town (tiles and buildings) once into an offscreen canvas.
 // The view copies the visible part of it every frame.
 import type { Building, Place, Town } from '../../engine/dataTypes';
+import { drawLampPosts } from './lighting';
 
 const COLORS = {
   grass: '#9cc97a',
@@ -30,6 +31,7 @@ export function drawMap(town: Town, places: Place[], tile: number): HTMLCanvasEl
   for (let y = 0; y < town.height; y++) {
     for (let x = 0; x < town.width; x++) drawTile(ctx, town, x, y, tile);
   }
+  drawLampPosts(ctx, town, tile);
   const byId = new Map(places.map((p) => [p.id, p]));
   for (const b of town.buildings) {
     const place = byId.get(b.place);
