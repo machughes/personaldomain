@@ -2,13 +2,14 @@
 // actions, and keeps the town view, HUD, place panel and log in step.
 import { act, type Action } from '../engine/actions';
 import type { GameData, MoveMode, Point } from '../engine/dataTypes';
-import { createNewGame, type GameState } from '../engine/state';
+import type { GameState } from '../engine/state';
 import { message } from '../engine/text';
 import { findPath, placeAtDoor, tapTarget, type Direction } from '../engine/town';
 import { renderHud } from './hud';
 import { bindKeyboard, buildDpad } from './input';
 import { renderEventDialog } from './eventDialog';
 import { renderPlacePanel } from './placePanel';
+import { writeSave } from './storage';
 import { escapeHtml } from './widgets';
 import { TownView } from './town/view';
 
@@ -16,8 +17,10 @@ import { TownView } from './town/view';
 const STEP_MS: Record<MoveMode, number> = { walk: 150, sprint: 90 };
 const LOG_LENGTH = 6;
 
-export function startGame(root: HTMLElement, data: GameData): void {
-  let state: GameState = createNewGame(data, { seed: Date.now() % 1e9, playerName: 'You' });
+/** Runs the game screen from a new or loaded state, saving after every action. */
+export function startGame(root: HTMLElement, data: GameData, initial: GameState, greeting: string[]): void {
+  let state = initial;
+  let saveWarned = false;
   let heldDir: Direction | null = null;
   let path: Point[] = [];
   let timer = 0;
@@ -60,6 +63,12 @@ export function startGame(root: HTMLElement, data: GameData): void {
     logEl.innerHTML = log.map((l) => `<li${l.fresh ? ' class="fresh"' : ''}>${escapeHtml(l.text)}</li>`).join('');
   }
 
+  function save(): void {
+    if (writeSave(state) || saveWarned) return;
+    saveWarned = true;
+    addLog(["Your browser won't let the game save, so progress will be lost when you leave."]);
+  }
+
   function render(): void {
     renderHud(hud, state, data);
     renderPlacePanel(panel, panelPlace, state, data, run, closePanel);
@@ -74,6 +83,7 @@ export function startGame(root: HTMLElement, data: GameData): void {
       return;
     }
     state = result.state;
+    save();
     if (result.messages.length > 0) addLog(result.messages);
     render();
   }
@@ -114,6 +124,7 @@ export function startGame(root: HTMLElement, data: GameData): void {
     }
     if (!heldDir) path.shift();
     state = result.state;
+    save();
     if (result.messages.length > 0) addLog(result.messages);
 
     if (state.day !== day) {
@@ -172,7 +183,8 @@ export function startGame(root: HTMLElement, data: GameData): void {
     render();
   });
 
-  addLog([message(data, 'arrival')]);
+  save();
+  addLog(greeting);
   openPanelHere();
 }
 

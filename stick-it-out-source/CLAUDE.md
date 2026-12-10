@@ -93,3 +93,7 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - In data, Strength, Smarts and Charm amounts in `gains`, event effects and each rank's `xp` (earned per shift) are **XP**. `applyEffects` turns XP into levels through `skills.ts` (`addXp`, `xpToNext` = xpBase × level^xpPower), using `balance.skills`.
   - When adding XP sources, keep sessions per level roughly steady: higher tiers (gated by `requires`) and higher ranks should give more XP.
   - Never raise a level directly.
+- Saving:
+  - `save.ts` (engine, pure) turns a GameState into save text and back. `parseSave` checks every field and every reference (career, event, a walkable tile) and returns `{ ok: false, error }` for anything wrong.
+  - When GameState changes shape, bump `SAVE_VERSION` in `types.ts`, add a migration to `MIGRATIONS` in `save.ts`, list the new field in `checkState`, and add a test that an old save still loads.
+  - `src/ui/storage.ts` is the only code that touches localStorage. `app.ts` saves after every action and step; `title.ts` offers Continue or a new game.

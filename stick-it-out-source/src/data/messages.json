@@ -31,6 +31,7 @@
     "passedOut": "It's {time}. You collapse on the sidewalk and somehow wake up in your own bed.",
     "passOutRobbed": "Your wallet feels lighter. Someone helped themselves to ${amount}.",
     "arrival": "You step off the bus in Brickton with $50 and a backpack. Your room is up north, past the diner. Rent's due on the 1st.",
+    "welcomeBack": "Welcome back to Brickton. It's {date}, {time}.",
     "hired": "You're hired! {title} at {place}. Pay is ${pay} a shift.",
     "quit": "You hand in your apron as {title}. No hard feelings. Some hard feelings.",
     "alreadyHired": "You already work here.",

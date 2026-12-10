@@ -167,6 +167,7 @@ export const MESSAGE_KEYS = [
   'unknownActivity', 'needStat', 'needCash', 'tooTired', 'tooLate',
   'notHere', 'closed', 'mustBeHome', 'blocked', 'tooTiredToSprint', 'gettingLate', 'passedOut', 'passOutRobbed',
   'arrival',
+  'welcomeBack',
   'hired', 'quit', 'alreadyHired', 'notHired', 'needForJob', 'paycheck', 'tips', 'promoted', 'promotionNudge',
   'warning', 'fired', 'raise', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
   'xpGain', 'levelUp',
