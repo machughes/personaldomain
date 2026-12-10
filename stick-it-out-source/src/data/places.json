@@ -1,26 +1,106 @@
 [
-  { "id": "home", "name": "Your room", "sign": "Home", "color": "#c9a27e", "open": true,
-    "blurb": "A mattress, a lamp and a window that faces a wall." },
-  { "id": "diner", "name": "Dot's Diner", "sign": "Diner", "color": "#e8b04a", "open": true,
-    "blurb": "Open all day. Always hiring. Never asks questions." },
-  { "id": "gym", "name": "Iron Pete's Gym", "sign": "Gym", "color": "#d0574b", "open": true,
-    "blurb": "Smells like rubber mats and ambition." },
-  { "id": "cafe", "name": "Grind House Café", "sign": "Café", "color": "#8a5a3c", "open": false,
-    "blurb": "The espresso machine is still being plumbed in." },
-  { "id": "library", "name": "Brickton Public Library", "sign": "Library", "color": "#5d7fb8", "open": true,
-    "blurb": "Free books, free air conditioning, strict shushing." },
-  { "id": "bank", "name": "First Brick Bank", "sign": "Bank", "color": "#7f8c8d", "open": false,
-    "blurb": "The vault is open. The bank is not. Yet." },
-  { "id": "bar", "name": "The Rusty Spoon", "sign": "Bar", "color": "#6b3f6e", "open": true,
-    "blurb": "Sticky floors, loud jukebox, louder regulars." },
-  { "id": "store", "name": "Quik-ish Mart", "sign": "Store", "color": "#4f9d69", "open": false,
-    "blurb": "A sign on the door says BACK IN 5 MIN. It has said that for a while." },
-  { "id": "bus_station", "name": "Brickton Bus Station", "sign": "Bus", "color": "#9aa5b1", "open": true,
-    "blurb": "Where you came in. Buses to other towns run once you can afford a ticket." },
-  { "id": "realty", "name": "Keys & Co. Realty", "sign": "Realty", "color": "#b07d4f", "open": false,
-    "blurb": "Glossy flyers of houses you can't afford. Yet." },
-  { "id": "electronics", "name": "Volt Box Electronics", "sign": "Tech", "color": "#3a8fb7", "open": false,
-    "blurb": "Computers, consoles and a cardboard cutout of a robot." },
-  { "id": "bike_shop", "name": "Spoke & Deck", "sign": "Bikes", "color": "#e07b39", "open": false,
-    "blurb": "Skateboards, bikes and scooters. Opening once the owner finds the keys." }
+  {
+    "id": "home",
+    "name": "Your room",
+    "sign": "Home",
+    "color": "#c9a27e",
+    "open": true,
+    "blurb": "A mattress, a lamp and a window that faces a wall."
+  },
+  {
+    "id": "diner",
+    "name": "Dot's Diner",
+    "sign": "Diner",
+    "color": "#e8b04a",
+    "open": true,
+    "blurb": "Open all day. Always hiring. Never asks questions."
+  },
+  {
+    "id": "gym",
+    "name": "Iron Pete's Gym",
+    "sign": "Gym",
+    "color": "#d0574b",
+    "open": true,
+    "blurb": "Smells like rubber mats and ambition."
+  },
+  {
+    "id": "cafe",
+    "name": "Grind House Café",
+    "sign": "Café",
+    "color": "#8a5a3c",
+    "open": false,
+    "blurb": "The espresso machine is still being plumbed in."
+  },
+  {
+    "id": "library",
+    "name": "Brickton Public Library",
+    "sign": "Library",
+    "color": "#5d7fb8",
+    "open": true,
+    "blurb": "Free books, free air conditioning, strict shushing."
+  },
+  {
+    "id": "bank",
+    "name": "First Brick Bank",
+    "sign": "Bank",
+    "color": "#7f8c8d",
+    "open": false,
+    "blurb": "The vault is open. The bank is not. Yet."
+  },
+  {
+    "id": "bar",
+    "name": "The Rusty Spoon",
+    "sign": "Bar",
+    "color": "#6b3f6e",
+    "open": true,
+    "blurb": "Sticky floors, loud jukebox, louder regulars."
+  },
+  {
+    "id": "store",
+    "name": "Quik-ish Mart",
+    "sign": "Store",
+    "color": "#4f9d69",
+    "open": false,
+    "blurb": "A sign on the door says BACK IN 5 MIN. It has said that for a while."
+  },
+  {
+    "id": "bus_station",
+    "name": "Brickton Bus Station",
+    "sign": "Bus",
+    "color": "#9aa5b1",
+    "open": true,
+    "blurb": "Where you came in. Buses to other towns run once you can afford a ticket."
+  },
+  {
+    "id": "realty",
+    "name": "Keys & Co. Realty",
+    "sign": "Realty",
+    "color": "#b07d4f",
+    "open": false,
+    "blurb": "Glossy flyers of houses you can't afford. Yet."
+  },
+  {
+    "id": "electronics",
+    "name": "Volt Box Electronics",
+    "sign": "Tech",
+    "color": "#3a8fb7",
+    "open": false,
+    "blurb": "Computers, consoles and a cardboard cutout of a robot."
+  },
+  {
+    "id": "bike_shop",
+    "name": "Spoke & Deck",
+    "sign": "Bikes",
+    "color": "#e07b39",
+    "open": false,
+    "blurb": "Skateboards, bikes and scooters. Opening once the owner finds the keys."
+  },
+  {
+    "id": "office",
+    "name": "Cubeworks Inc.",
+    "sign": "Office",
+    "color": "#5f6b7a",
+    "open": true,
+    "blurb": "Nobody knows what Cubeworks makes. Everyone agrees it's important."
+  }
 ]

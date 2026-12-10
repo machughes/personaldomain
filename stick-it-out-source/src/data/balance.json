@@ -51,5 +51,16 @@
   },
   "passOut": {
     "cashLost": 20
+  },
+  "jobs": {
+    "interviewMinutes": 30,
+    "maxWarnings": 3,
+    "shiftsToClearWarning": 6,
+    "eventChance": 0.3,
+    "tipsVariance": 0.5
+  },
+  "skills": {
+    "xpBase": 20,
+    "xpPower": 1.2
   }
 }

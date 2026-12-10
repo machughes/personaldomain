@@ -1,6 +1,8 @@
 // The top bar: date and time, cash, energy, health and stats.
 import { formatClock, formatDate, minutesLeft } from '../engine/calendar';
 import type { GameData } from '../engine/dataTypes';
+import { currentRank } from '../engine/jobs';
+import { levelProgress, xpToNext } from '../engine/skills';
 import { money } from '../engine/text';
 import type { GameState } from '../engine/types';
 
@@ -9,6 +11,7 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
   const cash = state.cash < 0 ? `-$${money(-state.cash)}` : `$${money(state.cash)}`;
   const late = minutesLeft(state.minute, clock) <= (clock.dayEndHour - clock.lateNightHour) * 60;
   const names = data.messages.statNames;
+  const rank = state.job ? currentRank(data, state.job) : undefined;
   el.innerHTML = `
     <div class="hud-row">
       <span class="hud-date">${formatDate(state.day, calendar)}</span>
@@ -20,11 +23,23 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
       ${meter('Health', state.health, state.maxHealth, 'health')}
     </div>
     <div class="hud-row stats">
-      <span title="${names.strength}">💪 ${state.stats.strength}</span>
-      <span title="${names.smarts}">📚 ${state.stats.smarts}</span>
-      <span title="${names.charm}">😎 ${state.stats.charm}</span>
+      ${skill('💪', names.strength, state.stats.strength, state.xp.strength, data)}
+      ${skill('📚', names.smarts, state.stats.smarts, state.xp.smarts, data)}
+      ${skill('😎', names.charm, state.stats.charm, state.xp.charm, data)}
       <span title="${names.karma}">☯ ${state.karma}</span>
+      <span class="hud-job">👔 ${rank ? rank.title : 'Unemployed'}</span>
     </div>`;
+}
+
+/** A skill chip: icon, level, and a thin bar of XP toward the next level. */
+function skill(icon: string, name: string, level: number, xp: number, data: GameData): string {
+  const pct = Math.round(levelProgress(data, level, xp) * 100);
+  const label = `${name} level ${level}: ${xp} of ${xpToNext(data, level)} XP to level ${level + 1}`;
+  return `
+    <span class="skill" title="${label}" aria-label="${label}">
+      <span>${icon} <b>${level}</b></span>
+      <span class="skill-bar"><span style="width:${pct}%"></span></span>
+    </span>`;
 }
 
 function meter(label: string, value: number, max: number, kind: string): string {

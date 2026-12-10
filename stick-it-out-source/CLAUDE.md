@@ -39,7 +39,7 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
 | `npm run build` | Type-checks with `tsc`, then builds into `../stick-it-out/` |
 | `npm test` | Runs the Vitest suite |
 | `npm run validate-data` | Checks the JSON files in `src/data/`; exits non-zero on any error |
-| `npm run simulate` | (Milestone 3) A bot plays seeded games and reports balance numbers |
+| `npm run simulate` | A bot plays seeded games for each career (working daily, training toward the next rank) and reports days to each rank, cash, stats, debt, firings and pass-outs (`--games N`, `--days N`) |
 
 ## Code layout
 
@@ -74,3 +74,22 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - `town/view.ts` is the canvas and camera. `town/drawMap.ts` pre-draws the map; `town/figure.ts` draws the stick figure.
   - `input.ts` handles keys and the D-pad; `hud.ts` and `placePanel.ts` draw the bar and the panels.
   - Walk pacing (ms per step) and animation are cosmetic. Game time comes only from engine actions.
+- Jobs:
+  - `careers.json` lists each career's place, shift length, energy cost, optional tips, and ranks (pay, stat requirements, shifts to promote).
+  - `jobs.ts` handles apply and work shift (one per day).
+  - `promotion.ts` handles raises, warnings, promotions and firing.
+  - `careers.ts` has the lookups.
+- Work events:
+  - `workEvents.json` events have either `effects` or 2–4 `choices`.
+  - `workEvents.ts` rolls them with the shift's RNG.
+  - A choice event sets `state.pendingEvent`; `act()` refuses everything but `choose` until it's answered.
+- `effects.ts`:
+  - `applyEffects` changes stats, karma, health, energy and cash, keeping each within its limits.
+  - `describeEffects` writes the "+1 Strength" lines.
+  - `missingStat` checks requirements.
+- UI: `jobPanel.ts` (apply or work, plus promotion progress), `eventDialog.ts` (the choice pop-up) and `widgets.ts` (shared button helpers).
+- Skills:
+  - `GameState.stats` holds skill levels and `GameState.xp` holds progress toward each next level.
+  - In data, Strength, Smarts and Charm amounts in `gains`, event effects and each rank's `xp` (earned per shift) are **XP**. `applyEffects` turns XP into levels through `skills.ts` (`addXp`, `xpToNext` = xpBase × level^xpPower), using `balance.skills`.
+  - When adding XP sources, keep sessions per level roughly steady: higher tiers (gated by `requires`) and higher ranks should give more XP.
+  - Never raise a level directly.

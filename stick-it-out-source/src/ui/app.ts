@@ -7,7 +7,9 @@ import { message } from '../engine/text';
 import { findPath, placeAtDoor, tapTarget, type Direction } from '../engine/town';
 import { renderHud } from './hud';
 import { bindKeyboard, buildDpad } from './input';
-import { escapeHtml, renderPlacePanel } from './placePanel';
+import { renderEventDialog } from './eventDialog';
+import { renderPlacePanel } from './placePanel';
+import { escapeHtml } from './widgets';
 import { TownView } from './town/view';
 
 /** Cosmetic pacing of steps; game time per step comes from balance.json. */
@@ -27,7 +29,10 @@ export function startGame(root: HTMLElement, data: GameData): void {
   root.innerHTML = `
     <div class="game">
       <header class="hud"></header>
-      <div class="stage"><section class="panel" hidden aria-live="polite"></section></div>
+      <div class="stage">
+        <section class="panel" hidden aria-live="polite"></section>
+        <section class="event" hidden role="dialog" aria-modal="true" aria-label="Work event"></section>
+      </div>
       <div class="controls">
         <button type="button" class="sprint" aria-pressed="false">🏃 Sprint</button>
         <p class="hint">Arrow keys or WASD to walk · Shift to sprint · Click a building to go there</p>
@@ -37,6 +42,7 @@ export function startGame(root: HTMLElement, data: GameData): void {
   const hud = root.querySelector<HTMLElement>('.hud')!;
   const stage = root.querySelector<HTMLElement>('.stage')!;
   const panel = root.querySelector<HTMLElement>('.panel')!;
+  const eventEl = root.querySelector<HTMLElement>('.event')!;
   const controls = root.querySelector<HTMLElement>('.controls')!;
   const sprintButton = root.querySelector<HTMLButtonElement>('.sprint')!;
   const logEl = root.querySelector<HTMLUListElement>('.log')!;
@@ -57,6 +63,7 @@ export function startGame(root: HTMLElement, data: GameData): void {
   function render(): void {
     renderHud(hud, state, data);
     renderPlacePanel(panel, panelPlace, state, data, run, closePanel);
+    renderEventDialog(eventEl, state, data, run);
     sprintButton.setAttribute('aria-pressed', String(sprintToggle));
   }
 

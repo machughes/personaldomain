@@ -86,4 +86,26 @@ describe('validateGameData', () => {
   it('rejects a start on a blocked tile', () => {
     expect(errorsAfter((r) => (r.town.start = { x: 0, y: 0 }))).toContain('start: is not a walkable tile');
   });
+
+  it('checks careers: rising pay and a top rank that stops', () => {
+    const errors = errorsAfter((r) => {
+      r.careers[0].ranks[1].pay = 10;
+      r.careers[0].ranks.at(-1).shiftsToPromote = 5;
+      r.careers[1].place = 'moon';
+    });
+    expect(errors).toContain('diner.ranks[1].pay: should pay more than the rank below');
+    expect(errors).toContain('the top rank has nowhere to go');
+    expect(errors).toContain('unknown place "moon"');
+  });
+
+  it('checks work events: careers, effects and choices', () => {
+    const errors = errorsAfter((r) => {
+      r.workEvents[0].careers = ['astronaut'];
+      r.workEvents[1].effects = { luck: 3 };
+      r.workEvents[4].effects = { cash: 1 };
+    });
+    expect(errors).toContain('unknown career "astronaut"');
+    expect(errors).toContain('unknown effect "luck"');
+    expect(errors).toContain('grease_fire: needs either "effects" or "choices", not both');
+  });
 });

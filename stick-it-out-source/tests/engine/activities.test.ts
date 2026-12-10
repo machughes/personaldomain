@@ -10,16 +10,19 @@ describe('doActivity', () => {
     expect(state.minute).toBe(s.minute + 120);
     expect(state.energy).toBe(s.energy - 25);
     expect(state.cash).toBe(s.cash - 15);
-    expect(state.stats.strength).toBe(s.stats.strength + 1);
-    expect(messages).toContain('+1 Strength');
+    expect(state.stats.strength).toBe(s.stats.strength);
+    expect(state.xp.strength).toBe(10);
+    expect(messages).toContain('+10 Strength XP');
     expect(messages).toContain('-$15');
   });
 
-  it('pays for work', () => {
-    const s = at(newGame(), 'diner');
-    const { state, messages } = ok(doActivity(s, data, 'diner_dishes'));
-    expect(state.cash).toBe(s.cash + 40);
-    expect(messages).toContain('+$40');
+  it('can restore energy and health', () => {
+    const s = { ...at(newGame(), 'diner'), energy: 50, health: 60 };
+    const { state, messages } = ok(doActivity(s, data, 'diner_meal'));
+    expect(state.energy).toBe(60);
+    expect(state.health).toBe(75);
+    expect(state.cash).toBe(s.cash - 8);
+    expect(messages).toContain('+15 Health');
   });
 
   it('does not change the state it was given', () => {
@@ -52,7 +55,7 @@ describe('doActivity', () => {
 
   it('refuses when there is not enough time before 2am', () => {
     const late = { ...newGame(), minute: 25 * 60 };
-    const r = doActivity(at(late, 'diner'), data, 'diner_dishes');
+    const r = doActivity(at(late, 'library'), data, 'library_study');
     expect(r).toEqual({ ok: false, error: 'Not enough time left today. You have to be in bed by 2:00am.' });
     expect(doActivity(at(late, 'bar'), data, 'bar_drink').ok).toBe(true);
   });
@@ -87,29 +90,62 @@ describe('doActivity', () => {
     });
   });
 
+  it('announces a level up', () => {
+    const s = { ...at(newGame(), 'gym'), xp: { strength: 15, smarts: 0, charm: 0 } };
+    const { state, messages } = ok(doActivity(s, data, 'gym_workout'));
+    expect(state.stats.strength).toBe(2);
+    expect(state.xp.strength).toBe(5);
+    expect(messages).toContain('Level up! Strength is now level 2.');
+  });
+
+  it('locks higher training tiers until your skill level is high enough', () => {
+    const s = { ...at(newGame(), 'gym'), cash: 1000 };
+    expect(doActivity(s, data, 'gym_boxing')).toEqual({ ok: false, error: 'You need 8 Strength for this.' });
+    const strong = { ...s, stats: { ...s.stats, strength: 8 } };
+    const { state, messages } = ok(doActivity(strong, data, 'gym_boxing'));
+    expect(messages).toContain('+60 Strength XP');
+    expect(state.cash).toBe(1000 - 80);
+  });
+
+  it('gives more XP per session at each tier', () => {
+    for (const ids of [
+      ['gym_workout', 'gym_trainer', 'gym_boxing', 'gym_pro'],
+      ['library_study', 'library_class', 'library_course', 'library_seminar'],
+      ['bar_drink', 'bar_karaoke', 'bar_trivia', 'bar_standup'],
+    ]) {
+      const xp = ids.map((id) => {
+        const g = findActivity(data, id)!.gains;
+        return (g.strength ?? 0) + (g.smarts ?? 0) + (g.charm ?? 0);
+      });
+      for (let i = 1; i < xp.length; i++) expect(xp[i]).toBeGreaterThan(xp[i - 1]!);
+    }
+  });
+
   it('lists activities by place and explains blockers', () => {
-    expect(activitiesAt(data, 'gym').map((a) => a.id)).toEqual(['gym_workout']);
+    expect(activitiesAt(data, 'gym').map((a) => a.id)).toEqual(['gym_workout', 'gym_trainer', 'gym_boxing', 'gym_pro']);
     const gym = findActivity(data, 'gym_workout')!;
     expect(activityBlocker(at(newGame(), 'gym'), data, gym)).toBeNull();
   });
 });
 
 describe('a full day', () => {
-  it('fits a workout, study, a shift and a drink between 6am and 2am', () => {
+  it('fits a workout, study, a drink and karaoke between 6am and 2am', () => {
     let s = newGame();
-    const places = { diner_dishes: 'diner', gym_workout: 'gym', library_study: 'library', bar_drink: 'bar' };
+    const places = { gym_workout: 'gym', library_study: 'library', bar_drink: 'bar', bar_karaoke: 'bar' };
     for (const [id, place] of Object.entries(places)) s = ok(doActivity(at(s, place), data, id)).state;
-    expect(s.minute).toBe(6 * 60 + 240 + 120 + 180 + 60);
-    expect(s.energy).toBe(100 - 30 - 25 - 20 - 10);
-    expect(s.cash).toBe(50 + 40 - 15 - 8);
-    expect(s.stats).toEqual({ strength: 2, smarts: 2, charm: 2 });
+    expect(s.minute).toBe(6 * 60 + 120 + 180 + 60 + 120);
+    expect(s.energy).toBe(100 - 25 - 20 - 10 - 20);
+    expect(s.cash).toBe(50 - 15 - 8 - 20);
+    // 8 + 20 Charm XP passes level 2's 20 XP; the rest is progress.
+    expect(s.stats).toEqual({ strength: 1, smarts: 1, charm: 2 });
+    expect(s.xp).toEqual({ strength: 10, smarts: 10, charm: 8 });
   });
 });
 
 describe('act', () => {
   it('routes activities and sleep', () => {
     const s = newGame();
-    expect(ok(act(at(s, 'bar'), data, { type: 'activity', id: 'bar_drink' })).state.stats.charm).toBe(2);
+    expect(ok(act(at(s, 'bar'), data, { type: 'activity', id: 'bar_drink' })).state.xp.charm).toBe(8);
     expect(ok(act(at(s, 'home'), data, { type: 'sleep' })).state.day).toBe(1);
     expect(ok(act(s, data, { type: 'move', dir: 'left' })).state.x).toBe(s.x - 1);
   });

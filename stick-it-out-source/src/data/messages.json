@@ -30,6 +30,24 @@
     "gettingLate": "It's past midnight. You need to be in bed by {time}.",
     "passedOut": "It's {time}. You collapse on the sidewalk and somehow wake up in your own bed.",
     "passOutRobbed": "Your wallet feels lighter. Someone helped themselves to ${amount}.",
-    "arrival": "You step off the bus in Brickton with $50 and a backpack. Your room is up north, past the diner. Rent's due on the 1st."
+    "arrival": "You step off the bus in Brickton with $50 and a backpack. Your room is up north, past the diner. Rent's due on the 1st.",
+    "hired": "You're hired! {title} at {place}. Pay is ${pay} a shift.",
+    "quit": "You hand in your apron as {title}. No hard feelings. Some hard feelings.",
+    "alreadyHired": "You already work here.",
+    "notHired": "You don't work here. Ask about a job first.",
+    "needForJob": "They want {amount} {stat} for the {title} job.",
+    "paycheck": "Paycheck: ${amount}.",
+    "tips": "Tips: ${amount}.",
+    "promoted": "Promoted to {title}! Pay is now ${pay} a shift.",
+    "promotionNudge": "Your boss says you're ready for {title}, once you have {amount} {stat}.",
+    "warning": "That's warning {count} of {max}.",
+    "fired": "You're fired. Your boss says it's \"not personal\" in a very personal way.",
+    "raise": "Raise! Your pay goes up {percent}%.",
+    "eventPending": "Deal with what's in front of you first.",
+    "unknownChoice": "That's not one of the options.",
+    "shiftDone": "You already worked today. Your boss says go home before you start smelling like the place.",
+    "warningCleared": "Your boss seems to have forgotten one of your warnings.",
+    "xpGain": "+{amount} {stat} XP",
+    "levelUp": "Level up! {stat} is now level {level}."
   }
 }

@@ -24,7 +24,22 @@ You step off a bus in the fictional town of **Brickton** with $50, a backpack, a
 | **Energy** | Each action spends some | Refills when you sleep; coffee gives a boost |
 | **Health** | How long you last in a fight | Rest, the diner, the hospital |
 
-Stats have no hard cap. Each job rank and item says which stats it needs.
+Strength, Smarts and Charm are **skill levels earned through experience**:
+- Training and some work events give XP, not levels.
+- When a skill's XP bar fills, it goes up a level.
+- Each level needs more XP than the last: 20 × level^1.2 (`balance.skills`), so level 2 takes 20 XP, level 10 about 300 and level 27 about 1,000.
+- What you earn grows too, so higher levels take a few more sessions, not dozens more:
+  - **Training tiers:** each training place has four tiers, each unlocked by your level and costing more for more XP:
+
+    | Place | Tier 1 | Tier 2 | Tier 3 (level 8) | Tier 4 (level 15) |
+    |---|---|---|---|---|
+    | Gym | weights, 10 XP | trainer, 25 XP | boxing coach, 60 XP | pro athlete, 150 XP |
+    | Library | study, 10 XP | night class, 25 XP | college course, 60 XP | university seminar, 150 XP |
+    | Bar | a round, 8 XP | karaoke, 20 XP | host trivia, 60 XP | stand-up set, 150 XP |
+
+  - **On-the-job XP:** every shift trains the job's skills, more at higher ranks (a Dishwasher gets 5 Strength XP; an Executive gets 70 Smarts and 50 Charm XP).
+  - **Home gear** (Milestone 5) trains you while you sleep, with better gear giving more.
+- Stats have no hard cap. Each job rank and item says which skill levels it needs.
 
 ## Time
 - A day runs from 6am to 2am. Actions cost hours and energy, walking costs minutes per tile, and going to sleep ends the day. Staying out until 2am sends you home exhausted.
@@ -125,3 +140,31 @@ Build one at a time, stop after each, and wait for approval.
   - Walking costs 2 minutes a tile. Sprinting costs 1 minute and 1 energy a tile.
   - Activities only work at the place's door, and you can only sleep at home.
   - If 2am arrives while you're out, you pass out: you wake up at home, groggy, minus up to $20.
+- **Dec 10, 2026: Milestone 3 jobs.**
+  - **Jobs:** one job at a time. You apply at the building and work **one shift per day**, which keeps evenings for training and stops money running away.
+  - **Careers:**
+    - Diner: Dishwasher to Diner Manager.
+    - Bar: Barback to Head Bartender, with tips that grow with Charm.
+    - Bar door: Doorman to Head of Security.
+    - Cubeworks Inc., a new office building in the southeast: Intern to Executive.
+  - **Odd jobs:** the dish-washing odd job became the diner's first rank.
+  - **Promotions:** take a number of shifts plus the next rank's stats. The boss tells you once which stat you're missing.
+  - **Work events:** a 30% chance after a shift. Some just happen (tips, raises, a write-up); others ask you to choose.
+  - **Warnings:** 3 gets you fired, and 6 clean shifts wipe one away.
+  - **Paid training:** trainer, night class and karaoke raise a stat by 2 for $20–35.
+  - **Simulate results** (a bot working daily and training every evening): top of the diner, bar and door ladders in about 25–30 days, and Executive in about 60 days. Money builds to $15k–28k a year, since there's nothing to spend it on until Milestone 5. Firings 2–4%.
+- **Dec 10, 2026: skills level up through XP.**
+  - Mac asked that training never raise a stat directly. Activities and events now give XP, and enough XP raises the skill one level.
+  - Mac then pointed out that rising level costs with flat XP gains would make progress stall. So XP earned now grows through training tiers and on-the-job XP (see Stats).
+  - The level curve changed from compounding (+25% per level, which needed over 4,000 XP for one level by level 27) to steady growth: 20 × level^1.2.
+  - Promotions check real skill levels. For example, Line Cook needs Smarts 3, Shift Manager needs Smarts 8 and Charm 6, and Executive needs Smarts 22 and Charm 16.
+  - Simulate results for a bot that works daily and trains every evening:
+
+    | Top rank | Median day |
+    |---|---|
+    | Diner Manager | 45 |
+    | Head Bartender | 43 |
+    | Head of Security | 60 |
+    | Executive | 93 |
+
+    Skills keep rising in year two: an office bot goes from Smarts 24 to 32 between day 120 and day 240.
