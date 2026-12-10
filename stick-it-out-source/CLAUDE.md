@@ -47,6 +47,19 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - A seeded mulberry32 generator, copied from Landlord Tycoon.
   - The snapshot test guards saved games against algorithm changes.
 - `src/engine/validateSchema.ts`: the `Checker` helpers, which collect path-labelled errors.
-- `src/engine/validate.ts`: per-file validators.
-- `src/data/balance.json`: starting stats and the clock.
-- `src/main.ts`: for now, a placeholder title screen with an animated stick figure.
+- `src/engine/validate.ts` runs the per-file validators in `validateFiles.ts`.
+- `src/data/`:
+  - `balance.json`: starting stats, the clock, the calendar, home rent and karma range.
+  - `messages.json`: every message the engine shows. Keys are listed in `MESSAGE_KEYS` in `dataTypes.ts`.
+  - `places.json` and `activities.json`.
+- `src/engine/rawData.ts` is the only file that imports the JSON. Everything else gets data through `loadGameData()` in `validate.ts`. Add a new data key in `dataTypes.ts` and `validateFiles.ts` together.
+- Time:
+  - `GameState.day` counts days from Spring 1, Year 1.
+  - `GameState.minute` is minutes past midnight and passes 1440 after midnight (2am is 1560).
+  - `calendar.ts` turns these into dates and clock text. Never assume 4 seasons or 28 days; read `balance.calendar`.
+- Actions:
+  - `actions.ts` has `act(state, data, action)`, the single entry point for the UI.
+  - `activities.ts` does activities (time, energy, cash and stat gains, with a blocker message when one can't be done).
+  - `sleep.ts` ends the day and charges room rent on the first morning of each season.
+- `text.ts` fills message templates (`message(data, key, vars)`).
+- `src/ui/prototype.ts` is a temporary button UI for Milestone 1. The walkable town replaces it in Milestone 2.

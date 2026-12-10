@@ -29,7 +29,7 @@ Stats have no hard cap. Each job rank and item says which stats it needs.
 ## Time
 - A day runs from 6am to 2am. Actions cost hours and energy, walking costs minutes per tile, and going to sleep ends the day. Staying out until 2am sends you home exhausted.
 - **Time never moves on its own:** there is no wall clock and no idle timer.
-- A month is 30 days. Your room rent is due monthly, and property rent piles up monthly.
+- **Calendar:** 4 seasons (Spring, Summer, Fall, Winter) of 28 days each, so a year is 112 days. Room rent is due on the first morning of each season, and property rent piles up each season.
 
 ## Town and movement
 - A **top-down tile map** drawn on a canvas, with simple flat shapes and a stick-figure walk cycle.
@@ -79,8 +79,8 @@ Stats have no hard cap. Each job rank and item says which stats it needs.
 
 ## Properties (kept simple on purpose)
 - As your money grows, some buildings around town show a **For Sale** sign. The realty office lists them too.
-- Each property has a price, a monthly rent, and a **mailbox**.
-- **Rent piles up in the mailbox every month, with no cap.** Walk over and collect it whenever you like.
+- Each property has a price, a rent per season, and a **mailbox**.
+- **Rent piles up in the mailbox every season, with no cap.** Walk over and collect it whenever you like.
 - **Renovate** once to raise the rent.
 - Later, hire a **property manager**: rent goes straight to your bank account, minus their cut. This removes the walking grind.
 - No tenants, evictions or tax rules. That is what Landlord Tycoon was for.
@@ -117,4 +117,5 @@ Build one at a time, stop after each, and wait for approval.
 8. **Endgame:** car, yacht, travel to other cities, the race event, the goals list.
 
 ## Design changes
-(Dated entries go here when the design changes during development.)
+- **Dec 10, 2026: shorter calendar.** Mac asked for faster-moving time: 30-day months, 12 to a year, was too long. A year is now 4 seasons of 28 days, and rent (yours and your properties') settles once a season. Season names and length live in `balance.json` (`calendar`).
+- **Dec 10, 2026: Milestone 1 text prototype.** Until the town is walkable, the page shows a button-per-activity prototype so the day loop can be tried. Milestone 2 replaces it.

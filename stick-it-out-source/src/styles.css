@@ -56,3 +56,27 @@ h1 {
   .walker, .bob, .leg, .arm { animation: none; }
   .walker { transform: translateX(120px); }
 }
+
+/* Milestone 1 text prototype */
+#prototype { text-align: left; margin-top: 1.5rem; }
+.hud {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1rem;
+  padding: 0.75rem 1rem; border: 2px solid var(--ink); border-radius: 10px;
+  background: #fff; font-variant-numeric: tabular-nums;
+}
+.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+.place { border: 2px solid var(--ink); border-radius: 10px; padding: 0.75rem; background: #fff; }
+.place h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+.place p { margin: 0 0 0.5rem; color: var(--muted); font-size: 0.9rem; }
+.place button {
+  display: block; width: 100%; margin-top: 0.4rem; padding: 0.5rem;
+  font: inherit; text-align: left; cursor: pointer; color: var(--ink);
+  border: 2px solid var(--ink); border-radius: 8px; background: var(--paper);
+}
+.place button:hover { background: #fff1e8; }
+.place button.blocked { opacity: 0.5; }
+.place button.sleep { background: var(--ink); color: #fff; }
+.log { list-style: none; padding: 0; margin: 0; }
+.log li { padding: 0.35rem 0; border-bottom: 1px dashed #d9d2c3; }
+.log li:first-child { font-weight: 600; }
+.bedtime { color: var(--muted); font-size: 0.9rem; }

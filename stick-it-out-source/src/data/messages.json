@@ -1,0 +1,26 @@
+{
+  "statNames": {
+    "strength": "Strength",
+    "smarts": "Smarts",
+    "charm": "Charm",
+    "karma": "Karma",
+    "health": "Health"
+  },
+  "text": {
+    "gain": "+{amount} {stat}",
+    "loss": "{amount} {stat}",
+    "paid": "+${amount}",
+    "spent": "-${amount}",
+    "sleepWell": "You sleep like a rock and wake up at {time} with full energy.",
+    "sleepLate": "You crawl into bed past midnight. You wake up at {time}, groggy.",
+    "newSeason": "{season} has arrived in Brickton.",
+    "newYear": "Year {year} begins. Same town, slightly bigger you.",
+    "rentPaid": "Your landlord takes ${amount} for the room. You're paid up for {season}.",
+    "rentShort": "Rent day: ${amount}, and you couldn't cover it. You're ${owed} in the hole.",
+    "unknownActivity": "You can't do that here.",
+    "needStat": "You need {amount} {stat} for this.",
+    "needCash": "That costs ${amount}. You have ${cash}.",
+    "tooTired": "You're too tired for that. Get some sleep.",
+    "tooLate": "Not enough time left today. You have to be in bed by {time}."
+  }
+}

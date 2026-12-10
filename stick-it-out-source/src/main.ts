@@ -1,5 +1,8 @@
-// Placeholder title screen until Milestone 2 makes the town walkable.
+// Title screen plus the Milestone 1 text prototype, until Milestone 2
+// makes the town walkable.
+import { loadGameData } from './engine/validate';
 import './styles.css';
+import { mountPrototype } from './ui/prototype';
 
 const figure = `
 <svg class="scene" viewBox="0 0 320 160" role="img" aria-label="A stick figure walking past a bus stop">
@@ -29,7 +32,10 @@ if (app) {
       <h1>Stick It Out</h1>
       <p class="tagline">Step off the bus with $50 and a backpack. Work, train, hustle, and get rich.</p>
       ${figure}
-      <p class="soon">Coming soon. The town of Brickton is still being built.</p>
+      <p class="soon">The town of Brickton is still being built. For now, try a day with the buttons below.</p>
+      <div id="prototype"></div>
       <p class="back"><a href="../">← Back to mccaslinhughes.com</a></p>
     </main>`;
+  const proto = app.querySelector<HTMLDivElement>('#prototype');
+  if (proto) mountPrototype(proto, loadGameData());
 }

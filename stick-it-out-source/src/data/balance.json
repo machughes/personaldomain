@@ -11,7 +11,16 @@
   "clock": {
     "dayStartHour": 6,
     "dayEndHour": 26,
-    "daysPerMonth": 30
+    "lateNightHour": 24,
+    "lateSleepEnergy": 0.75
+  },
+  "calendar": {
+    "seasons": ["Spring", "Summer", "Fall", "Winter"],
+    "daysPerSeason": 28
+  },
+  "home": {
+    "rentPerSeason": 120,
+    "healthPerSleep": 20
   },
   "karma": {
     "min": -100,
