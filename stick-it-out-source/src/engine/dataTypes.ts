@@ -120,6 +120,8 @@ export interface Activity {
   coffee?: boolean;
   /** A freelance side gig: only from balance.gigs.startHour, and one per day. */
   gig?: boolean;
+  /** Only once a day (gambles, mostly). */
+  oncePerDay?: boolean;
   /** A gamble: one outcome is picked by weight and pays its cash back. */
   outcomes?: Outcome[];
   doneText: string;
@@ -228,16 +230,16 @@ export interface WorkEvent {
 /** Every message key the engine uses; validate.ts checks each one exists. */
 export const MESSAGE_KEYS = [
   'gain', 'loss', 'paid', 'spent',
-  'sleepWell', 'sleepLate', 'newMonth', 'newYear', 'rentPaid', 'rentShort',
+  'sleepWell', 'sleepLate', 'wakeAfterPassOut', 'newMonth', 'newYear', 'rentPaid', 'rentShort',
   'unknownActivity', 'needStat', 'needCash', 'tooTired', 'tooLate',
   'notHere', 'closed', 'mustBeHome', 'blocked', 'tooTiredToSprint', 'gettingLate', 'passedOut', 'passOutRobbed',
   'arrival',
   'welcomeBack',
   'hired', 'quit', 'alreadyHired', 'notHired', 'needForJob', 'paycheck', 'tips', 'promoted', 'promotionNudge',
-  'warning', 'fired', 'raise', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
+  'warning', 'fired', 'raise', 'promotionProgress', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
   'xpGain', 'levelUp',
   'needItem', 'tooJittery', 'buzzed', 'bought', 'replaced', 'alreadyOwn', 'unknownItem', 'gearTrains',
-  'promotionNeedsItem', 'gigTooEarly', 'gigDone',
+  'gigTooEarly', 'doneToday', 'gigDone',
   'propertyBought', 'propertyOwned', 'propertyNotListed', 'notYourProperty', 'mailboxEmpty', 'rentCollected',
   'renovated', 'alreadyRenovated', 'managerHired', 'managerAlready', 'needProperty', 'rentToMailboxes', 'rentFromManager',
 ] as const;

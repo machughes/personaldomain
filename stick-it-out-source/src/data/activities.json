@@ -281,6 +281,7 @@
     "cash": -50,
     "gains": {},
     "needsItem": "laptop",
+    "oncePerDay": true,
     "doneText": "You click Buy and refresh the chart forty times.",
     "outcomes": [
       {
@@ -314,6 +315,7 @@
     "cash": -500,
     "gains": {},
     "needsItem": "workstation",
+    "oncePerDay": true,
     "doneText": "Three monitors of candlestick charts. You feel like a genius. For now.",
     "outcomes": [
       {

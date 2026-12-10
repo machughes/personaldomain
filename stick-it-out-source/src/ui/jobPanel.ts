@@ -2,8 +2,8 @@
 // the next promotion is.
 import type { Action } from '../engine/actions';
 import { STAT_IDS, type Career, type GameData, type Stats } from '../engine/dataTypes';
-import { missingStat } from '../engine/effects';
-import { findItem, hasItem, itemName } from '../engine/items';
+import { findItem, itemName } from '../engine/items';
+import { missingList } from '../engine/requirements';
 import { applyBlocker, careersAt, shiftBlocker, shiftPay } from '../engine/jobs';
 import type { GameState } from '../engine/types';
 import { actionButton, duration, escapeHtml } from './widgets';
@@ -30,11 +30,8 @@ function renderEmployed(box: HTMLElement, career: Career, state: GameState, data
   let progress = 'Top of the ladder.';
   if (next) {
     const done = Math.min(job.shiftsAtRank, rank.shiftsToPromote);
-    const missing = missingStat(state, next.requires);
-    const item = next.needsItem && !hasItem(state, data, next.needsItem) ? findItem(data, next.needsItem) : undefined;
-    const need = missing
-      ? ` · needs ${missing.amount} ${data.messages.statNames[missing.stat]}`
-      : item ? ` · needs the ${itemName(item)}` : '';
+    const missing = missingList(state, data, next.requires, next.needsItem);
+    const need = missing.length > 0 ? ` · needs ${missing.join(' · ')}` : ' · ✓ qualified';
     progress = `Next: ${next.title} ($${next.pay}) · ${done}/${rank.shiftsToPromote} shifts${need}`;
   }
   const warn = job.warnings > 0 ? ` · ⚠ ${job.warnings}/${data.balance.jobs.maxWarnings} warnings` : '';

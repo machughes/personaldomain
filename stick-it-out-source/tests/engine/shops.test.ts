@@ -36,7 +36,7 @@ describe('buying things', () => {
     expect(act(at(newGame(), 'bike_shop'), data, { type: 'buy', item: 'bike' }).ok).toBe(false);
     expect(act(at({ ...rich(), stats: { strength: 1, smarts: 1, charm: 1 } }, 'bike_shop'), data, { type: 'buy', item: 'scooter' })).toEqual({
       ok: false,
-      error: 'You need 6 Smarts for this.',
+      error: 'You need Smarts 1/6 for this.',
     });
     expect(act(at(rich(), 'gym'), data, { type: 'buy', item: 'bike' }).ok).toBe(false);
   });
@@ -120,7 +120,7 @@ describe('the computer', () => {
 
   it('is needed for evening gigs and online classes', () => {
     const s = at(evening(smart(rich())), 'home');
-    expect(act(s, data, gig)).toEqual({ ok: false, error: "You'll need the used laptop for that." });
+    expect(act(s, data, gig)).toEqual({ ok: false, error: "You need the used laptop for this." });
     const withLaptop = at({ ...buy(s, 'laptop', 'electronics'), minute: s.minute }, 'home');
     const r = ok(act(withLaptop, data, gig));
     expect(r.state.cash).toBe(withLaptop.cash + 25);
@@ -130,7 +130,7 @@ describe('the computer', () => {
 
   it('gigs are evening work, one a night, on top of a day job', () => {
     let s = at(buy(smart(rich()), 'laptop', 'electronics'), 'home');
-    expect(act(s, data, gig)).toEqual({ ok: false, error: 'Clients only send gigs in the evening. Check back after 6:00pm.' });
+    expect(act(s, data, gig)).toEqual({ ok: false, error: 'Clients only send gigs after your shift or after 6:00pm.' });
     s = ok(act(at(s, 'diner'), data, { type: 'apply', career: 'diner' })).state;
     s = ok(act(s, data, { type: 'work' })).state;
     s = at(evening(s), 'home');
@@ -148,7 +148,7 @@ describe('the computer', () => {
     const s = at(evening({ ...buy(smart(rich()), 'laptop', 'electronics'), stats: { strength: 1, smarts: 20, charm: 10 } }), 'home');
     expect(act(s, data, { type: 'activity', id: 'gig_client' })).toEqual({
       ok: false,
-      error: "You'll need the workstation for that.",
+      error: "You need the workstation for this.",
     });
   });
 
@@ -161,11 +161,29 @@ describe('the computer', () => {
     const results = new Set<number>();
     let t = s;
     for (let i = 0; i < 40; i++) {
-      const r = ok(act({ ...t, minute: s.minute }, data, { type: 'activity', id: 'home_crypto' }));
+      const r = ok(act({ ...t, minute: s.minute, doneToday: [] }, data, { type: 'activity', id: 'home_crypto' }));
       results.add(r.state.cash - t.cash);
       t = r.state;
     }
     expect([...results].sort((x, y) => x - y)).toEqual([-50, -10, 25, 150]);
+  });
+
+  it('crypto is once a day, and the limit resets in the morning', () => {
+    const s = at(buy(smart(rich()), 'laptop', 'electronics'), 'home');
+    const once = ok(act(s, data, { type: 'activity', id: 'home_crypto' })).state;
+    expect(act(once, data, { type: 'activity', id: 'home_crypto' })).toEqual({ ok: false, error: 'Once a day is plenty. Try again tomorrow.' });
+    const morning = ok(act(once, data, { type: 'sleep' })).state;
+    expect(morning.doneToday).toEqual([]);
+    expect(act(morning, data, { type: 'activity', id: 'home_crypto' }).ok).toBe(true);
+  });
+
+  it('gigs open right after your shift, before evening', () => {
+    let s = at(buy(smart(rich()), 'laptop', 'electronics'), 'diner');
+    s = ok(act(s, data, { type: 'apply', career: 'diner' })).state;
+    s = ok(act({ ...s, minute: 7 * 60 }, data, { type: 'work' })).state;
+    while (s.pendingEvent) s = ok(act(s, data, { type: 'choose', index: 0 })).state;
+    expect(s.minute).toBeLessThan(18 * 60);
+    expect(act(at(s, 'home'), data, gig).ok).toBe(true);
   });
 });
 
@@ -182,6 +200,6 @@ describe('items in careers', () => {
     s = { ...s, job: { ...s.job!, shiftsAtRank: 4 } };
     const r = ok(act(s, d, { type: 'work' }));
     expect(r.state.job?.rank).toBe(0);
-    expect(r.messages).toContain('The Line Cook job is yours once you own the used laptop.');
+    expect(r.messages).toContain("Your boss says you're ready for Line Cook, once you have the used laptop.");
   });
 });

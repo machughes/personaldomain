@@ -3,7 +3,9 @@
 // time only changes through engine actions.
 import type { GameData } from '../../engine/dataTypes';
 import { drawFigure } from './figure';
-import { drawMap } from './drawMap';
+import { drawMap, type TownMap } from './drawMap';
+import { type Ambient, drawAmbient, drawHeadlights, makeAmbient, stepAmbient } from './ambient';
+import { FLOAT_MS, type Floater, drawDoorHints, drawFloaters, drawNightLights, drawRoute } from './overlays';
 import { daylight, drawDaylight, lampHead, lampSpots } from './lighting';
 import { drawMarks, type Mark } from './marks';
 import type { Point } from '../../engine/dataTypes';
@@ -17,7 +19,7 @@ const NARROW = 700;
 
 export class TownView {
   readonly canvas = document.createElement('canvas');
-  private map: HTMLCanvasElement | null = null;
+  private map: TownMap | null = null;
   private tile = 32;
   private dpr = 1;
   private width = 0;
@@ -39,6 +41,10 @@ export class TownView {
   private readonly scratch = document.createElement('canvas');
   private marks: Mark[] = [];
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly ambient: Ambient;
+  private route: Point[] = [];
+  private floaters: Floater[] = [];
+  private last = performance.now();
 
   constructor(
     private readonly container: HTMLElement,
@@ -46,6 +52,7 @@ export class TownView {
     onTap: (x: number, y: number) => void,
   ) {
     this.lamps = lampSpots(data.town).map((p) => lampHead(data.town, p));
+    this.ambient = makeAmbient(data.town);
     this.canvas.className = 'town';
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'Map of Brickton. Use the arrow keys or the on-screen pad to walk.');
@@ -56,6 +63,20 @@ export class TownView {
     });
     new ResizeObserver(() => this.resize()).observe(container);
     this.resize();
+    this.loop();
+  }
+
+  /** The tiles still to walk after a tap (empty when not following a route). */
+  setRoute(route: Point[]): void {
+    if (JSON.stringify(route) === JSON.stringify(this.route)) return;
+    this.route = route.map((p) => ({ x: p.x, y: p.y }));
+    this.loop();
+  }
+
+  /** Floating text over the figure, e.g. "+$40". */
+  floatText(text: string, color: string): void {
+    this.floaters = [{ text, color, born: performance.now() }, ...this.floaters].slice(0, 4);
+    this.loop();
   }
 
   /** Snap the figure to a tile (new game, passing out). */
@@ -107,17 +128,29 @@ export class TownView {
     return { x: this.from.x + (this.to.x - this.from.x) * t, y: this.from.y + (this.to.y - this.from.y) * t };
   }
 
+  /** One animation loop for walking, traffic and floating text. Stops when nothing moves. */
   private loop(): void {
-    cancelAnimationFrame(this.frame);
-    const tick = (): void => {
-      const moving = performance.now() - this.startedAt < this.duration;
+    if (this.frame) return;
+    const tick = (now: number): void => {
+      this.frame = 0;
+      const moving = now - this.startedAt < this.duration;
+      // Ambient-only frames run at about 30fps to save phone batteries.
+      if (!moving && this.floaters.length === 0 && now - this.last < 30) {
+        this.frame = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min(0.1, (now - this.last) / 1000);
+      this.last = now;
       // Keep the legs going for a moment between steps so held keys look smooth.
       if (moving) this.phase += this.sprinting ? 0.55 : 0.35;
       else this.phase = 0;
+      if (!this.reducedMotion) stepAmbient(this.ambient, dt, this.current(now));
+      this.floaters = this.floaters.filter((f) => now - f.born < FLOAT_MS);
       this.draw();
-      if (moving) this.frame = requestAnimationFrame(tick);
+      // Ambient life keeps the loop alive; the browser pauses it in background tabs.
+      if (moving || this.floaters.length > 0 || !this.reducedMotion) this.frame = requestAnimationFrame(tick);
     };
-    tick();
+    this.frame = requestAnimationFrame(tick);
   }
 
   private resize(): void {
@@ -159,9 +192,15 @@ export class TownView {
     const d = this.dpr;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.drawImage(this.map, cam.x * d, cam.y * d, this.canvas.width, this.canvas.height, 0, 0, this.canvas.width, this.canvas.height);
+    ctx.drawImage(this.map.canvas, cam.x * d, cam.y * d, this.canvas.width, this.canvas.height, 0, 0, this.canvas.width, this.canvas.height);
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    drawMarks(ctx, this.marks, (x, y) => ({ x: x * this.tile - cam.x, y: y * this.tile - cam.y }), this.tile);
+    const now = performance.now();
+    const toScreen = (x: number, y: number): Point => ({ x: x * this.tile - cam.x, y: y * this.tile - cam.y });
+    const light = daylight(this.minute);
+    drawAmbient(ctx, this.ambient, toScreen, this.tile, light.lamps, now, { x: this.data.town.width, y: this.data.town.height });
+    drawRoute(ctx, this.route, toScreen, this.tile, now);
+    drawDoorHints(ctx, this.data.town.buildings, this.to, toScreen, this.tile, now);
+    drawMarks(ctx, this.marks, toScreen, this.tile);
     drawFigure(ctx, {
       x: (pos.x + 0.5) * this.tile - cam.x,
       y: (pos.y + 0.5) * this.tile - cam.y,
@@ -172,10 +211,14 @@ export class TownView {
       ride: this.ride,
     });
     const tile = this.tile;
-    drawDaylight(ctx, this.scratch, daylight(this.minute), this.lamps, (p) => ({
+    drawDaylight(ctx, this.scratch, light, this.lamps, (p) => ({
       x: (p.x * tile - cam.x) * d,
       y: (p.y * tile - cam.y) * d,
     }), tile * d);
+    drawNightLights(ctx, this.map.lights, toScreen, tile, light.lamps);
+    drawHeadlights(ctx, this.ambient, toScreen, tile, light.lamps);
+    const head = { x: (pos.x + 0.5) * tile - cam.x, y: (pos.y + 0.5) * tile - cam.y };
+    drawFloaters(ctx, this.floaters, head, tile, now, this.reducedMotion);
   }
 
   private tileAt(clientX: number, clientY: number): { x: number; y: number } | null {

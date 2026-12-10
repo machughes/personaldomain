@@ -73,7 +73,7 @@ describe('doActivity', () => {
       doneText: 'Everyone feels great about themselves.',
     });
     const s = at(newGame(), 'bar');
-    expect(doActivity(s, d, 'charity_gala')).toEqual({ ok: false, error: 'You need 5 Charm for this.' });
+    expect(doActivity(s, d, 'charity_gala')).toEqual({ ok: false, error: 'You need Charm 1/5 for this.' });
     const { state } = ok(doActivity({ ...s, stats: { ...s.stats, charm: 5 } }, d, 'charity_gala'));
     expect(state.karma).toBe(data.balance.karma.max);
   });
@@ -100,7 +100,7 @@ describe('doActivity', () => {
 
   it('locks higher training tiers until your skill level is high enough', () => {
     const s = { ...at(newGame(), 'gym'), cash: 1000 };
-    expect(doActivity(s, data, 'gym_boxing')).toEqual({ ok: false, error: 'You need 8 Strength for this.' });
+    expect(doActivity(s, data, 'gym_boxing')).toEqual({ ok: false, error: 'You need Strength 1/8 for this.' });
     const strong = { ...s, stats: { ...s.stats, strength: 8 } };
     const { state, messages } = ok(doActivity(strong, data, 'gym_boxing'));
     expect(messages).toContain('+60 Strength XP');

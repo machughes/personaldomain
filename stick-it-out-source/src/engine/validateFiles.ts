@@ -144,7 +144,7 @@ export function validateActivities(raw: unknown, placeIds: ReadonlySet<string>, 
     const path = itemLabel(item, i);
     const o = c.obj(item, path);
     if (!o) return;
-    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'cash', 'gains', 'requires', 'needsItem', 'coffee', 'gig', 'outcomes', 'doneText'], 'field');
+    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'cash', 'gains', 'requires', 'needsItem', 'coffee', 'gig', 'oncePerDay', 'outcomes', 'doneText'], 'field');
     c.oneOf(o.place, `${path}.place`, [...placeIds], 'place');
     c.str(o.name, `${path}.name`);
     c.str(o.doneText, `${path}.doneText`);
@@ -160,6 +160,7 @@ export function validateActivities(raw: unknown, placeIds: ReadonlySet<string>, 
     if (o.needsItem !== undefined) c.oneOf(o.needsItem, `${path}.needsItem`, [...itemIds], 'item');
     if (o.coffee !== undefined) c.bool(o.coffee, `${path}.coffee`);
     if (o.gig !== undefined) c.bool(o.gig, `${path}.gig`);
+    if (o.oncePerDay !== undefined) c.bool(o.oncePerDay, `${path}.oncePerDay`);
     if (o.outcomes !== undefined) {
       const outcomes = c.arr(o.outcomes, `${path}.outcomes`, 2);
       outcomes?.forEach((out, j) => {

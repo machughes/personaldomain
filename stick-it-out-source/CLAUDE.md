@@ -102,8 +102,14 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - `items.ts`: `buyItem`, `hasItem` (a better item in the same slot counts), `itemBlocker` for `needsItem` on activities, careers and ranks, and `overnightXp` for gear (applied in `sleep.ts` only when you go to bed).
   - `travel.ts`: `moveCost` picks walking, sprinting (25% faster with coffee) or the vehicle you own. Movement minutes come in quarters, so `GameState.minute` can have a fraction; `formatClock` floors it.
   - `blockers.ts` holds the shared place and time/energy checks.
-  - Activities can be `coffee` (limited by `balance.coffee`), a `gig` (freelance work: from `balance.gigs.startHour`, one a day, tracked by `GameState.gigDay`) or have `outcomes` (a gamble rolled with the saved RNG).
+  - Activities can be `coffee` (limited by `balance.coffee`), a `gig` (freelance work: once today's shift is done or from `balance.gigs.startHour`, one a day, tracked by `GameState.gigDay`) or have `outcomes` (a gamble rolled with the saved RNG).
   - UI: `shopPanel.ts` (items for sale, your stuff at home). The figure draws your vehicle (`town/figure.ts`).
+- Requirements: `requirements.ts` lists everything still missing (`missingList`, `needsText`: "Smarts 6/8, Charm 3/6 and the laptop"). Use it for blocker messages and panel labels instead of `missingStat`, which reports only the first missing stat.
+- `oncePerDay` activities: their ids go in `GameState.doneToday`, which `sleep.ts` clears each morning.
+- Town art (`src/ui/town/buildings/`): `kit.ts` (shared drawing helpers), `civic.ts`, `shops.ts`, `houses.ts` and `index.ts`, which picks a style by place id and falls back to a generic shop. Each building also returns its night lights (windows and neon), which `overlays.ts` draws over the dark tint.
+- `town/ambient.ts`: cars, pedestrians and ducks. `town/overlays.ts`: night lights, the tapped route, door hints and floating text. `TownView` runs one animation loop for everything, at about 30fps when only the background moves, and nothing moves with reduced motion.
+- `src/ui/rewards.ts`: compares the state before and after an action, and returns the floating numbers, the HUD chips to flash (`data-k` in `hud.ts`) and level-ups with what they unlocked. `app.ts` shows these, along with the newest message under the HUD.
+- Layout: at 1000px and wider, `app.ts` moves the place panel and the log into the `.side` column beside the map. On narrower screens the panel sits over the map and can be folded.
 - `src/ui/celebrate.ts`: the hired/promoted pop-up with confetti. `app.ts` compares the job before and after each action; movement waits until the pop-up is confirmed. Confetti is skipped with reduced motion.
 - `src/ui/town/lighting.ts`: time-of-day tint keyframes (`daylight`), street lamp spots beside roads, and drawing the darkness with lamp light cut out of it. `src/ui/nightfall.ts`: the fade to night and back when a day ends. Both are cosmetic and read only `GameState.minute` and `day`.
 - Properties:

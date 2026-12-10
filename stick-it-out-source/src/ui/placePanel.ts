@@ -3,9 +3,9 @@
 import type { Action } from '../engine/actions';
 import { activitiesAt, activityBlocker } from '../engine/activities';
 import { STAT_IDS, type GameData } from '../engine/dataTypes';
-import { missingStat } from '../engine/effects';
+import { missingList } from '../engine/requirements';
 import { HOME } from '../engine/sleep';
-import { findItem, hasItem, itemName } from '../engine/items';
+import { ownedInSlot } from '../engine/items';
 import { jobSection } from './jobPanel';
 import { homeStuff, shopSection } from './shopPanel';
 import { propertySection } from './propertyPanel';
@@ -27,42 +27,59 @@ export function renderPlacePanel(
     return;
   }
 
+  // A new place opens unfolded; re-renders of the same place keep the fold.
+  if (el.dataset.place !== place.id) el.classList.remove('folded');
+  el.dataset.place = place.id;
+  const folded = el.classList.contains('folded');
   el.innerHTML = `
     <div class="panel-head">
       <h2>${escapeHtml(place.name)}</h2>
+      <button type="button" class="panel-fold" aria-expanded="${!folded}" aria-label="${folded ? 'Show' : 'Hide'} options">${folded ? '▴' : '▾'}</button>
       <button type="button" class="panel-close" aria-label="Close">✕</button>
     </div>
     <p class="panel-blurb">${escapeHtml(place.blurb)}</p>`;
   el.querySelector('.panel-close')?.addEventListener('click', close);
+  el.querySelector('.panel-fold')?.addEventListener('click', () => {
+    el.classList.toggle('folded');
+    renderPlacePanel(el, placeId, state, data, run, close);
+  });
 
   const actions = document.createElement('div');
   actions.className = 'panel-actions';
   if (!place.open) {
     actions.innerHTML = '<p class="panel-note">Opening soon.</p>';
   }
+  if (place.id === HOME && place.open) {
+    const sleep = actionButton('Go to sleep', 'ends the day', null, () => run({ type: 'sleep' }));
+    sleep.classList.add('primary');
+    actions.append(sleep);
+  }
   if (place.open) el.append(...jobSection(place.id, state, data, run));
   if (place.open) actions.append(...shopSection(place.id, state, data, run));
   if (place.open) actions.append(...propertySection(place.id, state, data, run));
+  const locked: HTMLElement[] = [];
+  const riding = ownedInSlot(state, data, 'vehicle') !== undefined;
   for (const a of place.open ? activitiesAt(data, place.id) : []) {
     const blocker = activityBlocker(state, data, a);
     const hours = duration(a.minutes);
     const money = a.cash < 0 ? `$${-a.cash}` : a.cash > 0 ? `earn $${a.cash}` : 'free';
     const energy = a.energy > 0 ? `−${a.energy} energy` : a.energy < 0 ? `+${-a.energy} energy` : '';
     const xp = STAT_IDS.filter((s) => a.gains[s]).map((s) => `+${a.gains[s]} ${data.messages.statNames[s]} XP`);
-    const missing = missingStat(state, a.requires ?? {});
-    const needed = a.needsItem && !hasItem(state, data, a.needsItem) ? findItem(data, a.needsItem) : undefined;
-    const lock = missing
-      ? `🔒 needs ${data.messages.statNames[missing.stat]} ${missing.amount}`
-      : needed ? `🔒 needs the ${itemName(needed)}` : '';
-    const coffee = a.coffee ? '☕ faster walking today' : '';
-    const gig = a.gig ? `🌙 evenings, one a night` : '';
+    const missing = missingList(state, data, a.requires, a.needsItem);
+    const lock = missing.length > 0 ? `🔒 needs ${missing.join(' · ')}` : '';
+    const coffee = a.coffee ? (riding ? '☕ faster on foot (not on wheels)' : '☕ faster walking today') : '';
+    const gig = a.gig ? '🌙 after your shift or evening, one a day' : '';
     const detail = [lock, gig, hours, money, energy, ...xp, coffee].filter(Boolean).join(' · ');
-    actions.append(actionButton(a.name, detail, blocker, () => run({ type: 'activity', id: a.id })));
+    const button = actionButton(a.name, detail, blocker, () => run({ type: 'activity', id: a.id }));
+    if (missing.length > 0) locked.push(button);
+    else actions.append(button);
   }
-  if (place.id === HOME) {
-    const sleep = actionButton('Go to sleep', 'ends the day', null, () => run({ type: 'sleep' }));
-    sleep.classList.add('primary');
-    actions.append(sleep);
+  if (locked.length > 0) {
+    const later = document.createElement('details');
+    later.className = 'panel-later';
+    later.innerHTML = `<summary>🔒 ${locked.length} more for later</summary>`;
+    later.append(...locked);
+    actions.append(later);
   }
   el.append(actions);
   if (place.id === HOME) {

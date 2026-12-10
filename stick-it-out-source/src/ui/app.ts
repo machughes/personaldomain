@@ -17,6 +17,7 @@ import { propertyMarks } from './town/marks';
 import { renderPlacePanel } from './placePanel';
 import { writeSave } from './storage';
 import { escapeHtml } from './widgets';
+import { rewardsBetween, STAT_ICONS, type LevelUp } from './rewards';
 import { TownView } from './town/view';
 
 /** Cosmetic pacing: real milliseconds per step, from the game minutes a tile costs (walking 3 min ≈ 225ms). */
@@ -40,9 +41,14 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   root.innerHTML = `
     <div class="game">
       <header class="hud"></header>
-      <div class="stage">
-        <section class="panel" hidden aria-live="polite"></section>
-        <section class="event" hidden role="dialog" aria-modal="true" aria-label="Work event"></section>
+      <p class="latest" aria-live="polite"></p>
+      <div class="play">
+        <div class="stage">
+          <div class="toasts" aria-live="polite"></div>
+          <section class="panel" hidden aria-live="polite"></section>
+          <section class="event" hidden role="dialog" aria-modal="true" aria-label="Work event"></section>
+        </div>
+        <aside class="side"></aside>
       </div>
       <div class="controls">
         <button type="button" class="sprint" aria-pressed="false">🏃 Sprint</button>
@@ -57,6 +63,21 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   const controls = root.querySelector<HTMLElement>('.controls')!;
   const sprintButton = root.querySelector<HTMLButtonElement>('.sprint')!;
   const logEl = root.querySelector<HTMLUListElement>('.log')!;
+  const latestEl = root.querySelector<HTMLElement>('.latest')!;
+  const side = root.querySelector<HTMLElement>('.side')!;
+  const game = root.querySelector<HTMLElement>('.game')!;
+  // Wide screens: the panel and log sit beside the map instead of over it.
+  const wide = window.matchMedia('(min-width: 1000px)');
+  const layout = (): void => {
+    if (wide.matches) side.append(panel, logEl);
+    else {
+      stage.append(panel);
+      game.append(logEl);
+    }
+  };
+  wide.addEventListener('change', layout);
+  layout();
+  const toastsEl = root.querySelector<HTMLElement>('.toasts')!;
 
   const ride = (): string | undefined => moveCost(state, data, 'walk').vehicle?.id;
 
@@ -71,6 +92,35 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     log = [...lines.map((text) => ({ text, fresh: true })), ...log.map((l) => ({ ...l, fresh: false }))];
     log = log.slice(0, LOG_LENGTH);
     logEl.innerHTML = log.map((l) => `<li${l.fresh ? ' class="fresh"' : ''}>${escapeHtml(l.text)}</li>`).join('');
+    // The newest line sits right under the HUD, so you see it without scrolling.
+    latestEl.textContent = lines[lines.length - 1] ?? '';
+    restartAnimation(latestEl, 'flash');
+  }
+
+  /** Floating numbers, HUD flashes and level-up notes for what an action changed. */
+  function showRewards(before: GameState): void {
+    const r = rewardsBetween(before, state, data);
+    for (const f of r.floats) view.floatText(f.text, f.color);
+    for (const key of r.flash) {
+      const chip = hud.querySelector<HTMLElement>(`[data-k="${key}"]`);
+      if (chip) restartAnimation(chip, 'flash');
+    }
+    for (const up of r.levelUps) toast(levelUpHtml(up));
+  }
+
+  function levelUpHtml(up: LevelUp): string {
+    const name = escapeHtml(data.messages.statNames[up.stat]);
+    const opens = up.opens.length > 0 ? `<small>Unlocked: ${escapeHtml(up.opens.join(', '))}</small>` : '';
+    return `<b>${STAT_ICONS[up.stat]} ${name} is now level ${up.level}!</b>${opens}`;
+  }
+
+  function toast(html: string): void {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = html;
+    toastsEl.append(el);
+    window.setTimeout(() => el.classList.add('gone'), 3200);
+    window.setTimeout(() => el.parentNode?.removeChild(el), 3700);
   }
 
   function save(): void {
@@ -87,6 +137,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     view.setRide(ride());
     view.setTime(state.minute);
     view.setMarks(propertyMarks(state, data));
+    view.setRoute(heldDir ? [] : path);
     const light = daylight(state.minute);
     stage.style.setProperty('--tint', `rgba(${light.rgb.join(', ')}, ${light.alpha.toFixed(3)})`);
   }
@@ -103,6 +154,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     save();
     if (result.messages.length > 0) addLog(result.messages);
     render();
+    showRewards(before);
     if (state.day !== before.day) nightfall(action.type === 'sleep');
     const party = celebrationFor(before, state, data);
     if (party) {
@@ -141,6 +193,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   function stopWalking(): void {
     heldDir = null;
     path = [];
+    view.setRoute([]);
     clearTimeout(timer);
     timer = 0;
   }
@@ -160,6 +213,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     }
     if (!result.ok) {
       path = []; // Bumping into a wall with a held key stays quiet.
+      view.setRoute([]);
       return;
     }
     if (!heldDir) path.shift();
@@ -230,6 +284,12 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   save();
   addLog(greeting);
   openPanelHere();
+}
+
+function restartAnimation(el: HTMLElement, cls: string): void {
+  el.classList.toggle(cls, false);
+  void el.offsetWidth; // Reflow so the animation plays again.
+  el.classList.add(cls);
 }
 
 function directionTo(from: Point, to: Point): Direction | null {

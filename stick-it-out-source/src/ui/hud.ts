@@ -20,7 +20,7 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
     <div class="hud-row">
       <span class="hud-date">${formatDate(state.day, calendar)}</span>
       <span class="hud-time${late ? ' late' : ''}" title="${tod.label}">${tod.icon} ${formatClock(state.minute)}</span>
-      <span class="hud-cash${state.cash < 0 ? ' debt' : ''}">${cash}</span>
+      <span class="hud-cash${state.cash < 0 ? ' debt' : ''}" data-k="cash">${cash}</span>
       ${perks(state, data)}
     </div>
     <div class="hud-row">
@@ -28,9 +28,9 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
       ${meter('Health', state.health, state.maxHealth, 'health')}
     </div>
     <div class="hud-row stats">
-      ${skill('💪', names.strength, state.stats.strength, state.xp.strength, data)}
-      ${skill('📚', names.smarts, state.stats.smarts, state.xp.smarts, data)}
-      ${skill('😎', names.charm, state.stats.charm, state.xp.charm, data)}
+      ${skill('strength', '💪', names.strength, state.stats.strength, state.xp.strength, data)}
+      ${skill('smarts', '📚', names.smarts, state.stats.smarts, state.xp.smarts, data)}
+      ${skill('charm', '😎', names.charm, state.stats.charm, state.xp.charm, data)}
       <span title="${names.karma}">☯ ${state.karma}</span>
       <span class="hud-job">👔 ${rank ? rank.title : 'Unemployed'}</span>
       ${propertyChip(state)}
@@ -40,7 +40,7 @@ export function renderHud(el: HTMLElement, state: GameState, data: GameData): vo
 /** Little badges for today's coffee and the vehicle you ride. */
 function perks(state: GameState, data: GameData): string {
   const badges: string[] = [];
-  if (state.coffeeCups > 0) badges.push('<span class="perk" title="Caffeinated: walking faster today">☕</span>');
+  if (state.coffeeCups > 0) badges.push('<span class="perk" title="Caffeinated: faster on foot today">☕</span>');
   const vehicle = moveCost(state, data, 'walk').vehicle;
   if (vehicle) {
     const icon = vehicle.id === 'bike' ? '🚲' : vehicle.id === 'scooter' ? '🛴' : '🛹';
@@ -50,12 +50,12 @@ function perks(state: GameState, data: GameData): string {
 }
 
 /** A skill chip: icon, level, and a thin bar of XP toward the next level. */
-function skill(icon: string, name: string, level: number, xp: number, data: GameData): string {
+function skill(key: string, icon: string, name: string, level: number, xp: number, data: GameData): string {
   const pct = Math.round(levelProgress(data, level, xp) * 100);
   const label = `${name} level ${level}: ${xp} of ${xpToNext(data, level)} XP to level ${level + 1}`;
   return `
-    <span class="skill" title="${label}" aria-label="${label}">
-      <span>${icon} <b>${level}</b></span>
+    <span class="skill" data-k="${key}" title="${label}" aria-label="${label}">
+      <span>${icon} <b>${level}</b> <small class="skill-xp">${xp}/${xpToNext(data, level)}</small></span>
       <span class="skill-bar"><span style="width:${pct}%"></span></span>
     </span>`;
 }
