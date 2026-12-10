@@ -545,3 +545,90 @@ h1 {
 .event .check.passed { color: #2e7d4f; }
 .event .check.locked { color: var(--muted); }
 .event button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Phones and narrow windows: the map is the whole screen. The HUD and the
+   newest message float on top, the pad and sprint button float at the bottom
+   (see-through, still tappable), and the panel sits between them. */
+.fullscreen {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.fullscreen .play { position: absolute; inset: 0; }
+.fullscreen .stage { position: absolute; inset: 0; border: 0; border-radius: 0; align-items: flex-start; }
+.fullscreen .top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  padding: calc(env(safe-area-inset-top) + 0.4rem) 0.5rem 0;
+  pointer-events: none;
+}
+.fullscreen .top > * { pointer-events: auto; }
+.fullscreen .hud {
+  position: static;
+  margin-bottom: 0.3rem;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-width: 1.5px;
+}
+.fullscreen .latest {
+  margin: 0;
+  background: rgba(255, 253, 245, 0.86);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-size: 0.9rem;
+}
+.fullscreen .controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0 0.75rem calc(env(safe-area-inset-bottom) + 0.6rem);
+  align-items: flex-end;
+  pointer-events: none;
+}
+.fullscreen .controls > * { pointer-events: auto; }
+.fullscreen .dpad { pointer-events: none; }
+.fullscreen .dpad button {
+  pointer-events: auto;
+  color: rgba(29, 29, 31, 0.85);
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(29, 29, 31, 0.45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.fullscreen .dpad button:active { background: rgba(255, 241, 232, 0.6); }
+.fullscreen .sprint {
+  background: rgba(255, 255, 255, 0.35);
+  border-color: rgba(29, 29, 31, 0.45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.fullscreen .sprint[aria-pressed='true'] { background: rgba(224, 89, 42, 0.85); }
+.fullscreen .log { display: none; }
+/* Overlays on the map leave room for the HUD on top and the pad below. */
+.fullscreen .toasts { top: calc(var(--top-h, 0px) + 0.4rem); }
+.fullscreen .panel {
+  top: auto;
+  bottom: calc(var(--bottom-h, 0px) + 0.4rem);
+  max-height: calc(100% - var(--top-h, 0px) - var(--bottom-h, 0px) - 1rem);
+  background: rgba(255, 255, 255, 0.95);
+}
+.fullscreen .event,
+.fullscreen .goals { z-index: 5; padding-top: calc(env(safe-area-inset-top) + 0.75rem); padding-bottom: calc(env(safe-area-inset-bottom) + 0.75rem); }
+.pv-recent { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; color: var(--muted); }
+.pv-recent li { padding: 0.25rem 0; border-bottom: 1px dashed #e2dccd; }
+.pv-recent li:first-child { color: var(--ink); font-weight: 600; }
+@media (max-width: 380px) {
+  .hud .meter-bar { width: 1.9rem; }
+  .hud .hud-row { gap: 0.2rem 0.4rem; font-size: 0.88rem; }
+}

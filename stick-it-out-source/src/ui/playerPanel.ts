@@ -93,7 +93,9 @@ function nextGoal(state: GameState, data: GameData): string {
   return `<p class="pv-goal">🎯 Next goal: <b>${escapeHtml(goal.title)}</b>${status.progress ? ` · ${escapeHtml(status.progress)}` : ''}</p>`;
 }
 
-export function renderPlayer(el: HTMLElement, state: GameState, data: GameData, close: () => void, openGoals: () => void): void {
+export function renderPlayer(
+  el: HTMLElement, state: GameState, data: GameData, recent: string[], close: () => void, openGoals: () => void,
+): void {
   el.hidden = false;
   el.setAttribute('aria-label', 'Player overview');
   el.innerHTML = `
@@ -112,6 +114,7 @@ export function renderPlayer(el: HTMLElement, state: GameState, data: GameData, 
       <h3>You</h3>${extras(state, data)}
       ${nextGoal(state, data)}
       <button type="button" class="action pv-goals">🎯 See all goals</button>
+      ${recent.length > 0 ? `<h3>Recent</h3><ul class="pv-recent">${recent.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
     </div>`;
   el.querySelector('.panel-close')?.addEventListener('click', close);
   el.querySelector('.pv-goals')?.addEventListener('click', openGoals);

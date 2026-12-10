@@ -23,6 +23,7 @@ import { rewardsBetween } from './rewards';
 import { renderGoals } from './goalsPanel';
 import { goalNotes, levelUpNote, showNote } from './notes';
 import { TownView } from './town/view';
+import { setupLayout } from './layout';
 
 /** Cosmetic pacing: real milliseconds per step, from the game minutes a tile costs (walking 3 min ≈ 225ms). */
 const stepMs = (minutesPerTile: number): number => Math.max(50, Math.round(75 * minutesPerTile));
@@ -46,8 +47,10 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
 
   root.innerHTML = `
     <div class="game">
-      <header class="hud"></header>
-      <p class="latest" aria-live="polite"></p>
+      <div class="top">
+        <header class="hud"></header>
+        <p class="latest" aria-live="polite"></p>
+      </div>
       <div class="play">
         <div class="stage">
           <div class="toasts" aria-live="polite"></div>
@@ -73,17 +76,6 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   const latestEl = root.querySelector<HTMLElement>('.latest')!;
   const side = root.querySelector<HTMLElement>('.side')!;
   const game = root.querySelector<HTMLElement>('.game')!;
-  // Wide screens: the panel and log sit beside the map instead of over it.
-  const wide = window.matchMedia('(min-width: 1000px)');
-  const layout = (): void => {
-    if (wide.matches) side.append(panel, logEl);
-    else {
-      stage.append(panel);
-      game.append(logEl);
-    }
-  };
-  wide.addEventListener('change', layout);
-  layout();
   const toastsEl = root.querySelector<HTMLElement>('.toasts')!;
   const goalsEl = root.querySelector<HTMLElement>('.goals')!;
   hud.addEventListener('click', (e) => {
@@ -98,6 +90,8 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   stage.prepend(view.canvas);
   view.place(state.x, state.y, ride());
   controls.prepend(buildDpad(setDirection));
+  const parts = { game, top: root.querySelector<HTMLElement>('.top')!, controls, stage, side, panel, log: logEl };
+  setupLayout(parts, (top, bottom) => view.setInsets(top, bottom));
 
   const mode = (): MoveMode => (sprintToggle || shiftHeld ? 'sprint' : 'walk');
 
@@ -137,7 +131,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
       render();
     };
     if (sheet === 'player') {
-      renderPlayer(goalsEl, state, data, closeSheet, () => {
+      renderPlayer(goalsEl, state, data, log.map((l) => l.text), closeSheet, () => {
         sheet = 'goals';
         render();
       });
