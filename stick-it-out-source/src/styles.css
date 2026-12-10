@@ -262,3 +262,26 @@ h1 {
 .skill-bar { display: block; height: 0.3rem; border-radius: 99px; background: #e6e1d6; overflow: hidden; }
 .skill-bar span { display: block; height: 100%; background: #5d7fb8; transition: width 0.3s; }
 .action-detail { white-space: normal; text-align: right; }
+
+/* Title screen: saved game */
+.save-info { font-weight: 600; margin: 1rem 0 0; }
+.save-error { color: #b3261e; margin: 1rem 0 0; }
+.link-button {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0.4rem;
+}
+.confirm { border: 2px solid var(--ink); border-radius: 12px; padding: 0.5rem 1rem 1rem; margin: 0 auto; max-width: 22rem; }
+.danger {
+  font: 700 1rem system-ui, sans-serif;
+  padding: 0.6rem 1.2rem;
+  color: #fff;
+  background: #b3261e;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  cursor: pointer;
+}

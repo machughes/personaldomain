@@ -1,7 +1,7 @@
-// Title screen, then the game.
+// Entry point: load the data, then show the title screen.
 import { loadGameData } from './engine/validate';
 import './styles.css';
-import { startGame } from './ui/app';
+import { showTitle } from './ui/title';
 
 const figure = `
 <svg class="scene" viewBox="0 0 320 160" role="img" aria-label="A stick figure walking past a bus stop">
@@ -25,15 +25,4 @@ const figure = `
 </svg>`;
 
 const app = document.querySelector<HTMLDivElement>('#app');
-if (app) {
-  app.innerHTML = `
-    <main class="title">
-      <h1>Stick It Out</h1>
-      <p class="tagline">Step off the bus with $50 and a backpack. Work, train, hustle, and get rich.</p>
-      ${figure}
-      <button type="button" class="start">Step off the bus</button>
-      <p class="soon">Progress isn't saved yet. Saving arrives in a later update.</p>
-      <p class="back"><a href="../">← Back to mccaslinhughes.com</a></p>
-    </main>`;
-  app.querySelector('.start')?.addEventListener('click', () => startGame(app, loadGameData()));
-}
+if (app) showTitle(app, loadGameData(), figure);

@@ -168,3 +168,9 @@ Build one at a time, stop after each, and wait for approval.
     | Executive | 93 |
 
     Skills keep rising in year two: an office bot goes from Smarts 24 to 32 between day 120 and day 240.
+- **Dec 10, 2026: saving (Milestone 4).**
+  - The game saves itself in the browser (localStorage) after every action and every step, so there's no Save button to forget.
+  - The title screen shows the saved day, cash and job, with Continue and Start a new game. Starting over asks first.
+  - Each save carries a format tag and a version number (`SAVE_VERSION` in `types.ts`). Loading checks every field against the game data; saves from older versions go through `MIGRATIONS` in `save.ts`, and saves from newer versions are refused with a clear message.
+  - The random number state is saved too, so reloading can't reroll a work event or tips.
+  - A save that can't be loaded is kept under a second key rather than overwritten, in case it can be repaired.
