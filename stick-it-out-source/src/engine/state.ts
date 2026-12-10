@@ -33,5 +33,6 @@ export function createNewGame(data: GameData, options: NewGameOptions): GameStat
     pendingEvent: null,
     owned: [],
     coffeeCups: 0,
+    gigDay: -1,
   };
 }

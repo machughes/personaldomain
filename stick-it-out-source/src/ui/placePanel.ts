@@ -53,7 +53,8 @@ export function renderPlacePanel(
       ? `🔒 needs ${data.messages.statNames[missing.stat]} ${missing.amount}`
       : needed ? `🔒 needs the ${itemName(needed)}` : '';
     const coffee = a.coffee ? '☕ faster walking today' : '';
-    const detail = [lock, hours, money, energy, ...xp, coffee].filter(Boolean).join(' · ');
+    const gig = a.gig ? `🌙 evenings, one a night` : '';
+    const detail = [lock, gig, hours, money, energy, ...xp, coffee].filter(Boolean).join(' · ');
     actions.append(actionButton(a.name, detail, blocker, () => run({ type: 'activity', id: a.id })));
   }
   if (place.id === HOME) {

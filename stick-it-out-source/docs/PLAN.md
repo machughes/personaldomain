@@ -74,7 +74,7 @@ Strength, Smarts and Charm are **skill levels earned through experience**:
 | Bartender | Charm | Tips scale with Charm |
 | Office ladder | Smarts and Charm | Intern up to executive |
 | Bouncer | Strength | Night shifts; fights may break out |
-| Freelance coder | Smarts plus a laptop | Work from home; Contractor and up need a workstation |
+| Freelance gigs (side gig) | Smarts plus a laptop | Evenings from home, on top of a day job; bigger gigs need a workstation |
 | Dealer (shady) | Nerve, not stats | See below |
 
 **The dealer path:**
@@ -181,11 +181,14 @@ Build one at a time, stop after each, and wait for approval.
   - **Coffee:** drip coffee, a latte (a little Charm XP) or coffee with the paper (a little Smarts XP). Each restores some energy; any coffee makes walking 25% faster until bedtime. Two cups a day at most.
   - **Beds:** a foam mattress (+15 max energy) and a proper bed frame (+35).
   - **Home gear** trains a skill each night you go to bed at home (not when you pass out): 8 XP for the cheap tier ($100–140), 20 for the middle ($500–600) and 45 for the top ($1,900–2,200, needs level 10).
-  - **Computers:** a used laptop ($350) unlocks the **Freelance coding** career (work from home: Gig Coder → Freelancer → Contractor → Consultant), online classes and a $50 BeanCoin gamble. A workstation ($1,500) is needed for Contractor and up, a coding bootcamp module and a $500 MoonBean gamble. The gambles lose a little on average (about 2.5% and 1%).
-  - Freelance pays less than the office ladder at the top ($190 vs $320 a shift) but there's no commute and no boss to impress with Charm early on.
+  - **Computers:** a used laptop ($350) unlocks freelance gigs (first as a career, changed the same day to an evening side gig; see below), online classes and a $50 BeanCoin gamble. A workstation ($1,500) unlocks the bigger gigs, a coding bootcamp module and a $500 MoonBean gamble. The gambles lose a little on average (about 2.5% and 1%).
   - Saves moved to version 2; version 1 saves upgrade with nothing owned.
-  - Simulate (100 games, bots now shop, with the slower walking and longer shifts below): Diner Manager day 48, Head Bartender 45, Head of Security 59, Executive 96; freelancers reach Contractor around day 82 and Consultant around day 99. Every bot buys a bike by mid-year.
+  - Simulate (100 games, bots now shop, with the slower walking and longer shifts below): Diner Manager day 48, Head Bartender 45, Head of Security 59, Executive 98. Every bot buys a bike by mid-year.
   - Not in this milestone: moving to a bigger apartment (left for the realty office in Milestone 6).
 - **Dec 10, 2026: slower walking, longer shifts.** Mac found sprinting didn't feel different and time never felt tight.
   - Walking now costs 3 game minutes a tile (was 2) and looks slower on screen. Sprinting is the old walking pace, 2 minutes a tile, for 1 energy a tile. On screen a step takes 75ms per game minute, so a sprint is visibly 1.5× faster.
   - Shifts are a full working day: 8 hours at the diner, bar and door, 9 at the office, 7 freelancing from home (was 4–8). Energy per shift rose a little (40–50).
+- **Dec 10, 2026: freelancing is an evening side gig; hiring and promotions get a pop-up.**
+  - Mac asked for freelance coding to be a side gig rather than a career. It's now four gig activities at home: fix a website bug ($25, Smarts 5), build a small app ($45, Smarts 10), a big client project ($80, Smarts 15 and Charm 5, workstation) and a late-night consulting call ($120, Smarts 20 and Charm 9, workstation). Each pays cash and Smarts XP (plus some Charm at the top).
+  - Gigs open at 6pm (`balance.gigs.startHour`) and you can do one a night, so they stack with a day job instead of replacing it. Simulate bots that build Smarts earn about $2,000–5,000 a year from gigs on top of their pay.
+  - Getting hired or promoted now shows a congratulations pop-up with confetti: the new title, the pay, and what the next rank needs. The game waits until you press the button.

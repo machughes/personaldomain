@@ -102,5 +102,6 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - `items.ts`: `buyItem`, `hasItem` (a better item in the same slot counts), `itemBlocker` for `needsItem` on activities, careers and ranks, and `overnightXp` for gear (applied in `sleep.ts` only when you go to bed).
   - `travel.ts`: `moveCost` picks walking, sprinting (25% faster with coffee) or the vehicle you own. Movement minutes come in quarters, so `GameState.minute` can have a fraction; `formatClock` floors it.
   - `blockers.ts` holds the shared place and time/energy checks.
-  - Activities can be `coffee` (limited by `balance.coffee`) or have `outcomes` (a gamble rolled with the saved RNG).
+  - Activities can be `coffee` (limited by `balance.coffee`), a `gig` (freelance work: from `balance.gigs.startHour`, one a day, tracked by `GameState.gigDay`) or have `outcomes` (a gamble rolled with the saved RNG).
   - UI: `shopPanel.ts` (items for sale, your stuff at home). The figure draws your vehicle (`town/figure.ts`).
+- `src/ui/celebrate.ts`: the hired/promoted pop-up with confetti. `app.ts` compares the job before and after each action; movement waits until the pop-up is confirmed. Confetti is skipped with reduced motion.

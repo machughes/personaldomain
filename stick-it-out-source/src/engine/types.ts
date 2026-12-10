@@ -35,6 +35,8 @@ export interface GameState {
   owned: string[];
   /** Cups of coffee today; any at all means you walk faster. */
   coffeeCups: number;
+  /** Day of the last freelance gig; one per evening. -1 for never. */
+  gigDay: number;
 }
 
 export interface Job {

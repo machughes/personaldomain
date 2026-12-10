@@ -5,7 +5,7 @@
     "name": "Dot's Diner",
     "minutes": 480,
     "energy": 40,
-    "shiftText": "Four hours of grease, plates and Dot yelling orders.",
+    "shiftText": "Eight hours of grease, plates and Dot yelling orders.",
     "ranks": [
       {
         "title": "Dishwasher",
@@ -63,7 +63,7 @@
     "minutes": 480,
     "energy": 40,
     "tipsPerCharm": 4,
-    "shiftText": "Five hours of pouring, nodding and pretending to remember names.",
+    "shiftText": "Eight hours of pouring, nodding and pretending to remember names.",
     "ranks": [
       {
         "title": "Barback",
@@ -108,7 +108,7 @@
     "name": "The Rusty Spoon (door)",
     "minutes": 480,
     "energy": 50,
-    "shiftText": "Six hours of standing by the door, arms crossed, looking unimpressed.",
+    "shiftText": "Eight hours of standing by the door, arms crossed, looking unimpressed.",
     "ranks": [
       {
         "title": "Doorman",
@@ -154,7 +154,7 @@
     "name": "Cubeworks Inc.",
     "minutes": 540,
     "energy": 40,
-    "shiftText": "Eight hours of meetings about meetings. You moved a spreadsheet cell.",
+    "shiftText": "Nine hours of meetings about meetings. You moved a spreadsheet cell.",
     "ranks": [
       {
         "title": "Intern",
@@ -216,68 +216,6 @@
         "xp": {
           "smarts": 70,
           "charm": 50
-        },
-        "shiftsToPromote": 0
-      }
-    ]
-  },
-  {
-    "id": "freelance",
-    "place": "home",
-    "name": "Freelance coding",
-    "minutes": 420,
-    "energy": 30,
-    "needsItem": "laptop",
-    "shiftText": "You code in your pajamas while the client emails \"quick question\" six times.",
-    "ranks": [
-      {
-        "title": "Gig Coder",
-        "pay": 40,
-        "requires": {
-          "smarts": 5
-        },
-        "xp": {
-          "smarts": 10
-        },
-        "shiftsToPromote": 6
-      },
-      {
-        "title": "Freelancer",
-        "pay": 70,
-        "requires": {
-          "smarts": 9
-        },
-        "xp": {
-          "smarts": 18,
-          "charm": 4
-        },
-        "shiftsToPromote": 10
-      },
-      {
-        "title": "Contractor",
-        "pay": 120,
-        "requires": {
-          "smarts": 13,
-          "charm": 5
-        },
-        "needsItem": "workstation",
-        "xp": {
-          "smarts": 30,
-          "charm": 8
-        },
-        "shiftsToPromote": 14
-      },
-      {
-        "title": "Consultant",
-        "pay": 190,
-        "requires": {
-          "smarts": 18,
-          "charm": 9
-        },
-        "needsItem": "workstation",
-        "xp": {
-          "smarts": 45,
-          "charm": 15
         },
         "shiftsToPromote": 0
       }

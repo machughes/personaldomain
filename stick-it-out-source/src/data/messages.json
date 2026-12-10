@@ -58,6 +58,8 @@
     "alreadyOwn": "You already own the {item}, which is as good or better.",
     "unknownItem": "That's not for sale here.",
     "gearTrains": "Your stuff at home trained you overnight.",
-    "promotionNeedsItem": "The {title} job is yours once you own the {item}."
+    "promotionNeedsItem": "The {title} job is yours once you own the {item}.",
+    "gigTooEarly": "Clients only send gigs in the evening. Check back after {time}.",
+    "gigDone": "You've done tonight's gig. Clients will have more tomorrow evening."
   }
 }

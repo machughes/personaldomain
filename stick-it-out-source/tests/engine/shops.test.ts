@@ -115,27 +115,41 @@ describe('home gear', () => {
 describe('the computer', () => {
   const smart = (s: GameState): GameState => ({ ...s, stats: { ...s.stats, smarts: 12 } });
 
-  it('is needed for freelance work and online classes', () => {
-    const s = smart(rich());
-    expect(act(at(s, 'home'), data, { type: 'apply', career: 'freelance' })).toEqual({
-      ok: false,
-      error: "You'll need the used laptop for that.",
-    });
-    const withLaptop = buy(s, 'laptop', 'electronics');
-    const hired = ok(act(at(withLaptop, 'home'), data, { type: 'apply', career: 'freelance' })).state;
-    const worked = ok(act(hired, data, { type: 'work' }));
-    expect(worked.state.cash).toBeGreaterThan(hired.cash);
-    expect(ok(act(at(withLaptop, 'home'), data, { type: 'activity', id: 'home_online_class' })).state.xp.smarts).toBe(25);
+  const evening = (s: GameState): GameState => ({ ...s, minute: data.balance.gigs.startHour * 60 });
+  const gig = { type: 'activity', id: 'gig_bugfix' } as const;
+
+  it('is needed for evening gigs and online classes', () => {
+    const s = at(evening(smart(rich())), 'home');
+    expect(act(s, data, gig)).toEqual({ ok: false, error: "You'll need the used laptop for that." });
+    const withLaptop = at({ ...buy(s, 'laptop', 'electronics'), minute: s.minute }, 'home');
+    const r = ok(act(withLaptop, data, gig));
+    expect(r.state.cash).toBe(withLaptop.cash + 25);
+    expect(r.state.xp.smarts).toBe(8);
+    expect(ok(act(withLaptop, data, { type: 'activity', id: 'home_online_class' })).state.xp.smarts).toBe(25);
   });
 
-  it('holds back a promotion until you own the workstation', () => {
-    let s = buy(smart(rich()), 'laptop', 'electronics');
-    s = { ...s, stats: { strength: 1, smarts: 20, charm: 10 } };
-    s = ok(act(at(s, 'home'), data, { type: 'apply', career: 'freelance' })).state;
-    s = { ...s, job: { ...s.job!, rank: 1, shiftsAtRank: 9 } };
-    const r = ok(act(s, data, { type: 'work' }));
-    expect(r.state.job?.rank).toBe(1);
-    expect(r.messages).toContain('The Contractor job is yours once you own the workstation.');
+  it('gigs are evening work, one a night, on top of a day job', () => {
+    let s = at(buy(smart(rich()), 'laptop', 'electronics'), 'home');
+    expect(act(s, data, gig)).toEqual({ ok: false, error: 'Clients only send gigs in the evening. Check back after 6:00pm.' });
+    s = ok(act(at(s, 'diner'), data, { type: 'apply', career: 'diner' })).state;
+    s = ok(act(s, data, { type: 'work' })).state;
+    s = at(evening(s), 'home');
+    const first = ok(act(s, data, gig)).state;
+    expect(first.job?.career).toBe('diner');
+    expect(act(first, data, { type: 'activity', id: 'gig_app' })).toEqual({
+      ok: false,
+      error: "You've done tonight's gig. Clients will have more tomorrow evening.",
+    });
+    const tomorrow = ok(act(first, data, { type: 'sleep' })).state;
+    expect(act(evening(tomorrow), data, gig).ok).toBe(true);
+  });
+
+  it('better gigs need the workstation', () => {
+    const s = at(evening({ ...buy(smart(rich()), 'laptop', 'electronics'), stats: { strength: 1, smarts: 20, charm: 10 } }), 'home');
+    expect(act(s, data, { type: 'activity', id: 'gig_client' })).toEqual({
+      ok: false,
+      error: "You'll need the workstation for that.",
+    });
   });
 
   it('the crypto gamble is decided by the saved dice, and pays back by outcome', () => {
@@ -152,5 +166,22 @@ describe('the computer', () => {
       t = r.state;
     }
     expect([...results].sort((x, y) => x - y)).toEqual([-50, -10, 25, 150]);
+  });
+});
+
+describe('items in careers', () => {
+  it('a rank that needs an item holds back the promotion until you own it', () => {
+    const d = {
+      ...data,
+      careers: data.careers.map((c) =>
+        c.id === 'diner' ? { ...c, ranks: c.ranks.map((r, i) => (i === 1 ? { ...r, needsItem: 'laptop' } : r)) } : c,
+      ),
+    };
+    let s = { ...at(newGame(), 'diner'), stats: { strength: 5, smarts: 5, charm: 5 } };
+    s = ok(act(s, d, { type: 'apply', career: 'diner' })).state;
+    s = { ...s, job: { ...s.job!, shiftsAtRank: 4 } };
+    const r = ok(act(s, d, { type: 'work' }));
+    expect(r.state.job?.rank).toBe(0);
+    expect(r.messages).toContain('The Line Cook job is yours once you own the used laptop.');
   });
 });

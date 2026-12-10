@@ -37,6 +37,10 @@ const GEAR: Record<StatId, string[]> = {
   charm: ['walk_in_closet', 'wardrobe', 'mirror'],
 };
 const VEHICLES = ['scooter', 'bike'];
+/** Computers for evening gigs, bought once the bot can spare the cash. */
+const EXTRAS = ['workstation', 'laptop'];
+/** Evening gigs, best first. */
+const GIGS = data.activities.filter((a) => a.gig).reverse().map((a) => a.id);
 
 interface GameStats {
   rankDays: number[];
@@ -45,6 +49,7 @@ interface GameStats {
   everInDebt: boolean;
   passOuts: number;
   firings: number;
+  gigCash: number;
   bought: string[];
   shifts: number;
   final: GameState;
@@ -53,7 +58,7 @@ interface GameStats {
 function playGame(seed: number, target: Career): GameStats {
   let s = createNewGame(data, { seed, playerName: 'Bot' });
   const out: GameStats = {
-    rankDays: [], firstJobDay: -1, cashAt: {}, everInDebt: false, passOuts: 0, firings: 0, bought: [], shifts: 0, final: s,
+    rankDays: [], firstJobDay: -1, cashAt: {}, everInDebt: false, passOuts: 0, firings: 0, gigCash: 0, bought: [], shifts: 0, final: s,
   };
   const run = (action: Action): boolean => {
     const before = s;
@@ -64,6 +69,7 @@ function playGame(seed: number, target: Career): GameStats {
     if (before.job && !s.job) out.firings++;
     if (action.type === 'move' && s.day !== before.day) out.passOuts++;
     if (action.type === 'work') out.shifts++;
+    if (action.type === 'activity' && findActivity(data, action.id)?.gig) out.gigCash += s.cash - before.cash;
     if (action.type === 'buy') out.bought.push(action.item);
     if (s.job?.career === target.id) {
       if (out.rankDays[s.job.rank] === undefined) out.rankDays[s.job.rank] = s.day;
@@ -131,6 +137,18 @@ function nextStep(s: GameState, target: Career, fits: Fits): { place: string; ac
   if (job && fits(job.place, job.minutes, job.energy) && shiftBlocker(at(s, job.place), data, job) === null) {
     return { place: job.place, action: { type: 'work' } };
   }
+  // An evening gig on the side, if there's a computer and time; nap at home until gigs open.
+  const opens = data.balance.gigs.startHour * 60;
+  for (const id of GIGS) {
+    const a = findActivity(data, id)!;
+    if (!fits(a.place, a.minutes, a.energy)) continue;
+    if (activityBlocker(at(s, a.place), data, a) === null) return { place: a.place, action: { type: 'activity', id } };
+    const later = { ...at(s, a.place), minute: Math.max(s.minute, opens) };
+    if (s.minute < opens && activityBlocker(later, data, a) === null) {
+      const nap = findActivity(data, 'home_nap')!;
+      if (activityBlocker(at(s, nap.place), data, nap) === null) return { place: nap.place, action: { type: 'activity', id: nap.id } };
+    }
+  }
   // Train whatever stands between you and the next step up.
   const goal = wantTarget ? target.ranks[0]! : target.ranks[(s.job?.rank ?? 0) + 1];
   const missing = goal ? missingStat(s, goal.requires) : null;
@@ -153,7 +171,7 @@ function shopping(s: GameState, target: Career, fits: Fits): { place: string; ac
   if (rank?.needsItem) wanted.push(rank.needsItem);
   const missing = rank ? missingStat(s, rank.requires) : null;
   if (missing) wanted.push(...GEAR[missing.stat]);
-  wanted.push(...VEHICLES);
+  wanted.push(...VEHICLES, ...EXTRAS);
   for (const id of wanted) {
     const item = findItem(data, id)!;
     if (hasItem(s, data, id) || s.cash - item.price < SHOPPING_RESERVE) continue;
@@ -217,5 +235,6 @@ for (const career of data.careers) {
       ` · fired ${pct(results.filter((r) => r.firings > 0).length)} · passed out ${pct(results.filter((r) => r.passOuts > 0).length)}`,
   );
   const owned = (id: string): string => pct(results.filter((r) => r.bought.includes(id)).length);
+  console.log(`  Gig income         median $${fmt(median(results.map((r) => r.gigCash)))} a year`);
   console.log(`  Bought             ${data.items.map((i) => `${i.id} ${owned(i.id)}`).filter((t) => !t.endsWith(' 0%')).join(' · ') || 'nothing'}\n`);
 }

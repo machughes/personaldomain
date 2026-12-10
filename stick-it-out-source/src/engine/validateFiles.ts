@@ -7,7 +7,7 @@ export function validateBalance(raw: unknown): string[] {
   const c = new Checker('balance.json');
   const root = c.obj(raw, '');
   if (!root) return c.errors;
-  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut', 'skills', 'jobs', 'coffee', 'shopping'], 'section');
+  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut', 'skills', 'jobs', 'coffee', 'shopping', 'gigs'], 'section');
 
   const karma = c.range(root.karma, 'karma', { integer: true });
 
@@ -88,6 +88,8 @@ export function validateBalance(raw: unknown): string[] {
   }
   const shopping = c.obj(root.shopping, 'shopping');
   if (shopping) c.num(shopping.buyMinutes, 'shopping.buyMinutes', { min: 0, integer: true });
+  const gigs = c.obj(root.gigs, 'gigs');
+  if (gigs) c.num(gigs.startHour, 'gigs.startHour', { min: 0, max: 30, integer: true });
   return c.errors;
 }
 
@@ -140,7 +142,7 @@ export function validateActivities(raw: unknown, placeIds: ReadonlySet<string>, 
     const path = itemLabel(item, i);
     const o = c.obj(item, path);
     if (!o) return;
-    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'cash', 'gains', 'requires', 'needsItem', 'coffee', 'outcomes', 'doneText'], 'field');
+    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'cash', 'gains', 'requires', 'needsItem', 'coffee', 'gig', 'outcomes', 'doneText'], 'field');
     c.oneOf(o.place, `${path}.place`, [...placeIds], 'place');
     c.str(o.name, `${path}.name`);
     c.str(o.doneText, `${path}.doneText`);
@@ -155,6 +157,7 @@ export function validateActivities(raw: unknown, placeIds: ReadonlySet<string>, 
     }
     if (o.needsItem !== undefined) c.oneOf(o.needsItem, `${path}.needsItem`, [...itemIds], 'item');
     if (o.coffee !== undefined) c.bool(o.coffee, `${path}.coffee`);
+    if (o.gig !== undefined) c.bool(o.gig, `${path}.gig`);
     if (o.outcomes !== undefined) {
       const outcomes = c.arr(o.outcomes, `${path}.outcomes`, 2);
       outcomes?.forEach((out, j) => {

@@ -292,3 +292,51 @@ h1 {
 .stuff { margin-top: 0.6rem; border-top: 1px dashed var(--muted); padding-top: 0.4rem; }
 .stuff-title { font-weight: 700; margin: 0 0 0.2rem; }
 .stuff ul { margin: 0; padding-left: 1.1rem; font-size: 0.9rem; }
+
+/* Hired / promoted pop-up */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(29, 29, 31, 0.45);
+  overflow: hidden;
+}
+.celebrate-card {
+  position: relative;
+  z-index: 1;
+  max-width: 22rem;
+  width: 100%;
+  text-align: center;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 6px 0 var(--ink);
+  padding: 1rem 1.2rem 1.3rem;
+  animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.celebrate-card h2 { margin: 0 0 0.4rem; font-size: 1.8rem; transform: rotate(-2deg); }
+.celebrate-card p { margin: 0.3rem 0; }
+.celebrate-icon { font-size: 2.6rem; margin: 0 !important; }
+.celebrate-role { font-weight: 700; font-size: 1.1rem; }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti span {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to { transform: translate(var(--drift), 105vh) rotate(var(--spin)); }
+}
+@keyframes pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate-card { animation: none; }
+}

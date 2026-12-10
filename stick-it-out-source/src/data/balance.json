@@ -69,5 +69,8 @@
   },
   "shopping": {
     "buyMinutes": 15
+  },
+  "gigs": {
+    "startHour": 18
   }
 }

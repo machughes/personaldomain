@@ -29,7 +29,7 @@ export type LoadResult = { ok: true; state: GameState; savedAt: number } | { ok:
  */
 const MIGRATIONS: Record<number, (state: Obj) => Obj> = {
   // Milestone 5: shops. Nothing owned yet, no coffee today.
-  1: (s) => ({ ...s, owned: [], coffeeCups: 0 }),
+  1: (s) => ({ ...s, owned: [], coffeeCups: 0, gigDay: -1 }),
 };
 
 export function serializeSave(state: GameState, savedAt: number): string {
@@ -75,7 +75,7 @@ export function checkState(s: Obj, data: GameData): string[] {
   const c = new Checker('save');
   c.onlyKeys(s, '', [
     'version', 'playerName', 'rngState', 'day', 'minute', 'x', 'y', 'cash', 'stats', 'xp', 'karma',
-    'energy', 'maxEnergy', 'health', 'maxHealth', 'job', 'pendingEvent', 'owned', 'coffeeCups',
+    'energy', 'maxEnergy', 'health', 'maxHealth', 'job', 'pendingEvent', 'owned', 'coffeeCups', 'gigDay',
   ], 'field');
   const int = { integer: true };
   c.num(s.version, 'version', { min: SAVE_VERSION, max: SAVE_VERSION, integer: true });
@@ -131,5 +131,6 @@ export function checkState(s: Obj, data: GameData): string[] {
     slots.add(item.slot);
   });
   c.num(s.coffeeCups, 'coffeeCups', { min: 0, integer: true });
+  c.num(s.gigDay, 'gigDay', { min: -1, integer: true });
   return c.errors;
 }

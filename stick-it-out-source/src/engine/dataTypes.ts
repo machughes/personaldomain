@@ -40,6 +40,8 @@ export interface Balance {
   /** Coffee at the café: a few cups a day, each speeding up walking until bedtime. */
   coffee: { maxCupsPerDay: number; footSpeedup: number };
   shopping: { buyMinutes: number };
+  /** Freelance gigs (activities marked gig): evenings only, one a day. */
+  gigs: { startHour: number };
 }
 
 export const MOVE_MODES = ['walk', 'sprint'] as const;
@@ -109,6 +111,8 @@ export interface Activity {
   needsItem?: string;
   /** Counts as a cup of coffee: limited per day, makes you walk faster. */
   coffee?: boolean;
+  /** A freelance side gig: only from balance.gigs.startHour, and one per day. */
+  gig?: boolean;
   /** A gamble: one outcome is picked by weight and pays its cash back. */
   outcomes?: Outcome[];
   doneText: string;
@@ -214,7 +218,7 @@ export const MESSAGE_KEYS = [
   'warning', 'fired', 'raise', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
   'xpGain', 'levelUp',
   'needItem', 'tooJittery', 'buzzed', 'bought', 'replaced', 'alreadyOwn', 'unknownItem', 'gearTrains',
-  'promotionNeedsItem',
+  'promotionNeedsItem', 'gigTooEarly', 'gigDone',
 ] as const;
 export type MessageKey = (typeof MESSAGE_KEYS)[number];
 

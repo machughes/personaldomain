@@ -9,6 +9,7 @@ import { moveCost } from '../engine/travel';
 import { renderHud } from './hud';
 import { bindKeyboard, buildDpad } from './input';
 import { renderEventDialog } from './eventDialog';
+import { celebrationFor, showCelebration } from './celebrate';
 import { renderPlacePanel } from './placePanel';
 import { writeSave } from './storage';
 import { escapeHtml } from './widgets';
@@ -22,6 +23,8 @@ const LOG_LENGTH = 6;
 export function startGame(root: HTMLElement, data: GameData, initial: GameState, greeting: string[]): void {
   let state = initial;
   let saveWarned = false;
+  /** A hired/promoted pop-up is open: movement waits until it's confirmed. */
+  let celebrating = false;
   let heldDir: Direction | null = null;
   let path: Point[] = [];
   let timer = 0;
@@ -81,6 +84,8 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   }
 
   function run(action: Action): void {
+    if (celebrating) return;
+    const before = state;
     const result = act(state, data, action);
     if (!result.ok) {
       addLog([result.error]);
@@ -90,6 +95,15 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
     save();
     if (result.messages.length > 0) addLog(result.messages);
     render();
+    const party = celebrationFor(before, state, data);
+    if (party) {
+      celebrating = true;
+      stopWalking();
+      showCelebration(root, party, () => {
+        celebrating = false;
+        render();
+      });
+    }
   }
 
   function closePanel(): void {
@@ -152,6 +166,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   }
 
   function setDirection(dir: Direction | null): void {
+    if (celebrating) return;
     heldDir = dir;
     if (dir) {
       path = [];
@@ -162,6 +177,7 @@ export function startGame(root: HTMLElement, data: GameData, initial: GameState,
   }
 
   function onTap(x: number, y: number): void {
+    if (celebrating) return;
     const target = tapTarget(data.town, x, y);
     if (!target) return;
     if (target.x === state.x && target.y === state.y) {

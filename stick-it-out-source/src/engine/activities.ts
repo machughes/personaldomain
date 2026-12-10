@@ -4,6 +4,7 @@ import { effortBlocker, placeBlocker } from './blockers';
 import type { Activity, GameData } from './dataTypes';
 import { applyEffects, missingStat } from './effects';
 import { itemBlocker } from './items';
+import { formatClock } from './calendar';
 import { Rng } from './rng';
 import { message, money } from './text';
 import type { ActionResult, GameState } from './types';
@@ -28,6 +29,11 @@ export function activityBlocker(state: GameState, data: GameData, activity: Acti
   const item = itemBlocker(state, data, activity.needsItem);
   if (item) return item;
   if (activity.coffee && state.coffeeCups >= data.balance.coffee.maxCupsPerDay) return message(data, 'tooJittery');
+  if (activity.gig) {
+    const opens = data.balance.gigs.startHour * 60;
+    if (state.minute < opens) return message(data, 'gigTooEarly', { time: formatClock(opens) });
+    if (state.gigDay === state.day) return message(data, 'gigDone');
+  }
   if (activity.cash < 0 && state.cash < -activity.cash) {
     return message(data, 'needCash', { amount: money(-activity.cash), cash: money(state.cash) });
   }
@@ -48,6 +54,7 @@ export function doActivity(state: GameState, data: GameData, activityId: string)
     if (state.coffeeCups === 0) messages.push(message(data, 'buzzed'));
     next = { ...next, coffeeCups: state.coffeeCups + 1 };
   }
+  if (activity.gig) next = { ...next, gigDay: state.day };
   if (activity.outcomes) {
     const rng = new Rng(state.rngState);
     const outcome = rng.weightedPick(activity.outcomes, (o) => o.weight);

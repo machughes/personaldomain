@@ -172,6 +172,78 @@
     "doneText": "You wake up with a mattress print on your face, feeling better."
   },
   {
+    "id": "gig_bugfix",
+    "place": "home",
+    "name": "Gig: fix a website bug",
+    "minutes": 120,
+    "energy": 15,
+    "cash": 25,
+    "gains": {
+      "smarts": 8
+    },
+    "needsItem": "laptop",
+    "requires": {
+      "smarts": 5
+    },
+    "gig": true,
+    "doneText": "The bug was a missing semicolon. You bill for two hours anyway."
+  },
+  {
+    "id": "gig_app",
+    "place": "home",
+    "name": "Gig: build a small app",
+    "minutes": 180,
+    "energy": 20,
+    "cash": 45,
+    "gains": {
+      "smarts": 15
+    },
+    "needsItem": "laptop",
+    "requires": {
+      "smarts": 10
+    },
+    "gig": true,
+    "doneText": "A to-do list app for a dog groomer. It works. Mostly."
+  },
+  {
+    "id": "gig_client",
+    "place": "home",
+    "name": "Gig: big client project",
+    "minutes": 180,
+    "energy": 25,
+    "cash": 80,
+    "gains": {
+      "smarts": 25,
+      "charm": 5
+    },
+    "needsItem": "workstation",
+    "requires": {
+      "smarts": 15,
+      "charm": 5
+    },
+    "gig": true,
+    "doneText": "The client loves it, then asks for it in blue."
+  },
+  {
+    "id": "gig_consult",
+    "place": "home",
+    "name": "Gig: late-night consulting call",
+    "minutes": 120,
+    "energy": 20,
+    "cash": 120,
+    "gains": {
+      "smarts": 30,
+      "charm": 10
+    },
+    "needsItem": "workstation",
+    "requires": {
+      "smarts": 20,
+      "charm": 9
+    },
+    "gig": true,
+    "doneText": "You say \"synergy\" twice and \"let's circle back\" once. They pay you a fortune."
+  },
+  {
     "id": "home_online_class",
     "place": "home",
     "name": "Online class",
