@@ -35,6 +35,8 @@ const MIGRATIONS: Record<number, (state: Obj) => Obj> = {
   2: (s) => ({ ...s, properties: {}, manager: false, peakCash: Math.max(0, typeof s.cash === 'number' ? s.cash : 0) }),
   // Feel and goals: once-a-day activities.
   3: (s) => ({ ...s, doneToday: [] }),
+  // Goals: none done yet. Ones already met are marked (and paid) after the next action.
+  4: (s) => ({ ...s, goals: [] }),
 };
 
 export function serializeSave(state: GameState, savedAt: number): string {
@@ -80,7 +82,7 @@ export function checkState(s: Obj, data: GameData): string[] {
   const c = new Checker('save');
   c.onlyKeys(s, '', [
     'version', 'playerName', 'rngState', 'day', 'minute', 'x', 'y', 'cash', 'stats', 'xp', 'karma',
-    'energy', 'maxEnergy', 'health', 'maxHealth', 'job', 'pendingEvent', 'owned', 'coffeeCups', 'gigDay', 'doneToday', 'properties', 'manager', 'peakCash',
+    'energy', 'maxEnergy', 'health', 'maxHealth', 'job', 'pendingEvent', 'owned', 'coffeeCups', 'gigDay', 'doneToday', 'goals', 'properties', 'manager', 'peakCash',
   ], 'field');
   const int = { integer: true };
   c.num(s.version, 'version', { min: SAVE_VERSION, max: SAVE_VERSION, integer: true });
@@ -137,6 +139,10 @@ export function checkState(s: Obj, data: GameData): string[] {
   });
   c.num(s.coffeeCups, 'coffeeCups', { min: 0, integer: true });
   c.num(s.gigDay, 'gigDay', { min: -1, integer: true });
+  const goals = c.arr(s.goals, 'goals');
+  goals?.forEach((id, i) => {
+    if (typeof id !== 'string' || !data.goals.some((g) => g.id === id)) c.fail(`goals[${i}]`, `unknown goal "${String(id)}"`);
+  });
   const done = c.arr(s.doneToday, 'doneToday');
   done?.forEach((id, i) => {
     if (typeof id !== 'string' || !data.activities.some((a) => a.id === id)) c.fail(`doneToday[${i}]`, `unknown activity "${String(id)}"`);

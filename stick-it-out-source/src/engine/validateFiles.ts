@@ -78,6 +78,8 @@ export function validateBalance(raw: unknown): string[] {
     c.num(jobs.shiftsToClearWarning, 'jobs.shiftsToClearWarning', { min: 1, integer: true });
     c.num(jobs.eventChance, 'jobs.eventChance', { min: 0, max: 1 });
     c.num(jobs.tipsVariance, 'jobs.tipsVariance', { min: 0, max: 1 });
+    c.num(jobs.performancePerLevel, 'jobs.performancePerLevel', { min: 0, max: 1 });
+    c.num(jobs.performanceCap, 'jobs.performanceCap', { min: 0, max: 5 });
   }
 
   const coffee = c.obj(root.coffee, 'coffee');

@@ -128,7 +128,7 @@ Build one at a time, stop after each, and wait for approval.
 4. **Saving:** localStorage with a save version number.
 5. **Shops and upgrades:** café coffee, bike shop vehicles, home items, the computer and its income.
 6. **Properties:** For Sale buildings, mailbox rent, renovation, property manager.
-6.5. **Feel and goals** (added after the Dec 10 playtest review, in two parts):
+6.5. **Feel and goals** (added after the Dec 10 playtest review, in two parts, both done):
    - Part 1: the new town art, visible rewards, panel layout, and the playtest bug fixes.
    - Part 2: a goals ledger, shift start windows instead of random lateness, performance pay for stats above a rank's needs, and a bigger, sharper event pool.
 7. **Fights, karma and the dealer path:** fights, karma effects, neighborhood prices, heat.
@@ -238,3 +238,34 @@ Build one at a time, stop after each, and wait for approval.
     - Coffee says it doesn't speed up your ride.
   - **Gigs** open as soon as today's shift is done, or at 6pm, so evenings no longer start with two naps.
   - **Crypto** is limited to one bet of each kind a day (`oncePerDay` on an activity, tracked in `GameState.doneToday` and reset each morning). Saves moved to version 4.
+- **Dec 10, 2026: Feel and goals, part 2 (Milestone 6.5).**
+  - **Shift start times** replace the random "late" write-up, so being late is now something the player controls.
+
+    | Job | On time | Day shape |
+    |---|---|---|
+    | Diner | 6–8am | Morning shift |
+    | Office | 8–10am | Morning shift |
+    | Bar | 4–6pm | Night job |
+    | Door | 5–6pm | Night job |
+
+    - Before the start hour you can't clock in, but a "Wait until…" button skips ahead.
+    - After the late hour the shift still counts, but it's a warning and resets the clean-shift streak.
+    - Night jobs free up the day for training.
+  - **Performance pay:**
+    - Each stat level above what your rank requires adds 1% to your pay, up to +60% (`balance.jobs.performancePerLevel` and `performanceCap`).
+    - Training past the next rank now pays off.
+    - The job box shows the bonus and the start times.
+  - **Goals ledger** (`goals.json`, `goals.ts`):
+    - 19 goals, from "Get a job" to "Net worth $100,000", each with a small reward (cash or skill XP).
+    - Any goal counts as soon as it's met, checked after every action. The HUD chip shows the next one with its progress.
+    - The goals dialog shows the next three, keeps the rest as "❓ N more to discover", and lists the ones already done.
+    - Finishing a goal shows a note with its reward and the next goal.
+    - Saves moved to version 5; goals an old save already meets are paid after its next action.
+  - **Work events:** 11 → 29.
+    - Choices can carry a **skill check** (`requires`): locked with "🔒 needs Charm 1/6" until you have it, marked ✓ once you do. Every event keeps at least one choice anyone can pick.
+    - Old choices that were never worth picking now have a real upside (energy back, karma) or a downside (a warning).
+    - New events for each career: a food critic, a dine-and-dash, the health inspector, a bachelor party, a signature cocktail, fake IDs, the weatherman, a pool-table brawl, Kevin stealing credit, a spreadsheet crash, the layoff list and trust falls. Anywhere: a mentor, moving a couch, a motivational speaker, catering leftovers, a found twenty, a rough day.
+  - **Simulate** (30 games, two years; the bot now keeps to start times, waits when early, saves energy for its shift and takes skill checks it can pass):
+    - No firings in any career.
+    - Ranks: Diner Manager day 47, Executive day 115, Head Bartender and Head of Security about day 95 (they were 45–60). Night workers have less spare energy for training.
+    - Gig income is about $10,000 a year for diner and office bots. Gigs now open right after a day shift. Simulate's gig line used to print the whole run's total as "a year"; it now divides by the years played.

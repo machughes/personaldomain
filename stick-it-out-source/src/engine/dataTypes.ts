@@ -36,6 +36,10 @@ export interface Balance {
     eventChance: number;
     /** Tips vary by up to this share either way (0–1). */
     tipsVariance: number;
+    /** Pay bonus per stat level above what your rank requires (0.01 = 1%). */
+    performancePerLevel: number;
+    /** The most performance pay can add (0.6 = 60%). */
+    performanceCap: number;
   };
   /** Coffee at the café: a few cups a day, each speeding up walking until bedtime. */
   coffee: { maxCupsPerDay: number; footSpeedup: number };
@@ -159,6 +163,35 @@ export interface Item {
 /** Changes to the player. Strength, Smarts and Charm amounts are XP; karma, health, energy and cash add directly. */
 export type Effects = Partial<Stats> & { karma?: number; health?: number; energy?: number; cash?: number };
 
+/** What finishes a goal. */
+export type GoalCheck =
+  | { type: 'hired' }
+  | { type: 'cash'; amount: number }
+  | { type: 'netWorth'; amount: number }
+  | { type: 'stat'; stat: StatId; level: number }
+  | { type: 'anyStat'; level: number }
+  | { type: 'allStats'; level: number }
+  | { type: 'rank'; rank: number }
+  | { type: 'topRank' }
+  | { type: 'slot'; slot: ItemSlot }
+  | { type: 'homeGear'; count: number }
+  | { type: 'gig' }
+  | { type: 'properties'; count: number }
+  | { type: 'renovated'; count: number }
+  | { type: 'manager' };
+export const GOAL_TYPES = [
+  'hired', 'cash', 'netWorth', 'stat', 'anyStat', 'allStats', 'rank', 'topRank', 'slot', 'homeGear', 'gig', 'properties', 'renovated', 'manager',
+] as const;
+
+export interface Goal {
+  id: string;
+  title: string;
+  hint: string;
+  check: GoalCheck;
+  /** Paid once when the goal is done: cash, skill XP, karma... */
+  reward: Effects;
+}
+
 /** What a work event can do: Effects plus job changes. */
 export type WorkEffects = Effects & {
   /** Adds to your pay multiplier: 0.1 is a 10% raise. */
@@ -203,6 +236,10 @@ export interface Career {
   energy: number;
   /** Tips per point of Charm per shift, if this job gets tips. */
   tipsPerCharm?: number;
+  /** Earliest hour a shift can start. */
+  startHour: number;
+  /** Start after this hour and you're late: a warning. */
+  lateHour: number;
   /** An item needed to take and work this job (e.g. a computer). */
   needsItem?: string;
   shiftText: string;
@@ -213,6 +250,8 @@ export interface WorkChoice {
   label: string;
   text: string;
   effects: WorkEffects;
+  /** A skill check: the choice is locked unless you have these levels. */
+  requires?: Partial<Stats>;
 }
 
 export interface WorkEvent {
@@ -236,7 +275,7 @@ export const MESSAGE_KEYS = [
   'arrival',
   'welcomeBack',
   'hired', 'quit', 'alreadyHired', 'notHired', 'needForJob', 'paycheck', 'tips', 'promoted', 'promotionNudge',
-  'warning', 'fired', 'raise', 'promotionProgress', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
+  'warning', 'fired', 'raise', 'promotionProgress', 'shiftNotYet', 'lateForShift', 'noNeedToWait', 'waitedForShift', 'goalDone', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
   'xpGain', 'levelUp',
   'needItem', 'tooJittery', 'buzzed', 'bought', 'replaced', 'alreadyOwn', 'unknownItem', 'gearTrains',
   'gigTooEarly', 'doneToday', 'gigDone',
@@ -264,6 +303,7 @@ export interface GameData {
   workEvents: WorkEvent[];
   items: Item[];
   properties: Property[];
+  goals: Goal[];
 }
 
 /** Data file names, by key of GameData. */
@@ -277,4 +317,5 @@ export const DATA_FILES: Record<keyof GameData, string> = {
   workEvents: 'workEvents.json',
   items: 'items.json',
   properties: 'properties.json',
+  goals: 'goals.json',
 };

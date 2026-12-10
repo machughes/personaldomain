@@ -3,6 +3,8 @@ import type { Action } from '../engine/actions';
 import type { GameData } from '../engine/dataTypes';
 import type { GameState } from '../engine/types';
 import { findWorkEvent } from '../engine/workEvents';
+import { STAT_IDS } from '../engine/dataTypes';
+import { missingList } from '../engine/requirements';
 import { escapeHtml } from './widgets';
 
 export function renderEventDialog(el: HTMLElement, state: GameState, data: GameData, run: (a: Action) => void): void {
@@ -19,10 +21,19 @@ export function renderEventDialog(el: HTMLElement, state: GameState, data: GameD
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'action';
+    const missing = missingList(state, data, choice.requires);
+    const check = STAT_IDS.filter((s) => choice.requires?.[s]).map((s) => `${data.messages.statNames[s]} ${choice.requires![s]}`).join(', ');
     b.textContent = choice.label;
+    if (check) {
+      const tag = document.createElement('small');
+      tag.className = missing.length > 0 ? 'check locked' : 'check passed';
+      tag.textContent = missing.length > 0 ? ` 🔒 needs ${missing.join(' · ')}` : ` ✓ ${check}`;
+      b.append(tag);
+    }
+    b.disabled = missing.length > 0;
     b.addEventListener('click', () => run({ type: 'choose', index }));
     choices.append(b);
   });
   el.append(choices);
-  choices.querySelector('button')?.focus();
+  choices.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
 }

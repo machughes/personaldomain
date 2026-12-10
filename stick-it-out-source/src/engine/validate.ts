@@ -2,6 +2,7 @@
 import { DATA_FILES, type GameData } from './dataTypes';
 import { rawData } from './rawData';
 import { validateCareers, validateWorkEvents } from './validateJobs';
+import { validateGoals } from './validateGoals';
 import { validateItems } from './validateItems';
 import { validateProperties } from './validateProperties';
 import { validateTown } from './validateTown';
@@ -20,11 +21,14 @@ export function validateGameData(raw: Record<string, unknown>): string[] {
   errors.push(...validateActivities(raw.activities, placeIds, itemIds));
   errors.push(...validateTown(raw.town, placeIds));
   const careerIds = new Set<string>();
-  errors.push(...validateCareers(raw.careers, placeIds, careerIds, itemIds));
+  const dayEnd = (raw.balance as { clock?: { dayEndHour?: unknown } } | undefined)?.clock?.dayEndHour;
+  const dayEndMinute = typeof dayEnd === 'number' ? dayEnd * 60 : undefined;
+  errors.push(...validateCareers(raw.careers, placeIds, careerIds, itemIds, dayEndMinute));
   errors.push(...validateWorkEvents(raw.workEvents, careerIds));
   const town = raw.town as { buildings?: { place?: unknown }[] } | undefined;
   const buildingPlaces = new Set((town?.buildings ?? []).map((b) => String(b.place)));
   errors.push(...validateProperties(raw.properties, placeIds, buildingPlaces));
+  errors.push(...validateGoals(raw.goals));
   return errors;
 }
 

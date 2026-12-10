@@ -133,6 +133,7 @@ describe('the computer', () => {
     expect(act(s, data, gig)).toEqual({ ok: false, error: 'Clients only send gigs after your shift or after 6:00pm.' });
     s = ok(act(at(s, 'diner'), data, { type: 'apply', career: 'diner' })).state;
     s = ok(act(s, data, { type: 'work' })).state;
+    s = answerEvent(s);
     s = at(evening(s), 'home');
     const first = ok(act(s, data, gig)).state;
     expect(first.job?.career).toBe('diner');
@@ -203,3 +204,11 @@ describe('items in careers', () => {
     expect(r.messages).toContain("Your boss says you're ready for Line Cook, once you have the used laptop.");
   });
 });
+
+/** Picks the first choice without a skill check, if a work event is waiting. */
+function answerEvent(s: GameState): GameState {
+  const event = data.workEvents.find((e) => e.id === s.pendingEvent);
+  if (!event) return s;
+  const index = (event.choices ?? []).findIndex((c) => !c.requires);
+  return ok(act(s, data, { type: 'choose', index })).state;
+}

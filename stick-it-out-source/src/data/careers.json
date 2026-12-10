@@ -5,6 +5,8 @@
     "name": "Dot's Diner",
     "minutes": 480,
     "energy": 40,
+    "startHour": 6,
+    "lateHour": 8,
     "shiftText": "Eight hours of grease, plates and Dot yelling orders.",
     "ranks": [
       {
@@ -62,6 +64,8 @@
     "name": "The Rusty Spoon (bar)",
     "minutes": 480,
     "energy": 40,
+    "startHour": 16,
+    "lateHour": 18,
     "tipsPerCharm": 4,
     "shiftText": "Eight hours of pouring, nodding and pretending to remember names.",
     "ranks": [
@@ -108,6 +112,8 @@
     "name": "The Rusty Spoon (door)",
     "minutes": 480,
     "energy": 50,
+    "startHour": 17,
+    "lateHour": 18,
     "shiftText": "Eight hours of standing by the door, arms crossed, looking unimpressed.",
     "ranks": [
       {
@@ -154,6 +160,8 @@
     "name": "Cubeworks Inc.",
     "minutes": 540,
     "energy": 40,
+    "startHour": 8,
+    "lateHour": 10,
     "shiftText": "Nine hours of meetings about meetings. You moved a spreadsheet cell.",
     "ranks": [
       {
