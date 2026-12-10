@@ -24,6 +24,36 @@
     "doneText": "A trainer named Brick yells encouragement at you for two hours. It works."
   },
   {
+    "id": "gym_boxing",
+    "place": "gym",
+    "name": "Box with Coach Marv",
+    "minutes": 180,
+    "energy": 35,
+    "cash": -80,
+    "requires": {
+      "strength": 8
+    },
+    "gains": {
+      "strength": 60
+    },
+    "doneText": "Coach Marv makes you hit a heavy bag until your arms forget they're arms. Worth it."
+  },
+  {
+    "id": "gym_pro",
+    "place": "gym",
+    "name": "Train with a pro athlete",
+    "minutes": 180,
+    "energy": 40,
+    "cash": -200,
+    "requires": {
+      "strength": 15
+    },
+    "gains": {
+      "strength": 150
+    },
+    "doneText": "A retired pro puts you through their old routine. You see colors that don't exist."
+  },
+  {
     "id": "library_study",
     "place": "library",
     "name": "Study",
@@ -48,6 +78,36 @@
     "doneText": "Community college, room 4B. You learn things and also where the good vending machine is."
   },
   {
+    "id": "library_course",
+    "place": "library",
+    "name": "Take a college course",
+    "minutes": 240,
+    "energy": 30,
+    "cash": -90,
+    "requires": {
+      "smarts": 8
+    },
+    "gains": {
+      "smarts": 60
+    },
+    "doneText": "Four hours of lectures, a pop quiz and a group project. You carry the group."
+  },
+  {
+    "id": "library_seminar",
+    "place": "library",
+    "name": "Attend a university seminar",
+    "minutes": 240,
+    "energy": 35,
+    "cash": -220,
+    "requires": {
+      "smarts": 15
+    },
+    "gains": {
+      "smarts": 150
+    },
+    "doneText": "A visiting professor talks fast and draws diagrams on everything. You keep up. Mostly."
+  },
+  {
     "id": "bar_drink",
     "place": "bar",
     "name": "Buy a round and chat",
@@ -70,6 +130,36 @@
       "charm": 20
     },
     "doneText": "You sing a power ballad badly but with total commitment. The room loves it."
+  },
+  {
+    "id": "bar_trivia",
+    "place": "bar",
+    "name": "Host trivia night",
+    "minutes": 180,
+    "energy": 30,
+    "cash": -50,
+    "requires": {
+      "charm": 8
+    },
+    "gains": {
+      "charm": 60
+    },
+    "doneText": "You run trivia with a microphone and a cardboard buzzer. The crowd adores you. Prizes were on you."
+  },
+  {
+    "id": "bar_standup",
+    "place": "bar",
+    "name": "Do a stand-up set",
+    "minutes": 120,
+    "energy": 40,
+    "cash": -150,
+    "requires": {
+      "charm": 15
+    },
+    "gains": {
+      "charm": 150
+    },
+    "doneText": "Ten minutes of material about Brickton. One heckler, zero survivors. You buy the room a round."
   },
   {
     "id": "home_nap",

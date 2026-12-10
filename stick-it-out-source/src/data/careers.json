@@ -11,6 +11,9 @@
         "title": "Dishwasher",
         "pay": 40,
         "requires": {},
+        "xp": {
+          "strength": 5
+        },
         "shiftsToPromote": 5
       },
       {
@@ -19,14 +22,22 @@
         "requires": {
           "smarts": 3
         },
+        "xp": {
+          "smarts": 10,
+          "strength": 5
+        },
         "shiftsToPromote": 8
       },
       {
         "title": "Shift Manager",
         "pay": 90,
         "requires": {
-          "smarts": 7,
-          "charm": 5
+          "smarts": 8,
+          "charm": 6
+        },
+        "xp": {
+          "smarts": 20,
+          "charm": 15
         },
         "shiftsToPromote": 12
       },
@@ -34,8 +45,12 @@
         "title": "Diner Manager",
         "pay": 130,
         "requires": {
-          "smarts": 11,
-          "charm": 9
+          "smarts": 13,
+          "charm": 11
+        },
+        "xp": {
+          "smarts": 35,
+          "charm": 30
         },
         "shiftsToPromote": 0
       }
@@ -56,13 +71,19 @@
         "requires": {
           "charm": 2
         },
+        "xp": {
+          "charm": 6
+        },
         "shiftsToPromote": 6
       },
       {
         "title": "Bartender",
         "pay": 45,
         "requires": {
-          "charm": 7
+          "charm": 8
+        },
+        "xp": {
+          "charm": 15
         },
         "shiftsToPromote": 12
       },
@@ -70,8 +91,12 @@
         "title": "Head Bartender",
         "pay": 65,
         "requires": {
-          "charm": 14,
-          "smarts": 5
+          "charm": 16,
+          "smarts": 6
+        },
+        "xp": {
+          "charm": 35,
+          "smarts": 10
         },
         "shiftsToPromote": 0
       }
@@ -91,6 +116,9 @@
         "requires": {
           "strength": 4
         },
+        "xp": {
+          "strength": 8
+        },
         "shiftsToPromote": 6
       },
       {
@@ -99,14 +127,22 @@
         "requires": {
           "strength": 9
         },
+        "xp": {
+          "strength": 18,
+          "charm": 5
+        },
         "shiftsToPromote": 12
       },
       {
         "title": "Head of Security",
         "pay": 125,
         "requires": {
-          "strength": 15,
+          "strength": 16,
           "charm": 6
+        },
+        "xp": {
+          "strength": 40,
+          "charm": 15
         },
         "shiftsToPromote": 0
       }
@@ -126,14 +162,21 @@
         "requires": {
           "smarts": 4
         },
+        "xp": {
+          "smarts": 8
+        },
         "shiftsToPromote": 6
       },
       {
         "title": "Assistant",
         "pay": 85,
         "requires": {
-          "smarts": 7,
+          "smarts": 8,
           "charm": 4
+        },
+        "xp": {
+          "smarts": 15,
+          "charm": 8
         },
         "shiftsToPromote": 10
       },
@@ -141,8 +184,12 @@
         "title": "Analyst",
         "pay": 135,
         "requires": {
-          "smarts": 11,
-          "charm": 7
+          "smarts": 12,
+          "charm": 8
+        },
+        "xp": {
+          "smarts": 25,
+          "charm": 12
         },
         "shiftsToPromote": 14
       },
@@ -150,8 +197,12 @@
         "title": "Manager",
         "pay": 200,
         "requires": {
-          "smarts": 14,
-          "charm": 10
+          "smarts": 17,
+          "charm": 12
+        },
+        "xp": {
+          "smarts": 40,
+          "charm": 25
         },
         "shiftsToPromote": 18
       },
@@ -159,8 +210,12 @@
         "title": "Executive",
         "pay": 320,
         "requires": {
-          "smarts": 18,
-          "charm": 13
+          "smarts": 22,
+          "charm": 16
+        },
+        "xp": {
+          "smarts": 70,
+          "charm": 50
         },
         "shiftsToPromote": 0
       }

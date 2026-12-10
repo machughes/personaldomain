@@ -66,7 +66,7 @@ export function validateBalance(raw: unknown): string[] {
   const skills = c.obj(root.skills, 'skills');
   if (skills) {
     c.num(skills.xpBase, 'skills.xpBase', { min: 1 });
-    c.num(skills.xpGrowth, 'skills.xpGrowth', { min: 1, max: 3 });
+    c.num(skills.xpPower, 'skills.xpPower', { min: 0, max: 3 });
   }
 
   const jobs = c.obj(root.jobs, 'jobs');

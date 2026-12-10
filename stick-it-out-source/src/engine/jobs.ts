@@ -3,7 +3,7 @@
 import { effortBlocker, placeBlocker } from './activities';
 import { currentRank, findCareer, shiftPay } from './careers';
 import type { Career, GameData } from './dataTypes';
-import { missingStat } from './effects';
+import { applyEffects, missingStat } from './effects';
 import { checkCareer } from './promotion';
 import { Rng } from './rng';
 import { message, money } from './text';
@@ -84,6 +84,10 @@ export function workShift(state: GameState, data: GameData): ActionResult {
     cash: state.cash + pay + tips,
     job: countShift(job, state.day, data, messages),
   };
+  // On-the-job experience comes before the promotion check, so a level-up can earn it.
+  const trained = applyEffects(next, data, rank.xp);
+  next = trained.state;
+  messages.push(...trained.messages);
   const progressed = checkCareer(next, data);
   next = progressed.state;
   messages.push(...progressed.messages);

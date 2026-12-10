@@ -61,6 +61,6 @@
   },
   "skills": {
     "xpBase": 20,
-    "xpGrowth": 1.25
+    "xpPower": 1.2
   }
 }

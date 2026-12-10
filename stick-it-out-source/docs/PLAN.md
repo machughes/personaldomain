@@ -27,7 +27,18 @@ You step off a bus in the fictional town of **Brickton** with $50, a backpack, a
 Strength, Smarts and Charm are **skill levels earned through experience**:
 - Training and some work events give XP, not levels.
 - When a skill's XP bar fills, it goes up a level.
-- Each level needs 25% more XP than the last (`balance.skills`), so growth takes time and slows as you get better.
+- Each level needs more XP than the last: 20 × level^1.2 (`balance.skills`), so level 2 takes 20 XP, level 10 about 300 and level 27 about 1,000.
+- What you earn grows too, so higher levels take a few more sessions, not dozens more:
+  - **Training tiers:** each training place has four tiers, each unlocked by your level and costing more for more XP:
+
+    | Place | Tier 1 | Tier 2 | Tier 3 (level 8) | Tier 4 (level 15) |
+    |---|---|---|---|---|
+    | Gym | weights, 10 XP | trainer, 25 XP | boxing coach, 60 XP | pro athlete, 150 XP |
+    | Library | study, 10 XP | night class, 25 XP | college course, 60 XP | university seminar, 150 XP |
+    | Bar | a round, 8 XP | karaoke, 20 XP | host trivia, 60 XP | stand-up set, 150 XP |
+
+  - **On-the-job XP:** every shift trains the job's skills, more at higher ranks (a Dishwasher gets 5 Strength XP; an Executive gets 70 Smarts and 50 Charm XP).
+  - **Home gear** (Milestone 5) trains you while you sleep, with better gear giving more.
 - Stats have no hard cap. Each job rank and item says which skill levels it needs.
 
 ## Time
@@ -143,15 +154,17 @@ Build one at a time, stop after each, and wait for approval.
   - **Paid training:** trainer, night class and karaoke raise a stat by 2 for $20–35.
   - **Simulate results** (a bot working daily and training every evening): top of the diner, bar and door ladders in about 25–30 days, and Executive in about 60 days. Money builds to $15k–28k a year, since there's nothing to spend it on until Milestone 5. Firings 2–4%.
 - **Dec 10, 2026: skills level up through XP.**
-  - Mac asked that training never raise a stat directly. Activities and events now give XP, and enough XP raises the skill one level: 20 XP for level 2, then 25% more for each level after.
-  - Promotions check real skill levels. For example, Line Cook needs Smarts 3, and Executive needs Smarts 18 and Charm 13.
+  - Mac asked that training never raise a stat directly. Activities and events now give XP, and enough XP raises the skill one level.
+  - Mac then pointed out that rising level costs with flat XP gains would make progress stall. So XP earned now grows through training tiers and on-the-job XP (see Stats).
+  - The level curve changed from compounding (+25% per level, which needed over 4,000 XP for one level by level 27) to steady growth: 20 × level^1.2.
+  - Promotions check real skill levels. For example, Line Cook needs Smarts 3, Shift Manager needs Smarts 8 and Charm 6, and Executive needs Smarts 22 and Charm 16.
   - Simulate results for a bot that works daily and trains every evening:
 
     | Top rank | Median day |
     |---|---|
-    | Diner Manager | 22 |
-    | Head Bartender | 24 |
-    | Head of Security | 42 |
-    | Executive | 88 |
+    | Diner Manager | 45 |
+    | Head Bartender | 43 |
+    | Head of Security | 60 |
+    | Executive | 93 |
 
-  - The top bar shows each skill's level and XP bar.
+    Skills keep rising in year two: an office bot goes from Smarts 24 to 32 between day 120 and day 240.

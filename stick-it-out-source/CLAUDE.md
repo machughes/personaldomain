@@ -90,5 +90,6 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
 - UI: `jobPanel.ts` (apply or work, plus promotion progress), `eventDialog.ts` (the choice pop-up) and `widgets.ts` (shared button helpers).
 - Skills:
   - `GameState.stats` holds skill levels and `GameState.xp` holds progress toward each next level.
-  - In data, Strength, Smarts and Charm amounts in `gains` and event effects are **XP**. `applyEffects` turns XP into levels through `skills.ts` (`addXp`, `xpToNext`), using `balance.skills`.
+  - In data, Strength, Smarts and Charm amounts in `gains`, event effects and each rank's `xp` (earned per shift) are **XP**. `applyEffects` turns XP into levels through `skills.ts` (`addXp`, `xpToNext` = xpBase × level^xpPower), using `balance.skills`.
+  - When adding XP sources, keep sessions per level roughly steady: higher tiers (gated by `requires`) and higher ranks should give more XP.
   - Never raise a level directly.

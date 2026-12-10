@@ -98,8 +98,31 @@ describe('doActivity', () => {
     expect(messages).toContain('Level up! Strength is now level 2.');
   });
 
+  it('locks higher training tiers until your skill level is high enough', () => {
+    const s = { ...at(newGame(), 'gym'), cash: 1000 };
+    expect(doActivity(s, data, 'gym_boxing')).toEqual({ ok: false, error: 'You need 8 Strength for this.' });
+    const strong = { ...s, stats: { ...s.stats, strength: 8 } };
+    const { state, messages } = ok(doActivity(strong, data, 'gym_boxing'));
+    expect(messages).toContain('+60 Strength XP');
+    expect(state.cash).toBe(1000 - 80);
+  });
+
+  it('gives more XP per session at each tier', () => {
+    for (const ids of [
+      ['gym_workout', 'gym_trainer', 'gym_boxing', 'gym_pro'],
+      ['library_study', 'library_class', 'library_course', 'library_seminar'],
+      ['bar_drink', 'bar_karaoke', 'bar_trivia', 'bar_standup'],
+    ]) {
+      const xp = ids.map((id) => {
+        const g = findActivity(data, id)!.gains;
+        return (g.strength ?? 0) + (g.smarts ?? 0) + (g.charm ?? 0);
+      });
+      for (let i = 1; i < xp.length; i++) expect(xp[i]).toBeGreaterThan(xp[i - 1]!);
+    }
+  });
+
   it('lists activities by place and explains blockers', () => {
-    expect(activitiesAt(data, 'gym').map((a) => a.id)).toEqual(['gym_workout', 'gym_trainer']);
+    expect(activitiesAt(data, 'gym').map((a) => a.id)).toEqual(['gym_workout', 'gym_trainer', 'gym_boxing', 'gym_pro']);
     const gym = findActivity(data, 'gym_workout')!;
     expect(activityBlocker(at(newGame(), 'gym'), data, gym)).toBeNull();
   });

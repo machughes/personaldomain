@@ -24,13 +24,15 @@ export function validateCareers(raw: unknown, placeIds: ReadonlySet<string>, car
       const rp = `${path}.ranks[${j}]`;
       const rank = c.obj(r, rp);
       if (!rank) return;
-      c.onlyKeys(rank, rp, ['title', 'pay', 'requires', 'shiftsToPromote'], 'field');
+      c.onlyKeys(rank, rp, ['title', 'pay', 'requires', 'xp', 'shiftsToPromote'], 'field');
       c.str(rank.title, `${rp}.title`);
       const pay = c.num(rank.pay, `${rp}.pay`, { min: 0, integer: true });
       if (pay !== null && pay <= lastPay) c.fail(`${rp}.pay`, 'should pay more than the rank below');
       if (pay !== null) lastPay = pay;
       const req = c.obj(rank.requires, `${rp}.requires`);
       if (req) statNumbers(c, req, `${rp}.requires`, STAT_IDS, 0);
+      const xp = c.obj(rank.xp, `${rp}.xp`);
+      if (xp) statNumbers(c, xp, `${rp}.xp`, STAT_IDS, 0);
       const shifts = c.num(rank.shiftsToPromote, `${rp}.shiftsToPromote`, { min: 0, integer: true });
       const top = j === ranks.length - 1;
       if (shifts !== null && top && shifts !== 0) c.fail(`${rp}.shiftsToPromote`, 'the top rank has nowhere to go: use 0');

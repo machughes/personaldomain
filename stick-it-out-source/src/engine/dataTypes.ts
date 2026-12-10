@@ -23,8 +23,8 @@ export interface Balance {
   movement: Record<MoveMode, { minutesPerTile: number; energyPerTile: number }>;
   /** Staying out until bedtime: you wake up at home, minus up to this much cash. */
   passOut: { cashLost: number };
-  /** Skill levels: going from level L to L+1 takes xpBase × xpGrowth^(L−1) XP. */
-  skills: { xpBase: number; xpGrowth: number };
+  /** Skill levels: going from level L to L+1 takes xpBase × L^xpPower XP. */
+  skills: { xpBase: number; xpPower: number };
   jobs: {
     /** Time it takes to get hired. */
     interviewMinutes: number;
@@ -124,6 +124,8 @@ export interface Rank {
   title: string;
   pay: number;
   requires: Partial<Stats>;
+  /** Skill XP earned each shift at this rank. */
+  xp: Partial<Stats>;
   /** Shifts at this rank before promotion; 0 for the top rank. */
   shiftsToPromote: number;
 }

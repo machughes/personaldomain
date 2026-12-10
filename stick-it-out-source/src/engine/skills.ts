@@ -1,11 +1,13 @@
 // Stats are skill levels. Training earns experience (XP); enough XP raises
-// the level, and every level needs more XP than the one before.
+// the level, and every level needs more XP than the one before. The cost grows
+// as a power of the level (not exponentially) so that better training tiers and
+// higher job ranks keep the number of sessions per level in a steady band.
 import { STAT_IDS, type GameData, type StatId, type Stats } from './dataTypes';
 
 /** XP needed to go from `level` to `level + 1`. */
 export function xpToNext(data: GameData, level: number): number {
-  const { xpBase, xpGrowth } = data.balance.skills;
-  return Math.round(xpBase * xpGrowth ** Math.max(0, level - 1));
+  const { xpBase, xpPower } = data.balance.skills;
+  return Math.round(xpBase * Math.max(1, level) ** xpPower);
 }
 
 /** Total XP it takes to climb from level 1 to `level`. */

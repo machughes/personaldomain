@@ -20,9 +20,9 @@ const days = numberArg('--days', 120);
 
 /** Training options per stat, best first: [activity, place]. */
 const TRAINING: Record<StatId, string[]> = {
-  strength: ['gym_trainer', 'gym_workout'],
-  smarts: ['library_class', 'library_study'],
-  charm: ['bar_karaoke', 'bar_drink'],
+  strength: ['gym_pro', 'gym_boxing', 'gym_trainer', 'gym_workout'],
+  smarts: ['library_seminar', 'library_course', 'library_class', 'library_study'],
+  charm: ['bar_standup', 'bar_trivia', 'bar_karaoke', 'bar_drink'],
 };
 /** Cash the bot keeps for rent before paying to train. */
 const RESERVE = data.balance.home.rentPerMonth + 20;

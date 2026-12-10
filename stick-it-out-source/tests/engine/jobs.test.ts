@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { act } from '../../src/engine/actions';
 import type { GameData, WorkEvent } from '../../src/engine/dataTypes';
 import { applyForJob, careersAt, workShift } from '../../src/engine/jobs';
+import { xpToNext } from '../../src/engine/skills';
 import type { GameState } from '../../src/engine/types';
 import { at, data, newGame, ok } from './fixtures';
 
@@ -70,6 +71,35 @@ describe('working shifts', () => {
     expect(state.energy).toBe(s.energy - 30);
     expect(state.job).toMatchObject({ shiftsAtRank: 1, totalShifts: 1 });
     expect(messages).toContain('Paycheck: $40.');
+  });
+
+  it('trains your skills on the job, more at higher ranks', () => {
+    const s = hired('diner', 'diner');
+    const { state, messages } = ok(workShift(s, quiet));
+    expect(state.xp.strength).toBe(5);
+    expect(messages).toContain('+5 Strength XP');
+    for (const career of data.careers) {
+      const totals = career.ranks.map((r) => Object.values(r.xp).reduce((a, b) => a + (b ?? 0), 0));
+      for (let i = 1; i < totals.length; i++) expect(totals[i]).toBeGreaterThan(totals[i - 1]!);
+    }
+  });
+
+  it('can promote you the moment on-the-job XP levels up the skill you were missing', () => {
+    const s = hired('diner', 'diner', { stats: { strength: 1, smarts: 3, charm: 1 } });
+    const cook = workShifts(s, quiet, data.careers[0]!.ranks[0]!.shiftsToPromote).state;
+    expect(cook.job?.rank).toBe(1);
+    // Line Cook earns Smarts XP each shift; sit one XP short of the level the next rank needs.
+    const needs = data.careers[0]!.ranks[2]!.requires;
+    const ready = {
+      ...cook,
+      stats: { ...cook.stats, smarts: needs.smarts! - 1, charm: needs.charm! },
+      xp: { ...cook.xp, smarts: xpToNext(data, needs.smarts! - 1) - 1 },
+      job: { ...cook.job!, shiftsAtRank: data.careers[0]!.ranks[1]!.shiftsToPromote - 1 },
+    };
+    const { state, messages } = workShifts(ready, quiet, 1);
+    expect(state.stats.smarts).toBe(needs.smarts);
+    expect(state.job?.rank).toBe(2);
+    expect(messages.findIndex((m) => m.startsWith('Level up!'))).toBeLessThan(messages.findIndex((m) => m.startsWith('Promoted')));
   });
 
   it('refuses without the job, away from work, or when too tired', () => {

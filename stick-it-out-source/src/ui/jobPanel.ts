@@ -1,7 +1,7 @@
 // The jobs part of a place panel: apply, or work a shift and see how close
 // the next promotion is.
 import type { Action } from '../engine/actions';
-import type { Career, GameData } from '../engine/dataTypes';
+import { STAT_IDS, type Career, type GameData, type Stats } from '../engine/dataTypes';
 import { missingStat } from '../engine/effects';
 import { applyBlocker, careersAt, shiftBlocker, shiftPay } from '../engine/jobs';
 import type { GameState } from '../engine/types';
@@ -25,7 +25,7 @@ function renderEmployed(box: HTMLElement, career: Career, state: GameState, data
   const doneToday = job.lastShiftDay === state.day;
   const detail = doneToday
     ? 'done for today · back tomorrow'
-    : `${duration(career.minutes)} · $${shiftPay(rank, job)}${tips} · −${career.energy} energy`;
+    : [duration(career.minutes), `$${shiftPay(rank, job)}${tips}`, `−${career.energy} energy`, ...xpLabels(rank.xp, data)].join(' · ');
   let progress = 'Top of the ladder.';
   if (next) {
     const done = Math.min(job.shiftsAtRank, rank.shiftsToPromote);
@@ -39,6 +39,10 @@ function renderEmployed(box: HTMLElement, career: Career, state: GameState, data
   const work = actionButton('Work a shift', detail, shiftBlocker(state, data, career), () => run({ type: 'work' }));
   work.classList.add('primary');
   box.append(work);
+}
+
+function xpLabels(xp: Partial<Stats>, data: GameData): string[] {
+  return STAT_IDS.filter((s) => xp[s]).map((s) => `+${xp[s]} ${data.messages.statNames[s]} XP`);
 }
 
 function renderOpening(box: HTMLElement, career: Career, state: GameState, data: GameData, run: (a: Action) => void): void {
