@@ -4,6 +4,8 @@
 import type { GameData } from '../../engine/dataTypes';
 import { drawFigure } from './figure';
 import { drawMap } from './drawMap';
+import { daylight, drawDaylight, lampHead, lampSpots } from './lighting';
+import type { Point } from '../../engine/dataTypes';
 
 const MIN_TILE = 28;
 const MAX_TILE = 36;
@@ -28,7 +30,12 @@ export class TownView {
   private phase = 0;
   private facing: 'left' | 'right' = 'right';
   private sprinting = false;
+  private ride: string | undefined;
   private frame = 0;
+  /** Game clock, for the daylight tint. */
+  private minute = 6 * 60;
+  private readonly lamps: Point[];
+  private readonly scratch = document.createElement('canvas');
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(
@@ -36,6 +43,7 @@ export class TownView {
     private readonly data: GameData,
     onTap: (x: number, y: number) => void,
   ) {
+    this.lamps = lampSpots(data.town).map((p) => lampHead(data.town, p));
     this.canvas.className = 'town';
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'Map of Brickton. Use the arrow keys or the on-screen pad to walk.');
@@ -49,7 +57,8 @@ export class TownView {
   }
 
   /** Snap the figure to a tile (new game, passing out). */
-  place(x: number, y: number): void {
+  place(x: number, y: number, ride?: string): void {
+    this.ride = ride;
     this.from = { x, y };
     this.to = { x, y };
     this.duration = 0;
@@ -57,8 +66,23 @@ export class TownView {
     this.draw();
   }
 
+  /** Set the game clock (minutes past midnight) so the light matches it. */
+  setTime(minute: number): void {
+    if (minute === this.minute) return;
+    this.minute = minute;
+    this.draw();
+  }
+
+  /** Show (or stop showing) a vehicle under the figure. */
+  setRide(ride: string | undefined): void {
+    if (ride === this.ride) return;
+    this.ride = ride;
+    this.draw();
+  }
+
   /** Walk the figure to a neighboring tile over `ms`. */
-  walkTo(x: number, y: number, ms: number, sprinting: boolean): void {
+  walkTo(x: number, y: number, ms: number, sprinting: boolean, ride?: string): void {
+    this.ride = ride;
     const now = performance.now();
     this.from = this.current(now);
     this.to = { x, y };
@@ -135,7 +159,13 @@ export class TownView {
       phase: this.phase,
       facing: this.facing,
       sprinting: this.sprinting,
+      ride: this.ride,
     });
+    const tile = this.tile;
+    drawDaylight(ctx, this.scratch, daylight(this.minute), this.lamps, (p) => ({
+      x: (p.x * tile - cam.x) * d,
+      y: (p.y * tile - cam.y) * d,
+    }), tile * d);
   }
 
   private tileAt(clientX: number, clientY: number): { x: number; y: number } | null {

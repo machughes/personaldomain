@@ -83,10 +83,10 @@ describe('doActivity', () => {
       ok: false,
       error: "You need to be at Iron Pete's Gym for that.",
     });
-    const d = { ...withActivity({ ...findActivity(data, 'bar_drink')!, id: 'espresso', place: 'cafe' }) };
-    expect(doActivity(at(newGame(), 'cafe'), d, 'espresso')).toEqual({
+    const d = { ...withActivity({ ...findActivity(data, 'bar_drink')!, id: 'deposit', place: 'bank' }) };
+    expect(doActivity(at(newGame(), 'bank'), d, 'deposit')).toEqual({
       ok: false,
-      error: "Grind House Café isn't open yet. Check back soon.",
+      error: "First Brick Bank isn't open yet. Check back soon.",
     });
   });
 

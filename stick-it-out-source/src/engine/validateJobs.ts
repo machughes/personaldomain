@@ -2,7 +2,12 @@
 import { STAT_IDS, WORK_EFFECT_KEYS } from './dataTypes';
 import { Checker, itemLabel, type Obj } from './validateSchema';
 
-export function validateCareers(raw: unknown, placeIds: ReadonlySet<string>, careerIds: Set<string>): string[] {
+export function validateCareers(
+  raw: unknown,
+  placeIds: ReadonlySet<string>,
+  careerIds: Set<string>,
+  itemIds: ReadonlySet<string>,
+): string[] {
   const c = new Checker('careers.json');
   const list = c.arr(raw, '', 1);
   if (!list) return c.errors;
@@ -11,12 +16,13 @@ export function validateCareers(raw: unknown, placeIds: ReadonlySet<string>, car
     const path = itemLabel(item, i);
     const o = c.obj(item, path);
     if (!o) return;
-    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'tipsPerCharm', 'shiftText', 'ranks'], 'field');
+    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'tipsPerCharm', 'needsItem', 'shiftText', 'ranks'], 'field');
     c.oneOf(o.place, `${path}.place`, [...placeIds], 'place');
     c.str(o.name, `${path}.name`);
     c.str(o.shiftText, `${path}.shiftText`);
     c.num(o.minutes, `${path}.minutes`, { min: 30, max: 16 * 60, integer: true });
     c.num(o.energy, `${path}.energy`, { min: 0, integer: true });
+    if (o.needsItem !== undefined) c.oneOf(o.needsItem, `${path}.needsItem`, [...itemIds], 'item');
     if (o.tipsPerCharm !== undefined) c.num(o.tipsPerCharm, `${path}.tipsPerCharm`, { min: 0 });
     const ranks = c.arr(o.ranks, `${path}.ranks`, 1) ?? [];
     let lastPay = -Infinity;
@@ -24,8 +30,9 @@ export function validateCareers(raw: unknown, placeIds: ReadonlySet<string>, car
       const rp = `${path}.ranks[${j}]`;
       const rank = c.obj(r, rp);
       if (!rank) return;
-      c.onlyKeys(rank, rp, ['title', 'pay', 'requires', 'xp', 'shiftsToPromote'], 'field');
+      c.onlyKeys(rank, rp, ['title', 'pay', 'requires', 'xp', 'shiftsToPromote', 'needsItem'], 'field');
       c.str(rank.title, `${rp}.title`);
+      if (rank.needsItem !== undefined) c.oneOf(rank.needsItem, `${rp}.needsItem`, [...itemIds], 'item');
       const pay = c.num(rank.pay, `${rp}.pay`, { min: 0, integer: true });
       if (pay !== null && pay <= lastPay) c.fail(`${rp}.pay`, 'should pay more than the rank below');
       if (pay !== null) lastPay = pay;

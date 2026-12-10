@@ -28,8 +28,8 @@
     "name": "Grind House Café",
     "sign": "Café",
     "color": "#8a5a3c",
-    "open": false,
-    "blurb": "The espresso machine is still being plumbed in."
+    "open": true,
+    "blurb": "Strong coffee, slow Wi-Fi, and a barista who remembers everyone's name but yours."
   },
   {
     "id": "library",
@@ -57,11 +57,11 @@
   },
   {
     "id": "store",
-    "name": "Quik-ish Mart",
-    "sign": "Store",
+    "name": "Hal's Home Goods",
+    "sign": "Goods",
     "color": "#4f9d69",
-    "open": false,
-    "blurb": "A sign on the door says BACK IN 5 MIN. It has said that for a while."
+    "open": true,
+    "blurb": "Furniture, fitness gear and a mattress you're allowed to lie on."
   },
   {
     "id": "bus_station",
@@ -84,16 +84,16 @@
     "name": "Volt Box Electronics",
     "sign": "Tech",
     "color": "#3a8fb7",
-    "open": false,
-    "blurb": "Computers, consoles and a cardboard cutout of a robot."
+    "open": true,
+    "blurb": "Computers, cables and a cardboard robot that waves at nobody."
   },
   {
     "id": "bike_shop",
     "name": "Spoke & Deck",
     "sign": "Bikes",
     "color": "#e07b39",
-    "open": false,
-    "blurb": "Skateboards, bikes and scooters. Opening once the owner finds the keys."
+    "open": true,
+    "blurb": "Skateboards, bikes and scooters. The owner found the keys."
   },
   {
     "id": "office",

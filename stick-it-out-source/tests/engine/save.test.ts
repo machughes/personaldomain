@@ -75,7 +75,7 @@ describe('saving and loading', () => {
     const broken = (change: (s: Record<string, any>) => void): string => {
       const s: Record<string, any> = JSON.parse(JSON.stringify(newGame()));
       change(s);
-      const r = parseSave(JSON.stringify({ format: SAVE_FORMAT, version: 1, savedAt: 0, state: s }), data);
+      const r = parseSave(JSON.stringify({ format: SAVE_FORMAT, version: 2, savedAt: 0, state: s }), data);
       return r.ok ? '' : r.error;
     };
     expect(broken((s) => (s.cash = 'lots'))).toContain('cash');
@@ -85,5 +85,24 @@ describe('saving and loading', () => {
     expect(broken((s) => (s.pendingEvent = 'alien_invasion'))).toContain('unknown event');
     expect(broken((s) => (s.energy = 500))).toContain('energy');
     expect(broken((s) => (s.cheat = true))).toContain('unknown field "cheat"');
+  });
+});
+
+describe('older saves', () => {
+  it('upgrades a version 1 save (before shops) with nothing owned', () => {
+    const v1: Record<string, unknown> = { ...newGame(), version: 1 };
+    delete v1.owned;
+    delete v1.coffeeCups;
+    const r = parseSave(JSON.stringify({ format: SAVE_FORMAT, version: 1, savedAt: 5, state: v1 }), data);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.state).toEqual({ ...newGame(), owned: [], coffeeCups: 0 });
+  });
+
+  it('rejects unknown or doubled-up items', () => {
+    const bad = (owned: string[]) =>
+      parseSave(JSON.stringify({ format: SAVE_FORMAT, version: 2, savedAt: 0, state: { ...newGame(), owned } }), data);
+    expect(bad(['jetpack']).ok).toBe(false);
+    expect(bad(['skateboard', 'bike']).ok).toBe(false);
+    expect(bad(['skateboard', 'laptop']).ok).toBe(true);
   });
 });

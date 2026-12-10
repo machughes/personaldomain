@@ -3,6 +3,7 @@
 import type { Action } from '../engine/actions';
 import { STAT_IDS, type Career, type GameData, type Stats } from '../engine/dataTypes';
 import { missingStat } from '../engine/effects';
+import { findItem, hasItem, itemName } from '../engine/items';
 import { applyBlocker, careersAt, shiftBlocker, shiftPay } from '../engine/jobs';
 import type { GameState } from '../engine/types';
 import { actionButton, duration, escapeHtml } from './widgets';
@@ -30,7 +31,10 @@ function renderEmployed(box: HTMLElement, career: Career, state: GameState, data
   if (next) {
     const done = Math.min(job.shiftsAtRank, rank.shiftsToPromote);
     const missing = missingStat(state, next.requires);
-    const need = missing ? ` · needs ${missing.amount} ${data.messages.statNames[missing.stat]}` : '';
+    const item = next.needsItem && !hasItem(state, data, next.needsItem) ? findItem(data, next.needsItem) : undefined;
+    const need = missing
+      ? ` · needs ${missing.amount} ${data.messages.statNames[missing.stat]}`
+      : item ? ` · needs the ${itemName(item)}` : '';
     progress = `Next: ${next.title} ($${next.pay}) · ${done}/${rank.shiftsToPromote} shifts${need}`;
   }
   const warn = job.warnings > 0 ? ` · ⚠ ${job.warnings}/${data.balance.jobs.maxWarnings} warnings` : '';
@@ -51,7 +55,9 @@ function renderOpening(box: HTMLElement, career: Career, state: GameState, data:
     .map(([stat, amount]) => `${amount} ${data.messages.statNames[stat as keyof typeof first.requires]}`)
     .join(', ');
   const tips = career.tipsPerCharm ? ' + tips' : '';
-  const detail = `$${first.pay}${tips} a shift · ${needs ? `needs ${needs}` : 'no experience needed'}`;
+  const tool = career.needsItem ? findItem(data, career.needsItem) : undefined;
+  const all = [needs, tool ? `the ${itemName(tool)}` : ''].filter(Boolean).join(', ');
+  const detail = `$${first.pay}${tips} a shift · ${all ? `needs ${all}` : 'no experience needed'}`;
   const switching = state.job ? ' (quits your job)' : '';
   box.append(
     actionButton(`Apply: ${first.title}${switching}`, detail, applyBlocker(state, data, career), () =>

@@ -97,3 +97,12 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - `save.ts` (engine, pure) turns a GameState into save text and back. `parseSave` checks every field and every reference (career, event, a walkable tile) and returns `{ ok: false, error }` for anything wrong.
   - When GameState changes shape, bump `SAVE_VERSION` in `types.ts`, add a migration to `MIGRATIONS` in `save.ts`, list the new field in `checkState`, and add a test that an old save still loads.
   - `src/ui/storage.ts` is the only code that touches localStorage. `app.ts` saves after every action and step; `title.ts` offers Continue or a new game.
+- Shops and items:
+  - `items.json` lists everything for sale: shop, slot, tier, price, and the one field its slot uses (`minutesPerTile` for vehicles, `maxEnergy` for beds, `sleepXp` for home gear; computers just unlock things). `validateItems.ts` checks it.
+  - `items.ts`: `buyItem`, `hasItem` (a better item in the same slot counts), `itemBlocker` for `needsItem` on activities, careers and ranks, and `overnightXp` for gear (applied in `sleep.ts` only when you go to bed).
+  - `travel.ts`: `moveCost` picks walking, sprinting (25% faster with coffee) or the vehicle you own. Movement minutes come in quarters, so `GameState.minute` can have a fraction; `formatClock` floors it.
+  - `blockers.ts` holds the shared place and time/energy checks.
+  - Activities can be `coffee` (limited by `balance.coffee`), a `gig` (freelance work: from `balance.gigs.startHour`, one a day, tracked by `GameState.gigDay`) or have `outcomes` (a gamble rolled with the saved RNG).
+  - UI: `shopPanel.ts` (items for sale, your stuff at home). The figure draws your vehicle (`town/figure.ts`).
+- `src/ui/celebrate.ts`: the hired/promoted pop-up with confetti. `app.ts` compares the job before and after each action; movement waits until the pop-up is confirmed. Confetti is skipped with reduced motion.
+- `src/ui/town/lighting.ts`: time-of-day tint keyframes (`daylight`), street lamp spots beside roads, and drawing the darkness with lamp light cut out of it. `src/ui/nightfall.ts`: the fade to night and back when a day ends. Both are cosmetic and read only `GameState.minute` and `day`.

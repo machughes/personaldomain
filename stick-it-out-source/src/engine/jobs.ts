@@ -1,9 +1,10 @@
 // Jobs: apply at a place, work shifts for pay, climb the ranks.
 // One job at a time; applying somewhere else means quitting.
-import { effortBlocker, placeBlocker } from './activities';
+import { effortBlocker, placeBlocker } from './blockers';
 import { currentRank, findCareer, shiftPay } from './careers';
 import type { Career, GameData } from './dataTypes';
 import { applyEffects, missingStat } from './effects';
+import { itemBlocker } from './items';
 import { checkCareer } from './promotion';
 import { Rng } from './rng';
 import { message, money } from './text';
@@ -15,6 +16,8 @@ export function applyBlocker(state: GameState, data: GameData, career: Career): 
   const where = placeBlocker(state, data, career.place);
   if (where) return where;
   if (state.job?.career === career.id) return message(data, 'alreadyHired');
+  const item = itemBlocker(state, data, career.needsItem);
+  if (item) return item;
   const first = career.ranks[0];
   if (!first) return message(data, 'unknownActivity');
   const missing = missingStat(state, first.requires);
@@ -48,7 +51,7 @@ export function applyForJob(state: GameState, data: GameData, careerId: string):
     nudged: false,
     totalShifts: 0,
   };
-  const place = data.places.find((p) => p.id === career.place)?.name ?? career.name;
+  const place = career.place === 'home' ? 'home' : (data.places.find((p) => p.id === career.place)?.name ?? career.name);
   messages.push(message(data, 'hired', { title: first.title, place, pay: money(first.pay) }));
   const minute = state.minute + data.balance.jobs.interviewMinutes;
   return { ok: true, state: { ...state, minute, job }, messages };
@@ -60,6 +63,8 @@ export function shiftBlocker(state: GameState, data: GameData, career: Career): 
   if (where) return where;
   if (state.job?.career !== career.id) return message(data, 'notHired');
   if (state.job.lastShiftDay === state.day) return message(data, 'shiftDone');
+  const item = itemBlocker(state, data, career.needsItem);
+  if (item) return item;
   return effortBlocker(state, data, career.minutes, career.energy);
 }
 

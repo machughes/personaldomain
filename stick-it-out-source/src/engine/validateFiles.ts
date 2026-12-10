@@ -1,12 +1,13 @@
 // One validator per data file. Each returns path-labelled errors.
 import { MESSAGE_KEYS, MOVE_MODES, NAMED_STATS, STAT_IDS } from './dataTypes';
+import { quarterMinutes } from './validateItems';
 import { Checker, itemLabel, type Obj } from './validateSchema';
 
 export function validateBalance(raw: unknown): string[] {
   const c = new Checker('balance.json');
   const root = c.obj(raw, '');
   if (!root) return c.errors;
-  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut', 'skills', 'jobs'], 'section');
+  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut', 'skills', 'jobs', 'coffee', 'shopping', 'gigs'], 'section');
 
   const karma = c.range(root.karma, 'karma', { integer: true });
 
@@ -55,7 +56,7 @@ export function validateBalance(raw: unknown): string[] {
     for (const mode of MOVE_MODES) {
       const m = c.obj(movement[mode], `movement.${mode}`);
       if (!m) continue;
-      c.num(m.minutesPerTile, `movement.${mode}.minutesPerTile`, { min: 1, max: 60, integer: true });
+      quarterMinutes(c, m.minutesPerTile, `movement.${mode}.minutesPerTile`);
       c.num(m.energyPerTile, `movement.${mode}.energyPerTile`, { min: 0, integer: true });
     }
   }
@@ -77,6 +78,18 @@ export function validateBalance(raw: unknown): string[] {
     c.num(jobs.eventChance, 'jobs.eventChance', { min: 0, max: 1 });
     c.num(jobs.tipsVariance, 'jobs.tipsVariance', { min: 0, max: 1 });
   }
+
+  const coffee = c.obj(root.coffee, 'coffee');
+  if (coffee) {
+    c.num(coffee.maxCupsPerDay, 'coffee.maxCupsPerDay', { min: 1, integer: true });
+    // Quarters keep coffee-speed walking on whole quarter-minutes.
+    const speedup = c.num(coffee.footSpeedup, 'coffee.footSpeedup', { min: 0, max: 0.75 });
+    if (speedup !== null && !Number.isInteger(speedup * 4)) c.fail('coffee.footSpeedup', 'must be 0, 0.25, 0.5 or 0.75');
+  }
+  const shopping = c.obj(root.shopping, 'shopping');
+  if (shopping) c.num(shopping.buyMinutes, 'shopping.buyMinutes', { min: 0, integer: true });
+  const gigs = c.obj(root.gigs, 'gigs');
+  if (gigs) c.num(gigs.startHour, 'gigs.startHour', { min: 0, max: 30, integer: true });
   return c.errors;
 }
 
@@ -120,7 +133,7 @@ export function validatePlaces(raw: unknown, placeIds: Set<string>): string[] {
 }
 
 
-export function validateActivities(raw: unknown, placeIds: ReadonlySet<string>): string[] {
+export function validateActivities(raw: unknown, placeIds: ReadonlySet<string>, itemIds: ReadonlySet<string>): string[] {
   const c = new Checker('activities.json');
   const list = c.arr(raw, '', 1);
   if (!list) return c.errors;
@@ -129,7 +142,7 @@ export function validateActivities(raw: unknown, placeIds: ReadonlySet<string>):
     const path = itemLabel(item, i);
     const o = c.obj(item, path);
     if (!o) return;
-    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'cash', 'gains', 'requires', 'doneText'], 'field');
+    c.onlyKeys(o, path, ['id', 'place', 'name', 'minutes', 'energy', 'cash', 'gains', 'requires', 'needsItem', 'coffee', 'gig', 'outcomes', 'doneText'], 'field');
     c.oneOf(o.place, `${path}.place`, [...placeIds], 'place');
     c.str(o.name, `${path}.name`);
     c.str(o.doneText, `${path}.doneText`);
@@ -141,6 +154,21 @@ export function validateActivities(raw: unknown, placeIds: ReadonlySet<string>):
     if (o.requires !== undefined) {
       const req = c.obj(o.requires, `${path}.requires`);
       if (req) checkNumbers(c, req, `${path}.requires`, STAT_IDS, 0);
+    }
+    if (o.needsItem !== undefined) c.oneOf(o.needsItem, `${path}.needsItem`, [...itemIds], 'item');
+    if (o.coffee !== undefined) c.bool(o.coffee, `${path}.coffee`);
+    if (o.gig !== undefined) c.bool(o.gig, `${path}.gig`);
+    if (o.outcomes !== undefined) {
+      const outcomes = c.arr(o.outcomes, `${path}.outcomes`, 2);
+      outcomes?.forEach((out, j) => {
+        const op = `${path}.outcomes[${j}]`;
+        const oc = c.obj(out, op);
+        if (!oc) return;
+        c.onlyKeys(oc, op, ['weight', 'cash', 'text'], 'field');
+        c.num(oc.weight, `${op}.weight`, { min: 1 });
+        c.num(oc.cash, `${op}.cash`, { min: 0, integer: true });
+        c.str(oc.text, `${op}.text`);
+      });
     }
   });
   return c.errors;

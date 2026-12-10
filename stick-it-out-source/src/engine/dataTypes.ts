@@ -37,6 +37,11 @@ export interface Balance {
     /** Tips vary by up to this share either way (0–1). */
     tipsVariance: number;
   };
+  /** Coffee at the café: a few cups a day, each speeding up walking until bedtime. */
+  coffee: { maxCupsPerDay: number; footSpeedup: number };
+  shopping: { buyMinutes: number };
+  /** Freelance gigs (activities marked gig): evenings only, one a day. */
+  gigs: { startHour: number };
 }
 
 export const MOVE_MODES = ['walk', 'sprint'] as const;
@@ -102,7 +107,44 @@ export interface Activity {
   gains: Partial<Stats> & { karma?: number; health?: number };
   /** Minimum stats needed, if any. */
   requires?: Partial<Stats>;
+  /** An item you must own (or a better one in the same slot). */
+  needsItem?: string;
+  /** Counts as a cup of coffee: limited per day, makes you walk faster. */
+  coffee?: boolean;
+  /** A freelance side gig: only from balance.gigs.startHour, and one per day. */
+  gig?: boolean;
+  /** A gamble: one outcome is picked by weight and pays its cash back. */
+  outcomes?: Outcome[];
   doneText: string;
+}
+
+export interface Outcome {
+  weight: number;
+  cash: number;
+  text: string;
+}
+
+/** Each slot holds one item: buying a better one replaces the old. */
+export const ITEM_SLOTS = ['vehicle', 'bed', 'strength', 'smarts', 'charm', 'computer'] as const;
+export type ItemSlot = (typeof ITEM_SLOTS)[number];
+
+export interface Item {
+  id: string;
+  name: string;
+  /** The shop that sells it. */
+  place: string;
+  slot: ItemSlot;
+  /** Higher is better within a slot. */
+  tier: number;
+  price: number;
+  blurb: string;
+  requires?: Partial<Stats>;
+  /** Vehicles: minutes per tile when riding. */
+  minutesPerTile?: number;
+  /** Beds: extra max energy. */
+  maxEnergy?: number;
+  /** Home gear: skill XP each night you go to bed at home. */
+  sleepXp?: Partial<Stats>;
 }
 
 /** Changes to the player. Strength, Smarts and Charm amounts are XP; karma, health, energy and cash add directly. */
@@ -128,6 +170,8 @@ export interface Rank {
   xp: Partial<Stats>;
   /** Shifts at this rank before promotion; 0 for the top rank. */
   shiftsToPromote: number;
+  /** An item needed to be promoted to this rank. */
+  needsItem?: string;
 }
 
 export interface Career {
@@ -138,6 +182,8 @@ export interface Career {
   energy: number;
   /** Tips per point of Charm per shift, if this job gets tips. */
   tipsPerCharm?: number;
+  /** An item needed to take and work this job (e.g. a computer). */
+  needsItem?: string;
   shiftText: string;
   ranks: Rank[];
 }
@@ -171,6 +217,8 @@ export const MESSAGE_KEYS = [
   'hired', 'quit', 'alreadyHired', 'notHired', 'needForJob', 'paycheck', 'tips', 'promoted', 'promotionNudge',
   'warning', 'fired', 'raise', 'eventPending', 'unknownChoice', 'shiftDone', 'warningCleared',
   'xpGain', 'levelUp',
+  'needItem', 'tooJittery', 'buzzed', 'bought', 'replaced', 'alreadyOwn', 'unknownItem', 'gearTrains',
+  'promotionNeedsItem', 'gigTooEarly', 'gigDone',
 ] as const;
 export type MessageKey = (typeof MESSAGE_KEYS)[number];
 
@@ -191,6 +239,7 @@ export interface GameData {
   town: Town;
   careers: Career[];
   workEvents: WorkEvent[];
+  items: Item[];
 }
 
 /** Data file names, by key of GameData. */
@@ -202,4 +251,5 @@ export const DATA_FILES: Record<keyof GameData, string> = {
   town: 'town.json',
   careers: 'careers.json',
   workEvents: 'workEvents.json',
+  items: 'items.json',
 };
