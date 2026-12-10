@@ -1,7 +1,7 @@
 // The game state. Plain JSON, so it saves and loads as is (see save.ts).
 import type { Stats } from './dataTypes';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface GameState {
   version: number;
@@ -37,6 +37,18 @@ export interface GameState {
   coffeeCups: number;
   /** Day of the last freelance gig; one per evening. -1 for never. */
   gigDay: number;
+  /** Properties you own, by property id. */
+  properties: Record<string, Holding>;
+  /** True once you've hired the property manager. */
+  manager: boolean;
+  /** The most cash you've ever had; houses go on the market as it grows. */
+  peakCash: number;
+}
+
+export interface Holding {
+  /** Rent waiting to be collected. */
+  mailbox: number;
+  renovated: boolean;
 }
 
 export interface Job {

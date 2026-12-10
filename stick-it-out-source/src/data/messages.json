@@ -60,6 +60,19 @@
     "gearTrains": "Your stuff at home trained you overnight.",
     "promotionNeedsItem": "The {title} job is yours once you own the {item}.",
     "gigTooEarly": "Clients only send gigs in the evening. Check back after {time}.",
-    "gigDone": "You've done tonight's gig. Clients will have more tomorrow evening."
+    "gigDone": "You've done tonight's gig. Clients will have more tomorrow evening.",
+    "propertyBought": "You sign a stack of papers and get the keys to {name} for ${amount}. Rent starts next month.",
+    "propertyOwned": "{name} is already yours.",
+    "propertyNotListed": "{name} isn't for sale yet.",
+    "notYourProperty": "{name} isn't yours.",
+    "mailboxEmpty": "The mailbox at {name} is empty. Rent arrives on the 1st.",
+    "rentCollected": "You empty the mailbox at {name}: ${amount} in rent.",
+    "renovated": "{text} Rent at {name} goes up by ${amount} a month.",
+    "alreadyRenovated": "{name} has already been renovated.",
+    "managerHired": "You hire Marge from Keys & Co. to manage your properties. From now on, rent goes straight to you, minus her {percent}% cut.",
+    "managerAlready": "Marge already manages your properties.",
+    "needProperty": "You'll need to own a property first.",
+    "rentToMailboxes": "Rent day: ${amount} is waiting in your mailboxes.",
+    "rentFromManager": "Rent day: Marge deposits ${amount} after her {percent}% cut."
   }
 }

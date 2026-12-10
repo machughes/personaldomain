@@ -42,6 +42,13 @@ export interface Balance {
   shopping: { buyMinutes: number };
   /** Freelance gigs (activities marked gig): evenings only, one a day. */
   gigs: { startHour: number };
+  properties: {
+    buyMinutes: number;
+    collectMinutes: number;
+    renovateMinutes: number;
+    /** One manager for all your properties: a signing fee, then a cut of every rent day. */
+    manager: { fee: number; cut: number; hireMinutes: number };
+  };
 }
 
 export const MOVE_MODES = ['walk', 'sprint'] as const;
@@ -162,6 +169,18 @@ export type WorkEffects = Effects & {
 export const EFFECT_KEYS = [...STAT_IDS, 'karma', 'health', 'energy', 'cash'] as const;
 export const WORK_EFFECT_KEYS = [...EFFECT_KEYS, 'raise', 'promotionProgress', 'warning'] as const;
 
+/** A house for sale. Its id is also its place id, with a building in town.json. */
+export interface Property {
+  id: string;
+  price: number;
+  /** Rent per month. */
+  rent: number;
+  /** Listed (For Sale sign up) once your cash has ever reached this much. */
+  listAt: number;
+  /** One renovation per property: costs cash, adds rent. */
+  renovation: { cost: number; rent: number; text: string };
+}
+
 export interface Rank {
   title: string;
   pay: number;
@@ -219,6 +238,8 @@ export const MESSAGE_KEYS = [
   'xpGain', 'levelUp',
   'needItem', 'tooJittery', 'buzzed', 'bought', 'replaced', 'alreadyOwn', 'unknownItem', 'gearTrains',
   'promotionNeedsItem', 'gigTooEarly', 'gigDone',
+  'propertyBought', 'propertyOwned', 'propertyNotListed', 'notYourProperty', 'mailboxEmpty', 'rentCollected',
+  'renovated', 'alreadyRenovated', 'managerHired', 'managerAlready', 'needProperty', 'rentToMailboxes', 'rentFromManager',
 ] as const;
 export type MessageKey = (typeof MESSAGE_KEYS)[number];
 
@@ -240,6 +261,7 @@ export interface GameData {
   careers: Career[];
   workEvents: WorkEvent[];
   items: Item[];
+  properties: Property[];
 }
 
 /** Data file names, by key of GameData. */
@@ -252,4 +274,5 @@ export const DATA_FILES: Record<keyof GameData, string> = {
   careers: 'careers.json',
   workEvents: 'workEvents.json',
   items: 'items.json',
+  properties: 'properties.json',
 };

@@ -34,5 +34,8 @@ export function createNewGame(data: GameData, options: NewGameOptions): GameStat
     owned: [],
     coffeeCups: 0,
     gigDay: -1,
+    properties: {},
+    manager: false,
+    peakCash: start.cash,
   };
 }

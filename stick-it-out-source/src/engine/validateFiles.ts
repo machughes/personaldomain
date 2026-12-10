@@ -1,13 +1,14 @@
 // One validator per data file. Each returns path-labelled errors.
 import { MESSAGE_KEYS, MOVE_MODES, NAMED_STATS, STAT_IDS } from './dataTypes';
 import { quarterMinutes } from './validateItems';
+import { validatePropertyBalance } from './validateProperties';
 import { Checker, itemLabel, type Obj } from './validateSchema';
 
 export function validateBalance(raw: unknown): string[] {
   const c = new Checker('balance.json');
   const root = c.obj(raw, '');
   if (!root) return c.errors;
-  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut', 'skills', 'jobs', 'coffee', 'shopping', 'gigs'], 'section');
+  c.onlyKeys(root, '', ['start', 'clock', 'calendar', 'home', 'karma', 'movement', 'passOut', 'skills', 'jobs', 'coffee', 'shopping', 'gigs', 'properties'], 'section');
 
   const karma = c.range(root.karma, 'karma', { integer: true });
 
@@ -90,6 +91,7 @@ export function validateBalance(raw: unknown): string[] {
   if (shopping) c.num(shopping.buyMinutes, 'shopping.buyMinutes', { min: 0, integer: true });
   const gigs = c.obj(root.gigs, 'gigs');
   if (gigs) c.num(gigs.startHour, 'gigs.startHour', { min: 0, max: 30, integer: true });
+  validatePropertyBalance(c, root.properties);
   return c.errors;
 }
 

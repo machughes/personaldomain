@@ -5,6 +5,7 @@ import type { GameData } from '../../engine/dataTypes';
 import { drawFigure } from './figure';
 import { drawMap } from './drawMap';
 import { daylight, drawDaylight, lampHead, lampSpots } from './lighting';
+import { drawMarks, type Mark } from './marks';
 import type { Point } from '../../engine/dataTypes';
 
 const MIN_TILE = 28;
@@ -36,6 +37,7 @@ export class TownView {
   private minute = 6 * 60;
   private readonly lamps: Point[];
   private readonly scratch = document.createElement('canvas');
+  private marks: Mark[] = [];
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(
@@ -70,6 +72,13 @@ export class TownView {
   setTime(minute: number): void {
     if (minute === this.minute) return;
     this.minute = minute;
+    this.draw();
+  }
+
+  /** Signs over properties (For Sale, yours, mail waiting). */
+  setMarks(marks: Mark[]): void {
+    if (JSON.stringify(marks) === JSON.stringify(this.marks)) return;
+    this.marks = marks;
     this.draw();
   }
 
@@ -152,6 +161,7 @@ export class TownView {
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.drawImage(this.map, cam.x * d, cam.y * d, this.canvas.width, this.canvas.height, 0, 0, this.canvas.width, this.canvas.height);
     ctx.setTransform(d, 0, 0, d, 0, 0);
+    drawMarks(ctx, this.marks, (x, y) => ({ x: x * this.tile - cam.x, y: y * this.tile - cam.y }), this.tile);
     drawFigure(ctx, {
       x: (pos.x + 0.5) * this.tile - cam.x,
       y: (pos.y + 0.5) * this.tile - cam.y,

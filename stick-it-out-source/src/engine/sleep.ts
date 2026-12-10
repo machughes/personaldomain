@@ -6,6 +6,7 @@ import { dateOf, formatClock } from './calendar';
 import type { GameData } from './dataTypes';
 import { applyEffects } from './effects';
 import { overnightXp } from './items';
+import { payRent } from './properties';
 import { message, money } from './text';
 import { doorOf, placeAtDoor } from './town';
 import type { ActionResult, GameState } from './types';
@@ -59,6 +60,9 @@ function startNextDay(state: GameState, data: GameData, before: string[]): Actio
         ? message(data, 'rentPaid', { amount: money(home.rentPerMonth), month: date.month })
         : message(data, 'rentShort', { amount: money(home.rentPerMonth), owed: money(-next.cash) }),
     );
+    const rent = payRent(next, data);
+    next = rent.state;
+    messages.push(...rent.messages);
   }
   return { ok: true, state: next, messages };
 }

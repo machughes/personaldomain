@@ -106,3 +106,8 @@ The playable game is published as plain HTML, JS and CSS at mccaslinhughes.com/s
   - UI: `shopPanel.ts` (items for sale, your stuff at home). The figure draws your vehicle (`town/figure.ts`).
 - `src/ui/celebrate.ts`: the hired/promoted pop-up with confetti. `app.ts` compares the job before and after each action; movement waits until the pop-up is confirmed. Confetti is skipped with reduced motion.
 - `src/ui/town/lighting.ts`: time-of-day tint keyframes (`daylight`), street lamp spots beside roads, and drawing the darkness with lamp light cut out of it. `src/ui/nightfall.ts`: the fade to night and back when a day ends. Both are cosmetic and read only `GameState.minute` and `day`.
+- Properties:
+  - `properties.json`: each property's id is also a place id with a building in `town.json`. Price, monthly rent, `listAt` (listed once `GameState.peakCash` reaches it) and one renovation. Checked by `validateProperties.ts`, along with `balance.properties`.
+  - `properties.ts`: buy (at the door or the realty office), collect the mailbox, renovate, hire the manager, and `payRent`, which `sleep.ts` calls on the 1st of each month.
+  - `act()` raises `peakCash` after any action that leaves you with more cash.
+  - UI: `propertyPanel.ts` (house and realty panels, HUD chip) and `town/marks.ts` (FOR SALE, 🔑 and 📬 over the houses, drawn each frame).

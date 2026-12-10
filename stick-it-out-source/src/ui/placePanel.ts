@@ -8,6 +8,7 @@ import { HOME } from '../engine/sleep';
 import { findItem, hasItem, itemName } from '../engine/items';
 import { jobSection } from './jobPanel';
 import { homeStuff, shopSection } from './shopPanel';
+import { propertySection } from './propertyPanel';
 import { actionButton, duration, escapeHtml } from './widgets';
 import type { GameState } from '../engine/types';
 
@@ -41,6 +42,7 @@ export function renderPlacePanel(
   }
   if (place.open) el.append(...jobSection(place.id, state, data, run));
   if (place.open) actions.append(...shopSection(place.id, state, data, run));
+  if (place.open) actions.append(...propertySection(place.id, state, data, run));
   for (const a of place.open ? activitiesAt(data, place.id) : []) {
     const blocker = activityBlocker(state, data, a);
     const hours = duration(a.minutes);

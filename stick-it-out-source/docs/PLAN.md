@@ -197,3 +197,12 @@ Build one at a time, stop after each, and wait for approval.
   - Street lamps stand along the roads. They switch on at dusk, light up circles of road at night, and switch off by 7am.
   - Ending the day (sleeping or passing out) fades the whole screen to night, shows the new date, and fades back to morning. Input waits until it's done.
   - Mac considered spreading the buildings farther apart, then decided the current map is fine as long as walking speed on screen feels right. The map is unchanged; on-screen pacing comes from the game minutes a tile costs (75ms per minute).
+- **Dec 10, 2026: properties (Milestone 6).**
+  - Six houses were added on free lots, with no change to the roads or other buildings: 9 and 7 Brick Row (below the bar and the store), 3 Pond Lane (by the pond), 18 Elm Street (next to the bike shop), and 25 and 30 Fourth Avenue (below the realty office). Each is a place with a door, like any building. Data: `properties.json`.
+  - A house goes on the market (a FOR SALE sign on the map) once your cash has ever reached its listing level ($1,000 up to $7,000). It stays listed after that. `GameState.peakCash` tracks the highest cash so far.
+  - Buy at the house's door or at Keys & Co. Realty, which lists every house. Prices run from $1,800 to $11,000 and rent from $110 to $690 a month; each pays for itself in about 16 months.
+  - Rent goes into the house's mailbox on the 1st of each month, with no cap. Walk to the door to collect it. A 🔑 marks your houses on the map, and 📬 shows when rent is waiting.
+  - **Renovate** each house once (about 30% of its price) for about 35% more rent.
+  - **Property manager:** Marge, hired at the realty office for $750 once you own a house. From then on rent comes straight to you minus her 15% cut, and you never walk to a mailbox again.
+  - Simulate (60 games, two years, bots buy houses whenever they can spare the cash): the first house comes around day 70–100, the second around day 90–110, and all six by day 165–220. Every bot hires the manager.
+  - Not in this milestone: moving out of your rented room. Owned houses can't be lived in yet.

@@ -76,8 +76,8 @@
     "name": "Keys & Co. Realty",
     "sign": "Realty",
     "color": "#b07d4f",
-    "open": false,
-    "blurb": "Glossy flyers of houses you can't afford. Yet."
+    "open": true,
+    "blurb": "Glossy flyers of houses around town. The agent's smile costs extra."
   },
   {
     "id": "electronics",
@@ -102,5 +102,53 @@
     "color": "#5f6b7a",
     "open": true,
     "blurb": "Nobody knows what Cubeworks makes. Everyone agrees it's important."
+  },
+  {
+    "id": "brick_9",
+    "name": "9 Brick Row",
+    "sign": "9",
+    "color": "#c98b6b",
+    "open": true,
+    "blurb": "A narrow brick house with a door that sticks in summer."
+  },
+  {
+    "id": "pond_3",
+    "name": "3 Pond Lane",
+    "sign": "3",
+    "color": "#9fb7a0",
+    "open": true,
+    "blurb": "A cottage by the pond. The ducks come with it."
+  },
+  {
+    "id": "elm_18",
+    "name": "18 Elm Street",
+    "sign": "18",
+    "color": "#d6a8a0",
+    "open": true,
+    "blurb": "A tidy little house next to the bike shop. Tenants love the parking."
+  },
+  {
+    "id": "fourth_25",
+    "name": "25 Fourth Avenue",
+    "sign": "25",
+    "color": "#b9a3c9",
+    "open": true,
+    "blurb": "A duplex: two front doors, two rent checks, one leaky roof."
+  },
+  {
+    "id": "brick_7",
+    "name": "7 Brick Row",
+    "sign": "7",
+    "color": "#a86f5b",
+    "open": true,
+    "blurb": "A three-story walk-up. The stairs are free cardio."
+  },
+  {
+    "id": "fourth_30",
+    "name": "30 Fourth Avenue",
+    "sign": "30",
+    "color": "#8fa6bf",
+    "open": true,
+    "blurb": "A small apartment block with a doorman named Gus. Gus comes with it."
   }
 ]

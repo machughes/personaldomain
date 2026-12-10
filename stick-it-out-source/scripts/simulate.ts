@@ -10,6 +10,7 @@ import { missingStat } from '../src/engine/effects';
 import { buyBlocker, findItem, hasItem } from '../src/engine/items';
 import { applyBlocker, findCareer, shiftBlocker } from '../src/engine/jobs';
 import { moveCost } from '../src/engine/travel';
+import { buyPropertyBlocker, collectBlocker, isListed, managerBlocker, renovateBlocker, rentOf } from '../src/engine/properties';
 import { HOME } from '../src/engine/sleep';
 import { createNewGame } from '../src/engine/state';
 import { doorOf, findPath, type Direction } from '../src/engine/town';
@@ -49,6 +50,8 @@ interface GameStats {
   everInDebt: boolean;
   passOuts: number;
   firings: number;
+  rentCash: number;
+  propertyDays: number[];
   gigCash: number;
   bought: string[];
   shifts: number;
@@ -58,7 +61,7 @@ interface GameStats {
 function playGame(seed: number, target: Career): GameStats {
   let s = createNewGame(data, { seed, playerName: 'Bot' });
   const out: GameStats = {
-    rankDays: [], firstJobDay: -1, cashAt: {}, everInDebt: false, passOuts: 0, firings: 0, gigCash: 0, bought: [], shifts: 0, final: s,
+    rankDays: [], firstJobDay: -1, cashAt: {}, everInDebt: false, passOuts: 0, firings: 0, rentCash: 0, propertyDays: [], gigCash: 0, bought: [], shifts: 0, final: s,
   };
   const run = (action: Action): boolean => {
     const before = s;
@@ -69,6 +72,9 @@ function playGame(seed: number, target: Career): GameStats {
     if (before.job && !s.job) out.firings++;
     if (action.type === 'move' && s.day !== before.day) out.passOuts++;
     if (action.type === 'work') out.shifts++;
+    if (action.type === 'buyProperty') out.propertyDays.push(s.day);
+    if (action.type === 'collectRent') out.rentCash += s.cash - before.cash;
+    if (action.type === 'sleep' && before.manager) out.rentCash += Math.max(0, s.cash - before.cash + (s.day % data.balance.calendar.daysPerMonth === 0 ? data.balance.home.rentPerMonth : 0));
     if (action.type === 'activity' && findActivity(data, action.id)?.gig) out.gigCash += s.cash - before.cash;
     if (action.type === 'buy') out.bought.push(action.item);
     if (s.job?.career === target.id) {
@@ -128,7 +134,7 @@ function nextStep(s: GameState, target: Career, fits: Fits): { place: string; ac
   if (wantTarget && canJoinTarget && fits(target.place, data.balance.jobs.interviewMinutes, 0)) {
     if (applyBlocker(at(s, target.place), data, target) === null) return { place: target.place, action: { type: 'apply', career: target.id } };
   }
-  const buy = shopping(s, target, fits);
+  const buy = shopping(s, target, fits) ?? landlord(s, fits);
   if (buy) return buy;
   if (!s.job && fits(diner.place, data.balance.jobs.interviewMinutes, 0)) {
     return { place: diner.place, action: { type: 'apply', career: diner.id } };
@@ -177,6 +183,32 @@ function shopping(s: GameState, target: Career, fits: Fits): { place: string; ac
     if (hasItem(s, data, id) || s.cash - item.price < SHOPPING_RESERVE) continue;
     if (fits(item.place, data.balance.shopping.buyMinutes, 0) && buyBlocker(at(s, item.place), data, item) === null) {
       return { place: item.place, action: { type: 'buy', item: id } };
+    }
+  }
+  return null;
+}
+
+/** Property moves: collect a full mailbox, hire the manager, renovate, buy the next listed house. */
+function landlord(s: GameState, fits: Fits): { place: string; action: Action } | null {
+  const spare = s.cash - SHOPPING_RESERVE;
+  for (const p of data.properties) {
+    const h = s.properties[p.id];
+    if (h && h.mailbox >= rentOf(p, h) * 2 && fits(p.id, data.balance.properties.collectMinutes, 0) && collectBlocker(at(s, p.id), data, p.id) === null) {
+      return { place: p.id, action: { type: 'collectRent', property: p.id } };
+    }
+  }
+  const { fee, hireMinutes } = data.balance.properties.manager;
+  if (Object.keys(s.properties).length >= 2 && spare >= fee && fits('realty', hireMinutes, 0) && managerBlocker(at(s, 'realty'), data) === null) {
+    return { place: 'realty', action: { type: 'hireManager' } };
+  }
+  for (const p of data.properties) {
+    if (s.properties[p.id] && spare >= p.renovation.cost && fits(p.id, data.balance.properties.renovateMinutes, 0) && renovateBlocker(at(s, p.id), data, p) === null) {
+      return { place: p.id, action: { type: 'renovate', property: p.id } };
+    }
+  }
+  for (const p of data.properties) {
+    if (!s.properties[p.id] && isListed(s, p) && spare >= p.price && fits('realty', data.balance.properties.buyMinutes, 0) && buyPropertyBlocker(at(s, 'realty'), data, p) === null) {
+      return { place: 'realty', action: { type: 'buyProperty', property: p.id } };
     }
   }
   return null;
@@ -235,6 +267,9 @@ for (const career of data.careers) {
       ` · fired ${pct(results.filter((r) => r.firings > 0).length)} · passed out ${pct(results.filter((r) => r.passOuts > 0).length)}`,
   );
   const owned = (id: string): string => pct(results.filter((r) => r.bought.includes(id)).length);
+  console.log(`  Properties         median ${fmt(median(finals.map((f) => Object.keys(f.properties).length)))} owned · manager ${pct(finals.filter((f) => f.manager).length)} · rent collected median $${fmt(median(results.map((r) => r.rentCash)))}`);
+  const nth = (n: number): string => fmt(median(results.map((r) => r.propertyDays[n - 1]).filter((d): d is number => d !== undefined)));
+  console.log(`  Property bought    1st day ${nth(1)} · 2nd day ${nth(2)} · 4th day ${nth(4)} · 6th day ${nth(6)}`);
   console.log(`  Gig income         median $${fmt(median(results.map((r) => r.gigCash)))} a year`);
   console.log(`  Bought             ${data.items.map((i) => `${i.id} ${owned(i.id)}`).filter((t) => !t.endsWith(' 0%')).join(' · ') || 'nothing'}\n`);
 }
